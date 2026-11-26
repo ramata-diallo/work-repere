@@ -1,0 +1,159 @@
+# Changelog — WORKREPÈRE
+
+Toutes les évolutions notables du projet sont consignées dans ce fichier.
+
+Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ;
+numérotation selon le [versionnage sémantique](https://semver.org/lang/fr/) :
+`MAJEUR.MINEUR.CORRECTIF`.
+
+Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d'une fonctionnalité existante),
+**Corrigé** (correction d'anomalie), **Supprimé**.
+
+---
+
+## [Non publié]
+
+### Ajouté
+- Script `lancer_demo.ps1` : tests, pipeline de démonstration et interface en une seule commande.
+- Variables `FT_CLIENT_ID`, `FT_CLIENT_SECRET`, `LBA_API_KEY`, `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` dans `.env.example`.
+- Dépendance `requests` dans `requirements.txt`.
+- Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
+- Signalement des offres datées dans le futur lors du nettoyage.
+- Règle de contrat « stagiaire » → Stage.
+- 27 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapport d'exploration) : 54 tests au total.
+- Script `src/test_apis.py` : vérification en lecture seule des accès aux API France Travail (jeton OAuth2 et ROME 4.0 Métiers), La Bonne Alternance et Adzuna, avec un seul appel par service et masquage des clés dans les messages d'erreur.
+- Complétude des données : fonction `taux_de_completude`, fichier `kpi/completude.csv`, colonnes `nb_offres_renseignees` et `nb_offres_total` dans les KPI contrat et salaire.
+- Interface : chaque indicateur et chaque graphique affiche le nombre d'offres sur lequel il est calculé ; tableau « Complétude des données ».
+- Traçabilité des doublons : colonne `doublon_de` (identifiant de l'offre conservée).
+- Première source de données réelles chargée dans MongoDB (`work_repere`) : offres de la Région Île-de-France.
+- Valeurs déduites distinguées des valeurs collectées : registre `CHAMPS_DEDUITS` (provenance et règle), colonnes `nb_offres_collectees`, `nb_offres_deduites`, `taux_collecte_pct`, `origine` et `regle_deduction` dans `kpi/completude.csv` et dans l'interface.
+- Signalement des octets illisibles à la lecture des CSV (`diagnostic_encodage`), distingués des caractères « � » déjà présents dans la source.
+- Signalement des dates illisibles devenues vides à la conversion, distinguées des dates absentes dans la source (`diagnostic_dates`).
+- Rapport d'exploration : sources lues, doublons comptés par les règles réellement appliquées, dates absentes et illisibles.
+- Dossier `notebooks/` : scripts de profilage, de contrôle d'exactitude et de comparaison avant / après, avec la référence de la démonstration ; copie anonymisée de la sortie de référence (`anonymiser_sortie.py`).
+- `pytest.ini` : les tests sont collectés uniquement dans `tests/`, pour qu'aucun script de vérification des API ne soit exécuté par les tests.
+- `.gitignore` : exclusion de toutes les variantes de `.env` (sauf `.env.example`), des documents de cadrage internes et des preuves contenant des informations personnelles.
+
+### Modifié
+- Lecture des CSV en `utf-8-sig`, qui accepte les fichiers avec ou sans BOM.
+- Règle 2 des doublons (`meme_offre_autre_source`) limitée aux offres de sources différentes, avec titre, entreprise, ville et date renseignés et identiques, et descriptions compatibles ; en cas de doute, les deux offres sont conservées.
+- Échantillon de démonstration réparti sur deux sources fictives (`offres_sample.csv`, `site_partenaire_demo.csv`) : les 2 doublons volontaires illustrent le dédoublonnage entre sources. Résultats de la démonstration inchangés.
+- Part de CDI calculée parmi les offres dont le contrat est connu.
+
+### Corrigé
+- Dates au format ISO (`2026-11-02`) lues avec le jour et le mois inversés, ou perdues : le format ISO est désormais lu en premier.
+- Villes : « PARIS 15EME » donnait « Pariseme » ; la mention « Cedex » est retirée ; « Saint-Ouen » et « Saint Ouen » ne sont plus deux villes différentes.
+- Un contrat non renseigné reste vide au lieu d'être classé « Autre ».
+- Deux offres distinctes d'une même source (références différentes) pouvaient être fusionnées comme doublons.
+- Rapport d'exploration écrasé : la démonstration et les données réelles écrivaient le même `docs/exploration.md`. Il est désormais écrit dans le dossier des données traitées (`data/processed/exploration.md`, `data/processed/sample/exploration.md`).
+- Indicateur de doublons de l'exploration (titre + entreprise + ville) qui ne correspondait à aucune règle appliquée.
+
+### Supprimé
+- Script `src/test_connexion_api.py` (vérification de l'API Offres d'emploi de France Travail) : l'accès à cette API n'est pas ouvert à l'application ; les accès utilisés sont vérifiés par `src/test_apis.py`.
+
+---
+
+## [0.8.0] — Fiabilité de l'interface et démonstration réaliste
+
+### Ajouté
+- Base MongoDB dédiée à la démonstration (`work_repere_demo`) : en mode `--sample`, les données synthétiques de test ne se mélangent jamais aux données réelles.
+
+### Modifié
+- Interface : titre « WORKREPÈRE » ; dates affichées au format JJ/MM/AAAA ; salaires affichés en euros, « — » lorsqu'ils sont absents.
+- Données synthétiques de test plus réalistes : dates de publication dans les 90 jours précédant une date de référence fixe ; contrat déterminé avant le salaire (stages et alternances « selon profil »).
+- Remplacement de l'option Streamlit obsolète `use_container_width` par `width`.
+
+### Corrigé
+- Message « MongoDB est inaccessible » affiché à tort lorsque la base est simplement vide.
+
+---
+
+## [0.7.0] — Ingestion multi-sources et plateforme connectée à MongoDB
+
+### Ajouté
+- Lecture de la plateforme dans MongoDB, avec mode dégradé sur le fichier d'offres propres si la base est indisponible.
+- Bandeau « Mode démonstration » lorsque l'interface affiche les données synthétiques de test.
+- Identifiant d'offre stable (`id_offre`) : `source:identifiant_d_origine`, ou empreinte du contenu à défaut.
+- Traçabilité des doublons supprimés dans `doublons_supprimes.csv`, avec la règle appliquée.
+- Contrôle du schéma de chaque source à l'entrée du pipeline.
+- Documentation des règles de nettoyage (`docs/regles_nettoyage.md`).
+- 9 tests automatisés (lecture multi-sources, identifiants, doublons, mode dégradé) : 27 au total.
+
+### Modifié
+- Chaque source est lue, renommée, identifiée et contrôlée séparément avant l'assemblage.
+- Règles de dédoublonnage : même identifiant, puis même titre, entreprise, ville **et date**.
+- L'identifiant fourni par le site d'origine est désormais nommé `id_source`.
+
+### Corrigé
+- Assemblage de sources aux noms de colonnes différents : colonnes en double et arrêt du nettoyage.
+- Identifiants dépendant de l'ordre des lignes.
+- Suppression à tort d'offres distinctes publiées à des dates différentes.
+
+---
+
+## [0.6.0] — Données synthétiques de test reproductibles
+
+### Ajouté
+- Script de génération des données synthétiques de test (`data/sample/generer_echantillon.py`), à graine fixe.
+- Documentation de l'origine et de l'usage de l'échantillon (`data/sample/README.md`).
+
+### Modifié
+- Échantillon régénéré avec des noms d'entreprises fictifs.
+
+
+
+---
+
+## [0.5.0] — Maintenance
+
+### Modifié
+- Caractère d'espacement invisible remplacé par son code explicite dans le nettoyage des salaires (comportement inchangé).
+
+
+---
+
+## [0.4.0] — Documentation
+
+### Ajouté
+- Vision du projet et trame du projet dans `docs/`.
+
+---
+
+## [0.3.0] — Pilotage
+
+### Ajouté
+- Journal de bord du projet (document de pilotage, conservé hors du dépôt depuis la version 0.6.0).
+
+---
+
+## [0.2.0] — Fiabilisation et démonstration
+
+### Ajouté
+- Exécution du pipeline complet en une commande (`run_pipeline.py`), avec mode démonstration et reprise à une étape.
+- Configuration de la connexion MongoDB par fichier `.env` (modèle `.env.example`).
+- Échantillon de démonstration (`data/sample/`).
+- Interface Streamlit (`dashboard/app.py`).
+- Suite de 18 tests automatisés (pytest).
+- Sauvegarde des offres propres au format Parquet, avec repli sur CSV.
+
+### Modifié
+- Nettoyage et calcul des indicateurs regroupés en fonctions testables.
+
+### Corrigé
+- Nombre d'heures hebdomadaires (« 35 heures ») interprété comme un salaire.
+- Doublons non détectés lorsque seules les majuscules différaient.
+
+---
+
+## [0.1.0] — Première version du pipeline
+
+### Ajouté
+- Configuration centralisée (`config.py`) : chemins, correspondance des colonnes, catégories de contrats.
+- Étapes du pipeline : exploration, nettoyage, chargement MongoDB, calcul de 6 indicateurs.
+- Extraction des compétences par dictionnaire et expressions régulières.
+
+### Corrigé
+- Expression « tableau de bord » détectée comme le logiciel Tableau.
+- Salaire annuel converti à tort en salaire horaire.
+- Règle de détection de l'intérim trop large.
+- Sigles (RH, BI) mis en minuscules dans les intitulés de poste.

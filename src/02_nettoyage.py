@@ -1,0 +1,308 @@
+"""Étape 2 : nettoyer et normaliser les offres.
+
+- normalise titres, villes, contrats
+- extrait un salaire annuel min/max depuis les colonnes ou le texte
+- convertit les dates
+- donne à chaque offre un identifiant stable (id_offre)
+- supprime les doublons en deux règles, et garde la trace des offres supprimées
+Sorties : data/processed/offres_clean.parquet + .csv (pour Power BI)
+          data/processed/doublons_supprimes.csv (offres retirées et règle appliquée)
+"""
+import hashlib
+import re
+import unicodedata
+
+import numpy as np
+import pandas as pd
+
+from common import config, read_raw, save_clean
+
+
+def strip_accents(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", text) if unicodedata.category(c) != "Mn")
+
+
+def clean_text(s: pd.Series) -> pd.Series:
+    return (s.astype("string").str.strip()
+            .str.replace(r"\s+", " ", regex=True)
+            .replace({"": pd.NA, "nan": pd.NA, "None": pd.NA}))
+
+
+def clean_titre(s: pd.Series) -> pd.Series:
+    s = clean_text(s)
+    s = s.str.replace(r"\s*\(?[HhFf]\s*/\s*[HhFf]\)?\s*", " ", regex=True)  # enlève (H/F), F/H
+    s = s.str.strip()
+    return s.str[:1].str.upper() + s.str[1:]                                    # garde les sigles (RH, BI)
+
+
+def clean_ville(s: pd.Series) -> pd.Series:
+    s = clean_text(s)
+    s = s.str.replace(r"\s+\d{1,2}\s*(?:er|e|eme|ème)\b", "", regex=True, case=False)  # Paris 15ème -> Paris
+    s = s.str.replace(r"\s+cedex\b.*$", "", regex=True, case=False)        # mention postale, pas le nom
+    s = s.str.replace(r"\s*[-(]?\s*\d{2,5}\s*\)?", "", regex=True)          # enlève codes postaux / départements
+    s = s.str.replace("-", " ", regex=False).str.replace(r"\s+", " ", regex=True)  # Saint-Ouen = Saint Ouen
+    return s.str.strip().str.title()
+
+
+def clean_contrat(s: pd.Series) -> pd.Series:
+    def map_one(v):
+        if pd.isna(v):
+            return pd.NA
+        key = strip_accents(str(v).lower())
+        for pattern, label in config.CONTRAT_MAP.items():
+            if strip_accents(pattern) in key:
+                return label
+        return "Autre"
+    return s.map(map_one)
+
+
+def clean_date(s: pd.Series) -> pd.Series:
+    """Dates au format ISO (2026-11-02) ou français (02/11/2026), sans fuseau horaire.
+
+    Le format ISO est lu en premier, car il n'est jamais ambigu. Lire une date ISO
+    avec dayfirst=True inverserait le jour et le mois (2026-11-02 deviendrait le 11 février).
+    Le format français n'est essayé que pour les dates restantes.
+    """
+    s = s.astype("string").str.strip()
+    iso = pd.to_datetime(s, errors="coerce", format="ISO8601", utc=True).dt.tz_localize(None)
+    francais = pd.to_datetime(s.where(iso.isna()), errors="coerce", dayfirst=True)
+    return iso.fillna(francais)
+
+
+SALARY_RE = re.compile(r"(\d[\d\s.,]*)\s*(k)?", re.I)
+
+
+def parse_salaire_texte(text):
+    """'35 000 - 45 000 € par an' -> (35000, 45000). Mensuel x12, horaire x1607."""
+    if pd.isna(text):
+        return (np.nan, np.nan)
+    t = str(text).lower()
+    nums = []
+    for num, k in SALARY_RE.findall(t):
+        n = num.replace(" ", "").replace("\u202f", "").replace(",", ".")
+        try:
+            val = float(n.rstrip("."))
+        except ValueError:
+            continue
+        nums.append(val * 1000 if k else val)
+    if not nums:
+        return (np.nan, np.nan)
+    gros = [n for n in nums if n >= 1000]       # ignore « 35 heures », « 5 jours »… s'il y a un vrai montant
+    if gros:
+        nums = gros
+    if re.search(r"par mois|/\s*mois|mensuel", t):
+        factor = 12
+    elif re.search(r"par heure|/\s*h\b|de l'heure|horaire", t):
+        factor = 1607
+    else:
+        factor = 1
+    lo, hi = min(nums) * factor, max(nums) * factor
+    return (lo, hi)
+
+
+def clean_salaires(df: pd.DataFrame) -> pd.DataFrame:
+    for col in ["salaire_min", "salaire_max"]:
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        else:
+            df[col] = np.nan
+    if "salaire_texte" in df.columns:
+        parsed = df["salaire_texte"].map(parse_salaire_texte)
+        df["salaire_min"] = df["salaire_min"].fillna(parsed.str[0])
+        df["salaire_max"] = df["salaire_max"].fillna(parsed.str[1])
+    # valeurs aberrantes : hors 10 k – 300 k € annuels
+    for col in ["salaire_min", "salaire_max"]:
+        df.loc[(df[col] < 10_000) | (df[col] > 300_000), col] = np.nan
+    df["salaire_moyen"] = df[["salaire_min", "salaire_max"]].mean(axis=1)
+    return df
+
+
+def _texte_normalise(s: pd.Series) -> pd.Series:
+    """Texte en minuscules, sans accents ni espaces superflus (pour comparer deux offres)."""
+    return s.astype("string").fillna("").str.strip().str.lower().map(strip_accents)
+
+
+def _date_normalisee(df: pd.DataFrame) -> pd.Series:
+    """Date de publication au format AAAA-MM-JJ, ou vide si inconnue."""
+    if "date_publication" not in df:
+        return pd.Series("", index=df.index)
+    return df["date_publication"].dt.strftime("%Y-%m-%d").fillna("")
+
+
+def ajouter_identifiant_stable(df: pd.DataFrame) -> pd.DataFrame:
+    """Crée id_offre, identique d'un lancement à l'autre quel que soit l'ordre des lignes.
+
+    - si le site d'origine fournit un identifiant : « source:identifiant » (ex. france_travail:206CYPD) ;
+    - sinon : « h: » + empreinte (hash) de source + titre + entreprise + ville + date.
+    Une empreinte est un code calculé à partir du contenu : même contenu = même code.
+    """
+    source = df["source"].astype("string").fillna("inconnue")
+    morceaux = [source]
+    for col in ["titre", "entreprise", "ville"]:
+        morceaux.append(_texte_normalise(df[col]) if col in df else pd.Series("", index=df.index))
+    morceaux.append(_date_normalisee(df))
+    texte = morceaux[0].str.cat(morceaux[1:], sep="|")
+    empreinte = "h:" + texte.map(lambda t: hashlib.sha1(t.encode("utf-8")).hexdigest()[:16])
+
+    if "id_source" in df:
+        id_source = df["id_source"].astype("string").str.strip()
+        a_un_id = id_source.notna() & (id_source != "")
+        df["id_offre"] = empreinte.where(~a_un_id, source + ":" + id_source)
+    else:
+        df["id_offre"] = empreinte
+    return df
+
+
+def _colonne_normalisee(df: pd.DataFrame, col: str) -> pd.Series:
+    """Texte normalisé d'une colonne, ou texte vide si la colonne n'existe pas."""
+    return _texte_normalise(df[col]) if col in df else pd.Series("", index=df.index)
+
+
+def _description_normalisee(df: pd.DataFrame) -> pd.Series:
+    """Description sans casse, accents ni ponctuation : deux mises en forme d'un même texte deviennent égales."""
+    return (_colonne_normalisee(df, "description")
+            .str.replace(r"[^a-z0-9]+", " ", regex=True).str.strip())
+
+
+def descriptions_compatibles(desc_a: str, desc_b: str) -> bool:
+    """Vrai si les deux descriptions sont absentes, ou identiques une fois normalisées.
+
+    Une seule description absente, ou deux descriptions différentes : c'est un doute,
+    et dans le doute on garde les deux offres.
+    """
+    return desc_a == desc_b
+
+
+def supprimer_doublons(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Supprime les doublons en deux règles et renvoie (offres gardées, offres supprimées).
+
+    Règle 1 « meme_identifiant » : la même offre collectée deux fois (même id_offre).
+
+    Règle 2 « meme_offre_autre_source » : la même offre publiée sur deux sources DIFFÉRENTES.
+    Une offre n'est supprimée que si TOUTES ces conditions sont réunies :
+      - elle vient d'une autre source que l'offre conservée ;
+      - titre, entreprise, ville et date de publication sont identiques (normalisés)
+        et tous les quatre renseignés ;
+      - les descriptions sont compatibles (voir descriptions_compatibles).
+    Dans une même source, deux identifiants différents désignent deux offres différentes :
+    elles sont toujours conservées. En cas de doute, les deux offres sont conservées.
+
+    Chaque offre supprimée est renvoyée avec la règle appliquée (regle_doublon)
+    et l'identifiant de l'offre conservée à sa place (doublon_de).
+    """
+    supprimees = []
+
+    # Règle 1 : même identifiant
+    regle1 = df["id_offre"].duplicated()
+    supprimees.append(df[regle1].assign(regle_doublon="meme_identifiant", doublon_de=df.loc[regle1, "id_offre"]))
+    df = df[~regle1]
+
+    # Règle 2 : même offre sur une autre source
+    titre, entreprise, ville = (_colonne_normalisee(df, c) for c in ["titre", "entreprise", "ville"])
+    date = _date_normalisee(df)
+    complete = (titre != "") & (entreprise != "") & (ville != "") & (date != "")
+    cle = titre + "|" + entreprise + "|" + ville + "|" + date
+    description = _description_normalisee(df)
+
+    doublon_de = {}                                    # index de l'offre supprimée -> id_offre conservée
+    for _, groupe in df[complete].groupby(cle[complete], sort=False):
+        if len(groupe) < 2:
+            continue
+        conservees = []
+        for i in groupe.index:
+            jumelle = next((k for k in conservees
+                            if df.at[k, "source"] != df.at[i, "source"]
+                            and descriptions_compatibles(description[k], description[i])), None)
+            if jumelle is None:
+                conservees.append(i)
+            else:
+                doublon_de[i] = df.at[jumelle, "id_offre"]
+
+    regle2 = df.index.isin(list(doublon_de))
+    supprimees.append(df[regle2].assign(regle_doublon="meme_offre_autre_source",
+                                        doublon_de=pd.Series(doublon_de, dtype="object")))
+    df = df[~regle2]
+
+    return df.reset_index(drop=True), pd.concat(supprimees, ignore_index=True)
+
+
+def diagnostic_dates(brut: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame]:
+    """Sépare deux cas de dates vides, sur les offres brutes (avant nettoyage) :
+
+    - absentes : la case était déjà vide dans la source (information manquante) ;
+    - illisibles : une valeur était écrite, mais clean_date n'a pas su la lire et l'a rendue vide.
+      C'est le cas dangereux, car errors="coerce" ne prévient pas.
+    Retourne (masque des dates absentes, offres aux dates illisibles avec leur valeur d'origine).
+    """
+    if "date_publication" not in brut:
+        return pd.Series(False, index=brut.index), brut.iloc[0:0]
+    texte = brut["date_publication"].astype("string").str.strip()
+    absente = texte.isna() | (texte == "")
+    illisible = ~absente & clean_date(brut["date_publication"]).isna()
+    colonnes = [c for c in ["source", "id_source", "titre", "date_publication"] if c in brut]
+    return absente, brut.loc[illisible, colonnes]
+
+
+def offres_datees_dans_le_futur(df: pd.DataFrame, aujourdhui=None) -> pd.DataFrame:
+    """Offres dont la date de publication est postérieure à aujourd'hui.
+
+    Elles sont signalées, pas corrigées : la date vient de la source, et rien ne dit
+    quelle serait la bonne valeur.
+    """
+    if "date_publication" not in df:
+        return df.iloc[0:0]
+    aujourdhui = pd.Timestamp(aujourdhui) if aujourdhui is not None else pd.Timestamp.today().normalize()
+    return df[df["date_publication"] > aujourdhui]
+
+
+def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
+    """Applique toutes les règles de nettoyage à des offres aux colonnes standardisées.
+
+    Retourne les offres propres, et aussi les offres supprimées si avec_rapport=True.
+    """
+    df = df.copy()
+    if "source" not in df:
+        df["source"] = "inconnue"
+    if "titre" in df: df["titre"] = clean_titre(df["titre"])
+    if "entreprise" in df: df["entreprise"] = clean_text(df["entreprise"])
+    if "ville" in df: df["ville"] = clean_ville(df["ville"])
+    if "contrat" in df: df["contrat"] = clean_contrat(df["contrat"])
+    if "description" in df: df["description"] = clean_text(df["description"])
+    if "date_publication" in df:
+        df["date_publication"] = clean_date(df["date_publication"])
+        df["mois"] = df["date_publication"].dt.to_period("M").astype("string")
+    df = clean_salaires(df)
+
+    df = df.dropna(subset=["titre"]).reset_index(drop=True)   # une offre sans titre est inutilisable
+    df = ajouter_identifiant_stable(df)
+    df, supprimees = supprimer_doublons(df)
+    df.insert(0, "id_offre", df.pop("id_offre"))               # identifiant en première colonne
+    return (df, supprimees) if avec_rapport else df
+
+
+def main():
+    print("Lecture des sources…")
+    brut = read_raw()
+    df, supprimees = nettoyer(brut, avec_rapport=True)
+    save_clean(df)
+    supprimees.to_csv(config.PROCESSED_DIR / "doublons_supprimes.csv", index=False, encoding="utf-8-sig")
+    print(f"{len(brut):,} lignes brutes -> {len(df):,} offres propres")
+    if len(supprimees):
+        print("Doublons supprimés par règle :")
+        print(supprimees["regle_doublon"].value_counts().to_string())
+    print(f"Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres")
+    absentes, illisibles = diagnostic_dates(brut)
+    if absentes.any():
+        print(f"Information : {int(absentes.sum())} ligne(s) brute(s) sans date dans la source.")
+    if len(illisibles):
+        exemples = ", ".join(f"« {v} »" for v in illisibles["date_publication"].astype(str).head(5))
+        print(f"Attention : {len(illisibles)} date(s) écrite(s) dans la source mais illisible(s), "
+              f"devenue(s) vide(s) à la conversion (gardée(s) sans date) : {exemples}")
+    futures = offres_datees_dans_le_futur(df)
+    if len(futures):
+        print(f"Attention : {len(futures)} offre(s) datée(s) dans le futur, gardée(s) telle(s) quelle(s) : "
+              f"{', '.join(futures['id_offre'].head(5))}")
+
+
+if __name__ == "__main__":
+    main()

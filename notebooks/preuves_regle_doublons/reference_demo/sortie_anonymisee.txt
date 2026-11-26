@@ -1,0 +1,85 @@
+Lecture des fichiers bruts…
+    colonnes standard absentes : region, salaire_min, salaire_max, secteur
+  lu : offres_sample.csv -> source « offres_sample » (42 lignes)
+Rapport écrit : <DOSSIER_PROJET>\docs\exploration.md
+Lecture des sources…
+    colonnes standard absentes : region, salaire_min, salaire_max, secteur
+  lu : offres_sample.csv -> source « offres_sample » (42 lignes)
+  écrit : offres_clean.parquet
+  écrit : offres_clean.csv
+42 lignes brutes -> 40 offres propres
+Doublons supprimés par règle :
+regle_doublon
+meme_titre_entreprise_ville_date    2
+Salaire renseigné : 52% des offres
+Insérées : 0 · mises à jour : 40
+Total dans work_repere_demo.offres : 40
+
+== offres_par_metier ==
+              metier  nb_offres
+Conseiller clientèle         10
+     Développeur web         10
+        Assistant RH          7
+       Data Engineer          6
+        Data Analyst          4
+
+== offres_par_ville ==
+   ville  nb_offres
+Nanterre         10
+    Lyon          8
+ Créteil          5
+   Lille          5
+   Paris          4
+
+== offres_par_contrat ==
+   contrat  part_pct
+       CDI      40.0
+ Freelance      17.5
+   Intérim      15.0
+       CDD      10.0
+Alternance      10.0
+
+== salaire_par_metier ==
+         metier  nb_offres  salaire_median  salaire_min  salaire_max
+Développeur web          7         40500.0      39250.0      41250.0
+   Assistant RH          7         20891.0      20088.0      22498.0
+
+== competences_top ==
+       competence  nb_offres  part_pct
+Travail en équipe         24      60.0
+  Relation client         17      42.5
+        Autonomie         17      42.5
+    Communication         13      32.5
+         Permis B         10      25.0
+
+== offres_par_mois ==
+   mois  nb_offres
+2026-08          4
+2026-09         16
+2026-10         13
+2026-11          7
+
+6 KPI exportés dans <DOSSIER_PROJET>\data\processed\sample\kpi
+Mode démo : data/sample, base MongoDB « work_repere_demo »
+
+============================================================
+▶ exploration
+============================================================
+✔ exploration terminé en 1.0 s
+
+============================================================
+▶ nettoyage
+============================================================
+✔ nettoyage terminé en 0.9 s
+
+============================================================
+▶ chargement
+============================================================
+✔ chargement terminé en 1.8 s
+
+============================================================
+▶ kpi
+============================================================
+✔ kpi terminé en 0.9 s
+
+Pipeline terminée en 4.6 s

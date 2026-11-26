@@ -1,0 +1,30 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Identifiants : .env et toutes ses variantes (.env.local, .env.prod, prod.env…), à tout niveau,
+# sauf le modèle .env.example, qui ne contient que des valeurs vides
+.env
+.env.*
+*.env
+!.env.example
+
+# Données : jamais publiées (licences des sources, volume)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Réglages locaux de l'éditeur et des outils
+.claude/
+
+# Documents de cadrage internes (Word), conservés en local
+docs/PFE_Trame_et_plan.docx
+docs/WORKREPERE_Vision_du_projet.docx
+
+# Preuves conservées en local uniquement (informations personnelles) ;
+# une copie anonymisée de sortie.txt est publiée à côté (voir notebooks/README.md)
+notebooks/preuves_regle_doublons/lancer_demo_sortie_25-11.txt
+notebooks/preuves_regle_doublons/reference_demo/sortie.txt

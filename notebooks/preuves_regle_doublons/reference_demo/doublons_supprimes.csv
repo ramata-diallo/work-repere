@@ -1,0 +1,3 @@
+﻿id_source,titre,entreprise,ville,contrat,salaire_texte,date_publication,description,source,source_fichier,mois,salaire_min,salaire_max,salaire_moyen,id_offre,regle_doublon
+S998,Conseiller clientèle,Entreprise Delta,Nanterre,CDI,,2026-10-10,"Relation client, communication, travail en équipe. Permis B souhaité.",offres_sample,offres_sample.csv,2026-10,,,,offres_sample:S998,meme_titre_entreprise_ville_date
+S999,Chargé de communication,Entreprise Epsilon,Paris,CDI,2300 € par mois,2026-08-29,"Communication, marketing digital, SEO, gestion de projets.",offres_sample,offres_sample.csv,2026-08,27600.0,27600.0,27600.0,offres_sample:S999,meme_titre_entreprise_ville_date

@@ -1,0 +1,41 @@
+reference;title;company;city;contract_type;salary;date;description
+S000;Conseiller clientèle;Entreprise Delta;Nanterre;CDI;;10/10/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S001;Développeur web F/H;Entreprise Alpha;Lyon (69);CDI;39 000 - 43 000 €;10/11/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S002;Développeur web F/H;Entreprise Iota;Marseille (13);CDD;38 000 - 43 000 €;23/08/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S003;Développeur web F/H;Entreprise Gamma;Marseille (13);Freelance;38 000 - 45 000 €;14/11/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S004;Data Engineer (H/F);Entreprise Bêta;Lyon (69);Alternance;Selon profil;02/10/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S005;Chargé de communication;Entreprise Epsilon;Paris 75011;CDI;2300 € par mois;29/08/2026;Communication, marketing digital, SEO, gestion de projets.
+S006;Conseiller clientèle;Entreprise Bêta;Lille 59000;Freelance;;27/09/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S007;Conseiller clientèle;Entreprise Alpha;Nanterre;Intérim;;06/11/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S008;Data Engineer (H/F);Collectivité Zêta;Créteil - 94;CDI;46k - 57k € / an;17/09/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S009;Data Engineer (H/F);Entreprise Bêta;Créteil - 94;Intérim;46k - 59k € / an;19/08/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S010;Assistant RH;Entreprise Iota;Nanterre;CDD;12 € de l'heure;11/10/2026;Excel, relation client, rigueur et autonomie.
+S011;Conseiller clientèle;Entreprise Delta;Paris 75011;Intérim;;07/11/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S012;Data Engineer (H/F);Entreprise Kappa;Bordeaux;Stage;Selon profil;18/10/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S013;Développeur web F/H;Entreprise Delta;Lille 59000;Freelance;;28/10/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S014;Conseiller clientèle;Collectivité Zêta;Nanterre;Stage;Selon profil;24/09/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S015;Développeur web F/H;Entreprise Gamma;Marseille (13);Freelance;34 000 - 43 000 €;26/10/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S016;Assistant RH;Entreprise Iota;Lille 59000;CDI;13 € de l'heure;16/09/2026;Excel, relation client, rigueur et autonomie.
+S017;Assistant RH;Entreprise Iota;Lille 59000;CDI;14 € de l'heure;19/08/2026;Excel, relation client, rigueur et autonomie.
+S018;Conseiller clientèle;Entreprise Gamma;Nantes;Intérim;;20/09/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S019;Data Analyst (H/F);Entreprise Iota;Lyon (69);Alternance;Selon profil;23/10/2026;Analyse de données avec SQL, Python et Power BI. Anglais apprécié. Travail en équipe.
+S020;Conseiller clientèle;Entreprise Kappa;Nanterre;Alternance;Selon profil;11/09/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S021;Développeur web F/H;Entreprise Alpha;Lyon (69);Intérim;35 000 - 43 000 €;13/09/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S022;Data Engineer (H/F);Entreprise Kappa;Lyon (69);Alternance;Selon profil;15/10/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S023;Data Analyst (H/F);Entreprise Iota;Créteil - 94;Freelance;;15/09/2026;Analyse de données avec SQL, Python et Power BI. Anglais apprécié. Travail en équipe.
+S024;Data Engineer (H/F);Entreprise Delta;Lille 59000;Stage;Selon profil;06/09/2026;Pipelines Python, Spark, SQL, cloud AWS ou Azure, MongoDB. Anglais courant.
+S025;Chargé de communication;Entreprise Bêta;Nanterre;Intérim;2300 € par mois;18/09/2026;Communication, marketing digital, SEO, gestion de projets.
+S026;Développeur web F/H;Entreprise Kappa;Nanterre;CDI;36 000 - 43 000 €;16/10/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S027;Data Analyst (H/F);Collectivité Zêta;Lyon (69);CDI;41 000 - 45 000 € par an;10/11/2026;Analyse de données avec SQL, Python et Power BI. Anglais apprécié. Travail en équipe.
+S028;Assistant RH;Entreprise Iota;Créteil - 94;CDD;13 € de l'heure;18/10/2026;Excel, relation client, rigueur et autonomie.
+S029;Conseiller clientèle;Entreprise Êta;Nanterre;Freelance;;15/09/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S030;Data Analyst (H/F);Agence Thêta;Paris 75011;CDI;41 000 - 48 000 € par an;23/09/2026;Analyse de données avec SQL, Python et Power BI. Anglais apprécié. Travail en équipe.
+S031;Conseiller clientèle;Entreprise Bêta;Nanterre;CDI;;02/10/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S032;Développeur web F/H;Entreprise Epsilon;Nantes;CDD;;22/10/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S033;Développeur web F/H;Entreprise Alpha;Lyon (69);CDI;;06/09/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S034;Développeur web F/H;Entreprise Alpha;Créteil - 94;CDI;37 000 - 46 000 €;24/09/2026;Développement JavaScript et React, Git, Docker. Autonomie et esprit d'équipe.
+S035;Chargé de communication;Entreprise Epsilon;Marseille (13);CDI;2300 € par mois;17/09/2026;Communication, marketing digital, SEO, gestion de projets.
+S036;Conseiller clientèle;Entreprise Delta;Paris 75011;Freelance;;08/10/2026;Relation client, communication, travail en équipe. Permis B souhaité.
+S037;Assistant RH;Entreprise Kappa;Nantes;CDI;14 € de l'heure;08/11/2026;Excel, relation client, rigueur et autonomie.
+S038;Assistant RH;Entreprise Gamma;Lyon (69);CDI;12 € de l'heure;04/11/2026;Excel, relation client, rigueur et autonomie.
+S039;Assistant RH;Entreprise Bêta;Nanterre;CDI;14 € de l'heure;24/09/2026;Excel, relation client, rigueur et autonomie.

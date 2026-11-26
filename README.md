@@ -1,0 +1,115 @@
+# WORKREPÈRE
+
+**Plateforme Big Data d'analyse du marché de l'emploi.**
+Accessible à tous les candidats (étudiants, débutants, personnes en reconversion) et utile aux entreprises qui recrutent : WORKREPÈRE centralise des offres d'emploi, les nettoie et révèle les métiers, compétences, salaires et territoires qui recrutent.
+
+Projet de fin d'études — Mastère Data Engineer, Digital School of Paris — Ramata Diallo, 2026.
+
+## Architecture
+
+```
+data/raw  ──► 01 exploration ──► 02 nettoyage ──► 03 chargement ──► MongoDB ──► Streamlit (plateforme)
+ (une source    (rapport qualité)   (identifiant       (pymongo)
+  par fichier)                       stable, doublons)
+                                        └──────────► 04 kpi ──► data/processed/kpi/*.csv ──► Power BI
+```
+
+## Arborescence
+
+```
+work-repere/
+├── run_pipeline.py        # exécute toute la pipeline en une commande
+├── CHANGELOG.md           # évolutions du projet, version par version
+├── config.py              # chemins, correspondance des colonnes, MongoDB (lu depuis .env)
+├── .env.example           # modèle de configuration MongoDB, à copier en .env
+├── requirements.txt
+├── data/
+│   ├── raw/               # datasets bruts (non versionnés)
+│   ├── sample/            # 40 offres fictives + 2 republiées par un 2e site fictif (démo, tests)
+│   └── processed/         # offres propres + KPI exportés
+├── src/
+│   ├── common.py          # lecture, renommage des colonnes, complétude, sauvegarde/chargement
+│   ├── adaptateurs.py     # préparation propre à chaque source, avant le renommage
+│   ├── 01_exploration.py  # rapport qualité -> data/processed[/sample]/exploration.md
+│   ├── 02_nettoyage.py    # doublons, titres, villes, contrats, salaires, dates
+│   ├── 03_chargement.py   # chargement idempotent dans MongoDB
+│   ├── 04_kpi.py          # calcul et export des 6 KPI et de leur complétude
+│   ├── test_apis.py       # vérification des accès aux API externes (un appel par API)
+│   └── competences.py     # bonus : extraction des compétences
+├── dashboard/
+│   └── app.py             # interface Streamlit (+ fichier Power BI .pbix)
+├── tests/                 # tests unitaires et test de bout en bout (pytest)
+├── notebooks/             # profilage des sources et scripts de contrôle (hors pipeline)
+└── docs/                  # règles de nettoyage, limites, schémas
+```
+
+## Installation
+
+```bash
+python -m venv .venv
+source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Copier `.env.example` en `.env` et renseigner la connexion MongoDB (locale ou Atlas).
+
+## Lancement
+
+1. Déposer les datasets dans `data/raw/`, un fichier par source, nommé `<source>__<date>.<ext>` (ex. `region_idf__2026-11-24.csv`)
+2. Adapter `COLUMN_MAP` dans `config.py` si les noms de colonnes diffèrent ; si un renommage ne suffit pas (colonnes à combiner, valeur commune), ajouter un adaptateur dans `src/adaptateurs.py`
+3. Lancer la pipeline :
+
+```bash
+python run_pipeline.py                 # pipeline complète
+python run_pipeline.py --skip-load     # sans MongoDB
+python run_pipeline.py --from kpi      # reprendre à une étape
+python run_pipeline.py --sample --skip-load   # démo sur l'échantillon fictif
+```
+
+## Démonstration (Windows)
+
+Une seule commande lance les tests, la pipeline sur les données synthétiques de test (base MongoDB `work_repere_demo`) puis l'interface :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\lancer_demo.ps1
+```
+
+## Interface
+
+```bash
+streamlit run dashboard/app.py
+```
+
+Recherche par métier ou compétence, filtres (métier, ville, contrat), indicateurs clés et liste des offres.
+Chaque indicateur affiche le nombre d'offres sur lequel il est calculé, et un tableau donne la complétude de chaque champ.
+L'application lit les offres dans MongoDB ; si la base est inaccessible, elle lit le fichier d'offres propres et l'affiche à l'écran.
+
+## Tests
+
+```bash
+python -m pytest
+```
+
+Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme.
+
+Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
+
+## Suivi du projet
+
+- `CHANGELOG.md` : évolutions du projet, version par version.
+- `docs/limites_projet.md` : état de validation et limites connues.
+
+## Indicateurs
+
+| KPI | Fichier |
+| --- | --- |
+| Offres par métier | `offres_par_metier.csv` |
+| Offres par ville | `offres_par_ville.csv` |
+| Répartition des contrats | `offres_par_contrat.csv` |
+| Salaire par métier | `salaire_par_metier.csv` |
+| Compétences les plus demandées | `competences_top.csv` |
+| Évolution mensuelle | `offres_par_mois.csv` |
+| Complétude de chaque champ (dénominateur des KPI), en distinguant valeurs collectées et valeurs déduites | `completude.csv` |
+
+Les KPI contrat et salaire indiquent aussi le nombre d'offres sur lequel ils sont calculés
+(`nb_offres_renseignees` sur `nb_offres_total`).
