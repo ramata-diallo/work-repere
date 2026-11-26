@@ -280,6 +280,32 @@ def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
     return (df, supprimees) if avec_rapport else df
 
 
+def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataFrame,
+                      absentes: pd.Series, illisibles: pd.DataFrame, futures: pd.DataFrame) -> str:
+    """Rapport de ce que le nettoyage a fait, écrit à partir de SON exécution (pas de recalcul).
+
+    Les compteurs de doublons sont ceux de supprimer_doublons lors de ce même passage :
+    ils sont donc toujours alignés sur les règles réellement appliquées.
+    """
+    par_regle = supprimees["regle_doublon"].value_counts() if len(supprimees) else pd.Series(dtype=int)
+    sans_titre = len(brut) - len(df) - len(supprimees)
+    lignes = [
+        "# Rapport de nettoyage\n",
+        f"- Sources : {', '.join(sorted(brut['source'].astype(str).unique())) if 'source' in brut else '?'}",
+        f"- Lignes brutes : {len(brut):,}",
+        f"- Offres propres : {len(df):,}",
+        f"- Lignes retirées faute de titre : {sans_titre:,}",
+        "- Doublons supprimés (règles de `supprimer_doublons`, détail dans `doublons_supprimes.csv`) :",
+        f"  - règle 1, même identifiant : {int(par_regle.get('meme_identifiant', 0)):,}",
+        f"  - règle 2, même offre sur une autre source : {int(par_regle.get('meme_offre_autre_source', 0)):,}",
+        f"- Dates absentes dès la source : {int(absentes.sum()):,}",
+        f"- Dates écrites mais illisibles (devenues vides à la conversion) : {len(illisibles):,}",
+        f"- Offres datées dans le futur (conservées) : {len(futures):,}",
+        f"- Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres" if len(df) else "- Salaire renseigné : —",
+    ]
+    return "\n".join(lignes) + "\n"
+
+
 def main():
     print("Lecture des sources…")
     brut = read_raw()
@@ -292,13 +318,16 @@ def main():
         print(supprimees["regle_doublon"].value_counts().to_string())
     print(f"Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres")
     absentes, illisibles = diagnostic_dates(brut)
+    futures = offres_datees_dans_le_futur(df)
+    rapport = config.PROCESSED_DIR / "rapport_nettoyage.md"
+    rapport.write_text(rapport_nettoyage(brut, df, supprimees, absentes, illisibles, futures), encoding="utf-8")
+    print(f"Rapport écrit : {rapport}")
     if absentes.any():
         print(f"Information : {int(absentes.sum())} ligne(s) brute(s) sans date dans la source.")
     if len(illisibles):
         exemples = ", ".join(f"« {v} »" for v in illisibles["date_publication"].astype(str).head(5))
         print(f"Attention : {len(illisibles)} date(s) écrite(s) dans la source mais illisible(s), "
               f"devenue(s) vide(s) à la conversion (gardée(s) sans date) : {exemples}")
-    futures = offres_datees_dans_le_futur(df)
     if len(futures):
         print(f"Attention : {len(futures)} offre(s) datée(s) dans le futur, gardée(s) telle(s) quelle(s) : "
               f"{', '.join(futures['id_offre'].head(5))}")

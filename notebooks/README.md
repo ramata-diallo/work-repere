@@ -60,6 +60,8 @@ Pour recréer la copie anonymisée à partir de l'original :
 
 ## Rapport d'exploration du pipeline
 
-Distinct de ces scripts : `src/01_exploration.py` écrit `exploration.md` dans le dossier des données
-traitées (`data/processed/` pour les données réelles, `data/processed/sample/` pour la démonstration).
-Ces fichiers sont régénérés à chaque exécution et ne sont pas versionnés.
+Distinct de ces scripts : `src/01_exploration.py` écrit `exploration.md` (profil des données brutes) et
+`src/02_nettoyage.py` écrit `rapport_nettoyage.md` (ce que le nettoyage a fait, dont les doublons supprimés
+par règle), dans le dossier des données traitées (`data/processed/` pour les données réelles,
+`data/processed/sample/` pour la démonstration). Ces fichiers sont régénérés à chaque exécution et ne sont
+pas versionnés.

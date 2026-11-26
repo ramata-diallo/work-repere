@@ -6,6 +6,7 @@ Ordre de lecture d'une source (une source = un fichier de data/raw) :
 Renommer AVANT de coller évite les colonnes en double quand deux sources
 n'utilisent pas les mêmes noms (ex. « title » et « intitule »).
 """
+import io
 import sys
 from pathlib import Path
 
@@ -15,10 +16,19 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
 from adaptateurs import CHAMPS_DEDUITS, adapter  # noqa: E402
 
+
+def lire_csv(source) -> pd.DataFrame:
+    """Lit un CSV depuis un chemin ou depuis des octets déjà en mémoire (io.BytesIO).
+
+    utf-8-sig : lit l'UTF-8 avec ou sans BOM (la marque invisible en tête de certains fichiers) ;
+    sep=None : le séparateur est détecté automatiquement.
+    """
+    return pd.read_csv(source, sep=None, engine="python", encoding="utf-8-sig",
+                       encoding_errors="replace", dtype=str)
+
+
 READERS = {
-    # utf-8-sig : lit l'UTF-8 avec ou sans BOM (la marque invisible en tête de certains fichiers)
-    ".csv": lambda p: pd.read_csv(p, sep=None, engine="python", encoding="utf-8-sig",
-                                  encoding_errors="replace", dtype=str),
+    ".csv": lire_csv,
     ".json": lambda p: pd.read_json(p, dtype=False),
     ".jsonl": lambda p: pd.read_json(p, lines=True, dtype=False),
     ".xlsx": lambda p: pd.read_excel(p, dtype=str),
@@ -75,7 +85,12 @@ CARACTERE_DE_REMPLACEMENT = "�"   # « � » : ce que l'option encoding_error
 
 
 def diagnostic_encodage(path: Path) -> dict:
-    """Compte, dans un fichier texte, les octets illisibles en UTF-8 (vraie corruption à la lecture).
+    """Diagnostic d'encodage d'un fichier sur disque (voir diagnostic_encodage_octets)."""
+    return diagnostic_encodage_octets(path.read_bytes())
+
+
+def diagnostic_encodage_octets(data: bytes) -> dict:
+    """Compte, dans le contenu d'un fichier texte, les octets illisibles en UTF-8 (vraie corruption à la lecture).
 
     Le fichier est décodé deux fois, ligne par ligne :
     - avec errors="replace", chaque octet illisible devient « � » ;
@@ -89,7 +104,7 @@ def diagnostic_encodage(path: Path) -> dict:
               "deja_dans_la_source": nombre de « � » présents dans le fichier lui-même}.
     """
     remplacements, deja, lignes = 0, 0, []
-    for numero, ligne in enumerate(path.read_bytes().split(b"\n"), start=1):
+    for numero, ligne in enumerate(data.split(b"\n"), start=1):
         avec_remplacement = ligne.decode("utf-8", errors="replace").count(CARACTERE_DE_REMPLACEMENT)
         deja_present = ligne.decode("utf-8", errors="ignore").count(CARACTERE_DE_REMPLACEMENT)
         if avec_remplacement > deja_present:
@@ -100,9 +115,15 @@ def diagnostic_encodage(path: Path) -> dict:
 
 
 def lire_une_source(path: Path) -> pd.DataFrame:
-    """Lit un fichier, l'adapte, renomme ses colonnes, ajoute sa provenance et vérifie son schéma."""
+    """Lit un fichier, l'adapte, renomme ses colonnes, ajoute sa provenance et vérifie son schéma.
+
+    Un CSV est lu une seule fois sur le disque : ses octets servent au diagnostic d'encodage,
+    puis sont transmis à pandas depuis la mémoire (io.BytesIO), avec les mêmes options de lecture.
+    """
+    octets = None
     if path.suffix.lower() == ".csv":
-        diag = diagnostic_encodage(path)
+        octets = path.read_bytes()
+        diag = diagnostic_encodage_octets(octets)
         if diag["remplacements"]:
             print(f"    Attention : {diag['remplacements']} octet(s) illisible(s) en UTF-8 dans {path.name}, "
                   f"remplacé(s) par « � » à la lecture (lignes du fichier : "
@@ -111,7 +132,7 @@ def lire_une_source(path: Path) -> pd.DataFrame:
         if diag["deja_dans_la_source"]:
             print(f"    Information : {diag['deja_dans_la_source']} caractère(s) « � » déjà présent(s) "
                   f"dans le fichier source {path.name} (non créés par la lecture).")
-    df = READERS[path.suffix.lower()](path)
+    df = lire_csv(io.BytesIO(octets)) if octets is not None else READERS[path.suffix.lower()](path)
     df = adapter(df, nom_de_source(path))
     df = standardize_columns(df)
     df["source"] = nom_de_source(path)

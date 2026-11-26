@@ -9,6 +9,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | --- | --- |
 | Tests automatisés | Exécutés sur poste Windows, Python 3.14 (résultat de la dernière exécution : voir la trame de séance) |
 | Rapports d'exploration séparés (démonstration / réel) | Vérifié : `data/processed/sample/exploration.md` et `data/processed/exploration.md` régénérés sans s'écraser |
+| Nettoyage exécuté une seule fois par lancement | Vérifié : l'exploration n'appelle plus le nettoyage (test) ; offres propres, doublons et KPI identiques à ceux d'avant la modification (démonstration et réel) |
 | Signalement des octets illisibles et des dates illisibles | Vérifié par tests ; sur les fichiers actuels : 0 octet illisible, 0 date illisible |
 | Pipeline sur les données synthétiques de test | Vérifié : 42 lignes (2 sources) → 40 offres → 6 indicateurs + complétude |
 | Sauvegarde Parquet | Vérifiée |
@@ -30,9 +31,9 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 
 ### Traitement
 - Les CSV sont lus avec `encoding_errors="replace"` : un octet illisible est remplacé par « � ». Il est désormais compté et signalé (`diagnostic_encodage`), mais pas corrigé. Un texte mal encodé en amont par la source (par exemple « Ã© » à la place de « é ») reste lisible en UTF-8 et n'est pas détecté.
-- Le diagnostic d'encodage ne porte que sur les fichiers CSV (le format JSON n'utilise pas `encoding_errors`). Il relit le fichier en entier, ce qui ajoute un temps de lecture proportionnel à sa taille.
+- Le diagnostic d'encodage ne porte que sur les fichiers CSV (le format JSON n'utilise pas `encoding_errors`). Il analyse les octets du fichier ligne par ligne, en plus de la lecture par pandas (le fichier n'est lu qu'une fois sur le disque).
+- Chaque étape du pipeline est un processus séparé : les étapes d'exploration et de nettoyage lisent donc chacune les fichiers bruts.
 - La lecture des dates françaises passe, si pandas ne reconnaît pas le format, par une analyse valeur par valeur (avertissement « Could not infer format ») : le résultat peut varier selon l'écriture de chaque date.
-- Le rapport d'exploration calcule les doublons en exécutant le nettoyage : celui-ci est donc exécuté deux fois par lancement complet du pipeline.
 - La région de la source Région Île-de-France est une valeur déduite (registre `CHAMPS_DEDUITS`) : elle s'applique à toute la source, sans relire l'employeur offre par offre. La complétude la compte à part (taux collecté : 0 %).
 - Aucun référentiel officiel (COG, ROME) n'est encore utilisé pour vérifier les villes et les métiers.
 - Les tests automatisés de l'adaptateur Région Île-de-France utilisent des offres au format réel, mais aux valeurs inventées ; la vérification sur le fichier réel est faite par exécution et contrôle (`notebooks/audit_region_idf.py`).

@@ -20,7 +20,7 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
 - Signalement des offres datées dans le futur lors du nettoyage.
 - Règle de contrat « stagiaire » → Stage.
-- 27 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapport d'exploration) : 54 tests au total.
+- 29 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapports d'exploration et de nettoyage, lecture unique des fichiers) : 56 tests au total.
 - Script `src/test_apis.py` : vérification en lecture seule des accès aux API France Travail (jeton OAuth2 et ROME 4.0 Métiers), La Bonne Alternance et Adzuna, avec un seul appel par service et masquage des clés dans les messages d'erreur.
 - Complétude des données : fonction `taux_de_completude`, fichier `kpi/completude.csv`, colonnes `nb_offres_renseignees` et `nb_offres_total` dans les KPI contrat et salaire.
 - Interface : chaque indicateur et chaque graphique affiche le nombre d'offres sur lequel il est calculé ; tableau « Complétude des données ».
@@ -39,6 +39,9 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Règle 2 des doublons (`meme_offre_autre_source`) limitée aux offres de sources différentes, avec titre, entreprise, ville et date renseignés et identiques, et descriptions compatibles ; en cas de doute, les deux offres sont conservées.
 - Échantillon de démonstration réparti sur deux sources fictives (`offres_sample.csv`, `site_partenaire_demo.csv`) : les 2 doublons volontaires illustrent le dédoublonnage entre sources. Résultats de la démonstration inchangés.
 - Part de CDI calculée parmi les offres dont le contrat est connu.
+- Le nettoyage n'est exécuté qu'une fois par lancement : l'exploration ne l'appelle plus ; les doublons supprimés par règle sont comptés dans `rapport_nettoyage.md`, écrit par l'étape de nettoyage.
+- Un fichier CSV n'est lu qu'une fois sur le disque : le diagnostic d'encodage et pandas utilisent les mêmes octets.
+- Brouillon de `docs/sources_donnees.md` (origine, licence et volume des fichiers de données).
 
 ### Corrigé
 - Dates au format ISO (`2026-11-02`) lues avec le jour et le mois inversés, ou perdues : le format ISO est désormais lu en premier.

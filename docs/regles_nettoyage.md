@@ -60,7 +60,9 @@ mais conservée : la date vient de la source, et rien n'indique la bonne valeur.
 | Date écrite mais illisible | Valeur présente avant conversion, vide après `clean_date` | `diagnostic_dates` | Nombre et exemples affichés ; offre gardée sans date |
 | Date dans le futur | Date postérieure au jour du traitement | `offres_datees_dans_le_futur` | Nombre et identifiants affichés ; date conservée |
 
-Ces décomptes figurent aussi dans le rapport d'exploration (`exploration.md`).
+Ces décomptes, ainsi que les doublons supprimés par règle, figurent dans le rapport de nettoyage
+(`rapport_nettoyage.md`, fonction `rapport_nettoyage`), écrit à partir de l'unique exécution du nettoyage.
+Les dates absentes et illisibles figurent aussi dans le rapport d'exploration (`exploration.md`).
 
 ## 3. Identifiant stable (`id_offre`)
 - Si le site d'origine fournit un identifiant : `source:identifiant` (ex. `france_travail:206CYPD`).

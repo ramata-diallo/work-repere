@@ -31,7 +31,7 @@ work-repere/
 │   ├── common.py          # lecture, renommage des colonnes, complétude, sauvegarde/chargement
 │   ├── adaptateurs.py     # préparation propre à chaque source, avant le renommage
 │   ├── 01_exploration.py  # rapport qualité -> data/processed[/sample]/exploration.md
-│   ├── 02_nettoyage.py    # doublons, titres, villes, contrats, salaires, dates
+│   ├── 02_nettoyage.py    # doublons, titres, villes, contrats, salaires, dates -> rapport_nettoyage.md
 │   ├── 03_chargement.py   # chargement idempotent dans MongoDB
 │   ├── 04_kpi.py          # calcul et export des 6 KPI et de leur complétude
 │   ├── test_apis.py       # vérification des accès aux API externes (un appel par API)

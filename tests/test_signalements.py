@@ -3,7 +3,7 @@ et du rapport d'exploration séparé entre démonstration et données réelles."
 import pandas as pd
 
 import config
-from common import diagnostic_encodage, lire_une_source, read_raw, taux_de_completude
+from common import diagnostic_encodage, lire_une_source, taux_de_completude
 from conftest import load_step
 
 nettoyage = load_step("02_nettoyage.py")
@@ -102,11 +102,63 @@ def test_rapport_ecrit_dans_le_dossier_des_donnees_traitees(tmp_path, monkeypatc
     assert "offres_sample" in (tmp_path / "sample" / "exploration.md").read_text(encoding="utf-8")
 
 
+def _dossiers(monkeypatch, raw_dir, processed_dir):
+    for nom, valeur in {"RAW_DIR": raw_dir, "PROCESSED_DIR": processed_dir,
+                        "CLEAN_FILE": processed_dir / "offres_clean.parquet",
+                        "CLEAN_CSV": processed_dir / "offres_clean.csv"}.items():
+        monkeypatch.setattr(config, nom, valeur)
+
+
 def test_indicateur_de_doublons_aligne_sur_les_regles_du_nettoyage(tmp_path, monkeypatch):
-    """Le rapport affiche exactement ce que supprimer_doublons retire, règle par règle."""
-    rapport = _explorer(monkeypatch, config.SAMPLE_DIR, tmp_path)
-    _, supprimees = nettoyage.nettoyer(read_raw(), avec_rapport=True)
+    """Le rapport de nettoyage affiche exactement ce que supprimer_doublons a retiré, règle par règle."""
+    _dossiers(monkeypatch, config.SAMPLE_DIR, tmp_path)
+    nettoyage.main()
+    rapport = (tmp_path / "rapport_nettoyage.md").read_text(encoding="utf-8")
+    supprimees = pd.read_csv(tmp_path / "doublons_supprimes.csv", dtype=str)
     compte = supprimees["regle_doublon"].value_counts()
     assert f"règle 1, même identifiant : {compte.get('meme_identifiant', 0)}" in rapport
     assert f"règle 2, même offre sur une autre source : {compte.get('meme_offre_autre_source', 0)}" in rapport
     assert "titre + entreprise + ville" not in rapport                  # l'ancien indicateur a disparu
+
+
+def test_exploration_n_execute_pas_le_nettoyage(tmp_path, monkeypatch):
+    """Le nettoyage ne tourne qu'une fois par lancement : l'exploration ne l'appelle jamais."""
+    module = load_step("01_exploration.py")
+
+    def interdit(*args, **kwargs):
+        raise AssertionError("l'exploration a appelé nettoyer()")
+
+    monkeypatch.setattr(module.nettoyage, "nettoyer", interdit)
+    monkeypatch.setattr(module.nettoyage, "supprimer_doublons", interdit)
+    _dossiers(monkeypatch, config.SAMPLE_DIR, tmp_path)
+    module.main()
+    rapport = (tmp_path / "exploration.md").read_text(encoding="utf-8")
+    assert "rapport_nettoyage.md" in rapport
+
+
+def test_csv_lu_une_seule_fois_sur_le_disque(tmp_path, monkeypatch):
+    """Le diagnostic d'encodage et pandas partagent la même lecture : pandas reçoit les octets
+    déjà en mémoire (io.BytesIO), jamais le chemin du fichier, qu'il relirait sur le disque."""
+    import io
+    from pathlib import Path
+
+    import common
+    fichier = tmp_path / "siteA__2026-11-26.csv"
+    fichier.write_text("title;city\nComptable;Lyon\n", encoding="utf-8")
+    lectures_octets, sources_pandas = [], []
+    lire_octets, lire_csv = Path.read_bytes, common.lire_csv
+
+    def compter_octets(self):
+        lectures_octets.append(self.name)
+        return lire_octets(self)
+
+    def espionner_pandas(source):
+        sources_pandas.append(type(source))
+        return lire_csv(source)
+
+    monkeypatch.setattr(Path, "read_bytes", compter_octets)
+    monkeypatch.setattr(common, "lire_csv", espionner_pandas)
+    df = lire_une_source(fichier)
+    assert lectures_octets == ["siteA__2026-11-26.csv"]               # une seule lecture du disque
+    assert sources_pandas == [io.BytesIO]                              # pandas lit la mémoire, pas le disque
+    assert df["titre"].tolist() == ["Comptable"]

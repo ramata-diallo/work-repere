@@ -29,7 +29,7 @@ def _premiere_remplie(*colonnes: pd.Series) -> pd.Series:
 
 
 def region_idf(df: pd.DataFrame) -> pd.DataFrame:
-    """Offres d'emploi de la Région Île-de-France (data.iledefrance.fr, CSV « ; »).
+    """Offres d'emploi de la Région Île-de-France (source à confirmer, CSV « ; »).
 
     - ville : la commune du lycée pour un poste en lycée, sinon le lieu de travail du siège ;
     - code postal : celui du lycée, sinon celui lu dans l'adresse du lieu de travail ;
