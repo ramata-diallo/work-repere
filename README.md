@@ -66,6 +66,24 @@ python run_pipeline.py --from kpi      # reprendre à une étape
 python run_pipeline.py --sample --skip-load   # démo sur l'échantillon fictif
 ```
 
+### Installer le référentiel BMO 2026
+
+Pour reproduire la déduction des régions de Choisir le Service Public, récupérer séparément
+le classeur **Base-open-data-BMO-2026.xlsx** de France Travail. Le placer dans le dossier
+personnel `Downloads`, ou définir `WR_BMO_FILE` avec le chemin absolu du classeur.
+Sous PowerShell, par exemple :
+
+```powershell
+$env:WR_BMO_FILE = 'C:\donnees\referentiels\Base-open-data-BMO-2026.xlsx'
+```
+
+Garder le classeur hors de `data/raw`, réservé aux fichiers d'offres. La dépendance
+`openpyxl` est installée via `requirements.txt`. Le pipeline lit la feuille
+`BMO_2026_open_data` et les colonnes `Dept`, `REG` et `NOM_REG`. Si le classeur
+est absent, le pipeline le signale et laisse les régions CSP vides. Un classeur
+incompatible ou des correspondances contradictoires arrêtent le traitement.
+L'empreinte du fichier utilisé pour les tests figure dans [Sources de données](docs/sources_donnees.md).
+
 ## Démonstration (Windows)
 
 Une seule commande lance les tests, la pipeline sur les données synthétiques de test (base MongoDB `work_repere_demo`) puis l'interface :
@@ -104,6 +122,7 @@ Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
 | KPI | Fichier |
 | --- | --- |
 | Offres par métier | `offres_par_metier.csv` |
+| Couverture du champ métier par source | `couverture_metier_par_source.csv` |
 | Offres par ville | `offres_par_ville.csv` |
 | Répartition des contrats | `offres_par_contrat.csv` |
 | Salaire par métier | `salaire_par_metier.csv` |
@@ -113,3 +132,5 @@ Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
 
 Les KPI contrat et salaire indiquent aussi le nombre d'offres sur lequel ils sont calculés
 (`nb_offres_renseignees` sur `nb_offres_total`).
+Les exports par métier utilisent le champ `metier`. Une source qui fournit uniquement les
+intitulés contribue au total et figure dans la couverture avec zéro métier renseigné.

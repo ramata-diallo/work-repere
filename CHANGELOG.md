@@ -20,7 +20,7 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
 - Signalement des offres datées dans le futur lors du nettoyage.
 - Règle de contrat « stagiaire » → Stage.
-- 29 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapports d'exploration et de nettoyage, lecture unique des fichiers) : 56 tests au total.
+- 29 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapports d'exploration et de nettoyage, lecture unique des fichiers, source Choisir le Service Public, lecture par morceaux, chargement par lots) : 65 tests au total.
 - Script `src/test_apis.py` : vérification en lecture seule des accès aux API France Travail (jeton OAuth2 et ROME 4.0 Métiers), La Bonne Alternance et Adzuna, avec un seul appel par service et masquage des clés dans les messages d'erreur.
 - Complétude des données : fonction `taux_de_completude`, fichier `kpi/completude.csv`, colonnes `nb_offres_renseignees` et `nb_offres_total` dans les KPI contrat et salaire.
 - Interface : chaque indicateur et chaque graphique affiche le nombre d'offres sur lequel il est calculé ; tableau « Complétude des données ».
@@ -30,6 +30,7 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Signalement des octets illisibles à la lecture des CSV (`diagnostic_encodage`), distingués des caractères « � » déjà présents dans la source.
 - Signalement des dates illisibles devenues vides à la conversion, distinguées des dates absentes dans la source (`diagnostic_dates`).
 - Rapport d'exploration : sources lues, doublons comptés par les règles réellement appliquées, dates absentes et illisibles.
+- Source Choisir le Service Public (DGAFP) : adaptateur `choisir_service_public`, lecture par morceaux (`LECTURE_PAR_MORCEAUX`), champs `metier`, `statut_emploi`, `versant`, `categorie`, `teletravail`, `date_fin_publication` et `offre_active_au_fichier` (valeur déduite de la date d'extraction lue dans le nom du fichier).
 - Dossier `notebooks/` : scripts de profilage, de contrôle d'exactitude et de comparaison avant / après, avec la référence de la démonstration ; copie anonymisée de la sortie de référence (`anonymiser_sortie.py`).
 - `pytest.ini` : les tests sont collectés uniquement dans `tests/`, pour qu'aucun script de vérification des API ne soit exécuté par les tests.
 - `.gitignore` : exclusion de toutes les variantes de `.env` (sauf `.env.example`), des documents de cadrage internes et des preuves contenant des informations personnelles.
@@ -42,8 +43,17 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Le nettoyage n'est exécuté qu'une fois par lancement : l'exploration ne l'appelle plus ; les doublons supprimés par règle sont comptés dans `rapport_nettoyage.md`, écrit par l'étape de nettoyage.
 - Un fichier CSV n'est lu qu'une fois sur le disque : le diagnostic d'encodage et pandas utilisent les mêmes octets.
 - Brouillon de `docs/sources_donnees.md` (origine, licence et volume des fichiers de données).
+- Le champ `categorie_fonction_publique` de la source Région Île-de-France devient `categorie`, commun à toutes les sources.
+- Chargement dans MongoDB par lots de 5 000 offres (`ordered=False`).
+- Catégories harmonisées en A, A+, B et C avec conservation du libellé source.
+- Régions de Choisir le Service Public déduites du référentiel département–région BMO 2026.
+- KPI par métier fondés sur `metier`, avec dénominateur et couverture par source. Compétences extraites au nettoyage et persistées avec chaque offre.
+- Index unique sur `id_offre` établi avant les écritures MongoDB.
+- Remplacements MongoDB par pipeline de mise à jour, avec conservation de `_id` et détection des offres inchangées à la relance.
 
 ### Corrigé
+- Les fins de publication CSP absentes, illisibles et incohérentes sont distinguées. Le statut à la date du fichier utilise la première publication, le début par défaut lorsqu'il est renseigné et la fin par défaut.
+- CSP : lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées sous `fragment_csp_identique`. Toute référence répétée dont les champs retenus divergent arrête le nettoyage.
 - Dates au format ISO (`2026-11-02`) lues avec le jour et le mois inversés, ou perdues : le format ISO est désormais lu en premier.
 - Villes : « PARIS 15EME » donnait « Pariseme » ; la mention « Cedex » est retirée ; « Saint-Ouen » et « Saint Ouen » ne sont plus deux villes différentes.
 - Un contrat non renseigné reste vide au lieu d'être classé « Autre ».

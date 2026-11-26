@@ -34,8 +34,11 @@ def competences_offre(texte) -> list[str]:
 
 def extraire_competences(descriptions: pd.Series) -> pd.DataFrame:
     """Retourne le nombre et la part d'offres citant chaque compétence."""
-    listes = descriptions.map(competences_offre)
+    return compter_competences(descriptions.map(competences_offre), int(descriptions.notna().sum()))
+
+
+def compter_competences(listes: pd.Series, total: int) -> pd.DataFrame:
+    """Agrège les compétences déjà extraites sur les offres avec description."""
     counts = listes.explode().dropna().value_counts()
-    total = descriptions.notna().sum()
     return (counts.rename_axis("competence").reset_index(name="nb_offres")
             .assign(part_pct=lambda d: (d["nb_offres"] / total * 100).round(1)))

@@ -15,11 +15,18 @@ que déclare le fichier (bornes de la feuille), pas un décompte des lignes remp
 | Fichier | Producteur | Lien officiel | Licence | Mise à jour | Taille | Contenu mesuré | Téléchargé le | Utilisation |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `offres-emploi-region-iledefrance.csv` (copié en `data/raw/region_idf__2026-11-24.csv`) | Région Île-de-France | À confirmer par Ramata | Etalab 2.0 (à confirmer sur la page de téléchargement) | Quotidienne (à confirmer) | 1,55 Mo | 144 offres, 50 colonnes, CSV « ; », UTF-8 avec BOM | 24/11/2026 (date du fichier) | **Intégré** : adaptateur `region_idf`, nettoyage, MongoDB `work_repere`, KPI |
-| `offres-datagouv-20261122.csv` (Choisir le Service Public) | DGAFP, diffusé sur data.gouv.fr | À confirmer par Ramata | Etalab 2.0 (à confirmer sur la page de téléchargement) | Hebdomadaire (à confirmer) | 144,87 Mo | 330 820 enregistrements, 327 400 références distinctes, 30 colonnes, CSV « ; » | 24/11/2026 (date du fichier ; extraction du 22/11/2026 d'après son nom) | Non intégré |
-| `Base-open-data-BMO-2026.xlsx` (Besoins en main-d'œuvre 2026) | France Travail | À confirmer par Ramata | À confirmer par Ramata | Annuelle (à confirmer) | 3,58 Mo | Feuille `BMO_2026_open_data` : 53 787 lignes × 15 colonnes ; feuille `Description_des_variables` | 24/11/2026 (date du fichier) | Non intégré (contexte) |
+| `offres-datagouv-20261122.csv` (Choisir le Service Public) | DGAFP, diffusé sur data.gouv.fr | À confirmer par Ramata | Etalab 2.0 (à confirmer sur la page de téléchargement) | Hebdomadaire (à confirmer) | 144,87 Mo | 330 820 enregistrements, 327 400 références distinctes, 30 colonnes, CSV « ; » | 24/11/2026 (date du fichier ; extraction du 22/11/2026 d'après son nom) | **Intégré** (copié en `data/raw/choisir_service_public__2026-11-22.csv`) : adaptateur `choisir_service_public`, 327 400 offres dans MongoDB `work_repere` |
+| `Base-open-data-BMO-2026.xlsx` (Besoins en main-d'œuvre 2026) | France Travail | À confirmer par Ramata | À confirmer par Ramata | Annuelle (à confirmer) | 3,58 Mo | Feuille `BMO_2026_open_data` : 53 787 lignes × 15 colonnes ; feuille `Description_des_variables` | 24/11/2026 (date du fichier) | Référentiel département–région CSP. 101 codes pour 18 régions, sans correspondance ambiguë. |
 | `261014-rome_arboprincipale-octobre-2026.xlsx` (ROME 4.0, arborescence principale) | France Travail | À confirmer par Ramata | À confirmer par Ramata | À confirmer | 0,58 Mo | Feuille `Arbo Principale 19-10-2026` : 16 379 lignes × 5 colonnes | 24/11/2026 (date du fichier) | Non intégré (référentiel) |
 | `series_offres_diffusees_T12026.xlsx` | À confirmer par Ramata (probablement France Travail) | À confirmer par Ramata. Jeu de données probablement associé : [Offres d'emploi diffusées à France Travail](https://www.data.gouv.fr/datasets/offres-demploi-diffusees-a-france-travail) (à vérifier) | À confirmer par Ramata | Trimestrielle (à confirmer) | 0,04 Mo | 3 feuilles : `Total` (136 lignes), `Contrat` (136), `Metier` (119) | 24/11/2026 (date du fichier) | Non intégré (contexte) |
 | `Séries_CVS_3e_trimestre_2026.xlsx` (demandeurs d'emploi, séries corrigées des variations saisonnières) | À confirmer par Ramata | À confirmer par Ramata | À confirmer par Ramata | Trimestrielle (à confirmer) | 0,34 Mo | 13 feuilles (catégories A à E, âge, région, ancienneté, motifs d'entrée et de sortie), de 37 à 498 lignes | 24/11/2026 (date du fichier) | Non intégré (contexte) |
+
+Pour Choisir le Service Public, le champ standard `entreprise` reprend la colonne
+« Organisme de rattachement ». La colonne « Employeur » contient souvent un texte de présentation.
+Le classeur BMO sert uniquement à déduire la région depuis le code département extrait.
+Le fichier contrôlé occupe 3 755 481 octets. Son SHA-256 est
+`735d0443b799b4c18c145055f87244a355a48b6286ee98ddbab272491d9792e0`.
+Les modalités d'installation sont décrites dans le [README](../README.md#installer-le-référentiel-bmo-2026).
 
 ## Données synthétiques de test
 

@@ -7,6 +7,7 @@ Renommer AVANT de coller évite les colonnes en double quand deux sources
 n'utilisent pas les mêmes noms (ex. « title » et « intitule »).
 """
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -14,7 +15,28 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
-from adaptateurs import CHAMPS_DEDUITS, adapter  # noqa: E402
+from adaptateurs import CHAMPS_DEDUITS, LECTURE_PAR_MORCEAUX, adapter  # noqa: E402
+
+
+def lire_csv_par_morceaux(octets: bytes, source: str, sep: str, lignes_par_morceau: int,
+                          date_extraction=None) -> pd.DataFrame:
+    """Lit un gros CSV par morceaux (moteur C, séparateur connu) et adapte chaque morceau avant l'assemblage.
+
+    Seules les colonnes gardées par l'adaptateur restent en mémoire : le tableau brut complet
+    (toutes les colonnes de toutes les lignes) n'est jamais construit.
+    """
+    morceaux = pd.read_csv(io.BytesIO(octets), sep=sep, encoding="utf-8-sig", encoding_errors="replace",
+                           dtype=str, chunksize=lignes_par_morceau)
+    return pd.concat([adapter(m, source, date_extraction) for m in morceaux], ignore_index=True)
+
+
+def date_du_fichier(path: Path):
+    """Date d'extraction lue dans le nom du fichier (« <source>__AAAA-MM-JJ.ext »), ou None."""
+    morceaux = path.stem.split("__")
+    if len(morceaux) < 2:
+        return None
+    date = pd.to_datetime(morceaux[1], format="%Y-%m-%d", errors="coerce")
+    return None if pd.isna(date) else date
 
 
 def lire_csv(source) -> pd.DataFrame:
@@ -114,7 +136,23 @@ def diagnostic_encodage_octets(data: bytes) -> dict:
     return {"remplacements": remplacements, "lignes": lignes, "deja_dans_la_source": deja}
 
 
-def lire_une_source(path: Path) -> pd.DataFrame:
+def regions_bmo(path: Path) -> pd.Series:
+    """Vérifie l'unicité des correspondances département et des libellés régionaux."""
+    colonnes = ["Dept", "REG", "NOM_REG"]
+    table = pd.read_excel(path, sheet_name="BMO_2026_open_data", usecols=colonnes, dtype="string")
+    for champ in colonnes:
+        table[champ] = table[champ].str.strip().replace("", pd.NA)
+    table["Dept"] = table["Dept"].str.upper().str.zfill(2)
+    table["REG"] = table["REG"].str.zfill(2)
+    table = table.drop_duplicates()
+    regions = table[["REG", "NOM_REG"]].drop_duplicates()
+    if (table.empty or table.isna().any().any() or table["Dept"].duplicated().any()
+            or regions["REG"].duplicated().any() or regions["NOM_REG"].duplicated().any()):
+        raise ValueError("BMO 2026 : correspondances département–région manquantes ou contradictoires.")
+    return table.set_index("Dept")["NOM_REG"]
+
+
+def lire_une_source(path: Path, correspondance_bmo: pd.Series | None = None) -> pd.DataFrame:
     """Lit un fichier, l'adapte, renomme ses colonnes, ajoute sa provenance et vérifie son schéma.
 
     Un CSV est lu une seule fois sur le disque : ses octets servent au diagnostic d'encodage,
@@ -132,9 +170,18 @@ def lire_une_source(path: Path) -> pd.DataFrame:
         if diag["deja_dans_la_source"]:
             print(f"    Information : {diag['deja_dans_la_source']} caractère(s) « � » déjà présent(s) "
                   f"dans le fichier source {path.name} (non créés par la lecture).")
-    df = lire_csv(io.BytesIO(octets)) if octets is not None else READERS[path.suffix.lower()](path)
-    df = adapter(df, nom_de_source(path))
+    source, date_extraction = nom_de_source(path), date_du_fichier(path)
+    if octets is not None and source in LECTURE_PAR_MORCEAUX:       # gros fichier : lu et adapté par morceaux
+        df = lire_csv_par_morceaux(octets, source, date_extraction=date_extraction, **LECTURE_PAR_MORCEAUX[source])
+    else:
+        df = lire_csv(io.BytesIO(octets)) if octets is not None else READERS[path.suffix.lower()](path)
+        df = adapter(df, source, date_extraction)
     df = standardize_columns(df)
+    if source == "choisir_service_public":
+        if correspondance_bmo is None:
+            df["region"] = pd.Series(pd.NA, index=df.index, dtype="string")
+        else:
+            df["region"] = df["departement"].map(correspondance_bmo).astype("string")
     df["source"] = nom_de_source(path)
     df["source_fichier"] = path.name
     verifier_schema(df, path.name)
@@ -148,19 +195,33 @@ def read_raw() -> pd.DataFrame:
     fichiers = [p for p in sorted(config.RAW_DIR.iterdir()) if p.suffix.lower() in READERS]
     if not fichiers:
         raise FileNotFoundError(f"Aucun fichier lisible dans {config.RAW_DIR}")
-    sources = [lire_une_source(p) for p in fichiers]
+    correspondance_bmo = None
+    if any(nom_de_source(p) == "choisir_service_public" for p in fichiers):
+        if config.BMO_FILE.is_file():
+            correspondance_bmo = regions_bmo(config.BMO_FILE)
+            print(f"  BMO 2026 : {len(correspondance_bmo)} codes département vérifiés")
+        else:
+            print("  BMO 2026 indisponible : régions Choisir le Service Public laissées vides (WR_BMO_FILE).")
+    sources = [lire_une_source(p, correspondance_bmo) for p in fichiers]
     return pd.concat(sources, ignore_index=True)
 
 
 # Champs dont on mesure le remplissage (KPI, interface, documentation)
 CHAMPS_COMPLETUDE = {
-    "titre": "Métier (titre)",
+    "titre": "Intitulé (titre)",
+    "metier": "Métier",
     "entreprise": "Entreprise",
     "ville": "Ville",
     "region": "Région",
     "contrat": "Type de contrat",
+    "statut_emploi": "Statut d'emploi (titulaire, contractuel)",
+    "versant": "Versant de la fonction publique",
+    "categorie": "Catégorie (A, A+, B, C)",
+    "teletravail": "Télétravail",
     "salaire_moyen": "Salaire",
     "date_publication": "Date de publication",
+    "date_fin_publication": "Date de fin de publication",
+    "offre_active_au_fichier": "Offre active à la date du fichier",
     "description": "Description (compétences)",
 }
 
@@ -221,7 +282,9 @@ def save_clean(df: pd.DataFrame) -> None:
         print(f"  écrit : {config.CLEAN_FILE.name}")
     except ImportError:
         print("  pyarrow absent : Parquet ignoré, CSV seulement")
-    df.to_csv(config.CLEAN_CSV, index=False, encoding="utf-8-sig")
+    export = df.assign(competences=df["competences"].map(
+        lambda valeurs: json.dumps(valeurs, ensure_ascii=False))) if "competences" in df else df
+    export.to_csv(config.CLEAN_CSV, index=False, encoding="utf-8-sig")
     print(f"  écrit : {config.CLEAN_CSV.name}")
 
 
@@ -229,12 +292,18 @@ def load_clean() -> pd.DataFrame:
     """Recharge les offres propres depuis les fichiers (Parquet si disponible, sinon CSV)."""
     if config.CLEAN_FILE.exists():
         try:
-            return pd.read_parquet(config.CLEAN_FILE)
+            df = pd.read_parquet(config.CLEAN_FILE)
+            if "competences" in df:
+                df["competences"] = df["competences"].map(list, na_action="ignore")
+            return df
         except ImportError:
             pass
-    df = pd.read_csv(config.CLEAN_CSV, encoding="utf-8-sig")
-    if "date_publication" in df:
-        df["date_publication"] = pd.to_datetime(df["date_publication"], errors="coerce")
+    df = pd.read_csv(config.CLEAN_CSV, encoding="utf-8-sig", dtype={"departement": "string", "code_postal": "string"})
+    if "competences" in df:
+        df["competences"] = df["competences"].map(json.loads, na_action="ignore")
+    for champ in ("date_publication", "date_fin_publication", "date_debut_publication_defaut"):
+        if champ in df:
+            df[champ] = pd.to_datetime(df[champ], errors="coerce")
     return df
 
 

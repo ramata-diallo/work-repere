@@ -16,6 +16,11 @@ import numpy as np
 import pandas as pd
 
 from common import config, read_raw, save_clean
+from adaptateurs import lire_date_csp
+from competences import competences_offre
+
+FRAGMENTS_CSP = "fragment_csp_identique"
+LIBELLE_FRAGMENTS = "lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées"
 
 
 def strip_accents(text: str) -> str:
@@ -54,6 +59,13 @@ def clean_contrat(s: pd.Series) -> pd.Series:
                 return label
         return "Autre"
     return s.map(map_one)
+
+
+def clean_categorie(s: pd.Series) -> pd.Series:
+    """Conserve les seules catégories reconnues, en distinguant A et A+."""
+    return clean_text(s).str.upper().str.extract(
+        r"^(?:CATÉGORIE\s+)?(A\+|[ABC])(?:\s+\([^()]+\))?$"
+    )[0]
 
 
 def clean_date(s: pd.Series) -> pd.Series:
@@ -192,7 +204,7 @@ def supprimer_doublons(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     supprimees = []
 
-    # Règle 1 : même identifiant
+    # Les fragments CSP sont comparés sur les champs retenus avant les transformations.
     regle1 = df["id_offre"].duplicated()
     supprimees.append(df[regle1].assign(regle_doublon="meme_identifiant", doublon_de=df.loc[regle1, "id_offre"]))
     df = df[~regle1]
@@ -238,9 +250,17 @@ def diagnostic_dates(brut: pd.DataFrame) -> tuple[pd.Series, pd.DataFrame]:
         return pd.Series(False, index=brut.index), brut.iloc[0:0]
     texte = brut["date_publication"].astype("string").str.strip()
     absente = texte.isna() | (texte == "")
-    illisible = ~absente & clean_date(brut["date_publication"]).isna()
+    illisible = ~absente & convertir_dates_publication(brut).isna()
     colonnes = [c for c in ["source", "id_source", "titre", "date_publication"] if c in brut]
     return absente, brut.loc[illisible, colonnes]
+
+
+def convertir_dates_publication(df: pd.DataFrame) -> pd.Series:
+    dates = df["date_publication"]
+    if "source" not in df:
+        return clean_date(dates)
+    csp = df["source"].eq("choisir_service_public")
+    return clean_date(dates.where(~csp)).fillna(lire_date_csp(dates.where(csp)))
 
 
 def offres_datees_dans_le_futur(df: pd.DataFrame, aujourdhui=None) -> pd.DataFrame:
@@ -263,21 +283,55 @@ def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
     df = df.copy()
     if "source" not in df:
         df["source"] = "inconnue"
+    df, fragments = retirer_fragments_csp(df)
     if "titre" in df: df["titre"] = clean_titre(df["titre"])
     if "entreprise" in df: df["entreprise"] = clean_text(df["entreprise"])
     if "ville" in df: df["ville"] = clean_ville(df["ville"])
     if "contrat" in df: df["contrat"] = clean_contrat(df["contrat"])
     if "description" in df: df["description"] = clean_text(df["description"])
+    if "metier" in df: df["metier"] = clean_text(df["metier"])
+    if "categorie" in df:
+        df["categorie_source"] = df["categorie"]
+        df["categorie"] = clean_categorie(df["categorie"])
     if "date_publication" in df:
-        df["date_publication"] = clean_date(df["date_publication"])
+        df["date_publication"] = convertir_dates_publication(df)
         df["mois"] = df["date_publication"].dt.to_period("M").astype("string")
+    if "date_fin_publication" in df:
+        df["date_fin_publication"] = lire_date_csp(df["date_fin_publication"])
+    if "date_debut_publication_defaut" in df:
+        df["date_debut_publication_defaut"] = lire_date_csp(df["date_debut_publication_defaut"])
     df = clean_salaires(df)
 
     df = df.dropna(subset=["titre"]).reset_index(drop=True)   # une offre sans titre est inutilisable
     df = ajouter_identifiant_stable(df)
     df, supprimees = supprimer_doublons(df)
+    if "description" in df:
+        df["competences"] = df["description"].map(competences_offre)
     df.insert(0, "id_offre", df.pop("id_offre"))               # identifiant en première colonne
+    if len(fragments) and len(supprimees):
+        supprimees = pd.concat([supprimees, fragments], ignore_index=True)
+    elif len(fragments):
+        supprimees = fragments.reset_index(drop=True)
     return (df, supprimees) if avec_rapport else df
+
+
+def retirer_fragments_csp(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Retire les répétitions strictes et arrête le traitement si une référence diverge."""
+    if "id_source" not in df:
+        return df, df.iloc[:0]
+    candidats = df.loc[df["source"].eq("choisir_service_public") & df["id_source"].notna()]
+    repetes = candidats.loc[candidats["id_source"].duplicated(keep=False)]
+    if repetes.empty:
+        return df, repetes
+    fragments = repetes.duplicated()
+    conflits = repetes.loc[~fragments, "id_source"].duplicated().sum()
+    if conflits:
+        raise ValueError(f"CSP : {conflits} variante(s) divergent sur les champs retenus pour la même référence.")
+    traces = repetes.loc[fragments].copy()
+    traces["id_offre"] = "choisir_service_public:" + traces["id_source"]
+    traces["doublon_de"] = traces["id_offre"]
+    traces["regle_doublon"] = FRAGMENTS_CSP
+    return df.drop(index=traces.index), traces
 
 
 def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataFrame,
@@ -295,6 +349,8 @@ def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataF
         f"- Lignes brutes : {len(brut):,}",
         f"- Offres propres : {len(df):,}",
         f"- Lignes retirées faute de titre : {sans_titre:,}",
+        f"- {LIBELLE_FRAGMENTS} (CSP, détail dans `doublons_supprimes.csv`) : "
+        f"{int(par_regle.get(FRAGMENTS_CSP, 0)):,}",
         "- Doublons supprimés (règles de `supprimer_doublons`, détail dans `doublons_supprimes.csv`) :",
         f"  - règle 1, même identifiant : {int(par_regle.get('meme_identifiant', 0)):,}",
         f"  - règle 2, même offre sur une autre source : {int(par_regle.get('meme_offre_autre_source', 0)):,}",
@@ -303,6 +359,21 @@ def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataF
         f"- Offres datées dans le futur (conservées) : {len(futures):,}",
         f"- Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres" if len(df) else "- Salaire renseigné : —",
     ]
+    if "qualite_date_fin_publication" in brut:
+        csp = brut.loc[brut["source"].eq("choisir_service_public")]
+        qualite = csp["qualite_date_fin_publication"].value_counts()
+        lignes.extend(f"- Dates de fin CSP {etat}s (lignes source) : {qualite.get(etat, 0):,}"
+                      for etat in ("absente", "illisible", "incohérente"))
+        sans_code = csp["departement"].isna()
+        hors_bmo = csp["region"].isna() & ~sans_code
+        codes = ", ".join(sorted(csp.loc[hors_bmo, "departement"].unique()))
+        lignes.extend([
+            f"- Codes département CSP extraits (lignes source) : {(~sans_code).sum():,} / {len(csp):,}",
+            f"- Codes postaux CSP extraits (lignes source) : {csp['code_postal'].notna().sum():,} / {len(csp):,}",
+            f"- Régions CSP déduites (lignes source) : {csp['region'].notna().sum():,} / {len(csp):,}",
+            f"- Lignes CSP sans code département extrait : {sans_code.sum():,}",
+            f"- Lignes CSP avec code sans correspondance BMO : {hors_bmo.sum():,} ({codes or 'aucun code'})",
+        ])
     return "\n".join(lignes) + "\n"
 
 
@@ -314,7 +385,7 @@ def main():
     supprimees.to_csv(config.PROCESSED_DIR / "doublons_supprimes.csv", index=False, encoding="utf-8-sig")
     print(f"{len(brut):,} lignes brutes -> {len(df):,} offres propres")
     if len(supprimees):
-        print("Doublons supprimés par règle :")
+        print("Lignes retirées par règle :")
         print(supprimees["regle_doublon"].value_counts().to_string())
     print(f"Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres")
     absentes, illisibles = diagnostic_dates(brut)

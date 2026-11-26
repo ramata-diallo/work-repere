@@ -27,8 +27,10 @@ def test_pipeline_sur_echantillon(dossiers_temp):
 
     kpi_mod = load_step("04_kpi.py")
     kpi = kpi_mod.calculer_kpi(df)
-    for nom in ["offres_par_metier", "offres_par_ville", "offres_par_contrat", "competences_top", "offres_par_mois"]:
+    for nom in ["offres_par_ville", "offres_par_contrat", "competences_top", "offres_par_mois"]:
         assert nom in kpi and not kpi[nom].empty, nom
+    assert kpi["offres_par_metier"].empty
+    assert kpi["couverture_metier_par_source"]["nb_offres_renseignees"].sum() == 0
 
     kpi_mod.main()
     assert len(list(config.KPI_DIR.glob("*.csv"))) == len(kpi)

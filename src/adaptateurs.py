@@ -28,7 +28,7 @@ def _premiere_remplie(*colonnes: pd.Series) -> pd.Series:
     return resultat
 
 
-def region_idf(df: pd.DataFrame) -> pd.DataFrame:
+def region_idf(df: pd.DataFrame, date_extraction=None) -> pd.DataFrame:
     """Offres d'emploi de la Région Île-de-France (source à confirmer, CSV « ; »).
 
     - ville : la commune du lycée pour un poste en lycée, sinon le lieu de travail du siège ;
@@ -51,13 +51,82 @@ def region_idf(df: pd.DataFrame) -> pd.DataFrame:
     sortie["contrat"] = _colonne(df, "Type de contrat")
     sortie["date_publication"] = _colonne(df, "Date de mise en ligne")
     sortie["description"] = missions.str.cat(profil, sep="\n\n", na_rep="").str.strip()
-    sortie["categorie_fonction_publique"] = _colonne(df, "Catégorie")
+    sortie["categorie"] = _colonne(df, "Catégorie")
     return sortie
+
+
+def choisir_service_public(df: pd.DataFrame, date_extraction=None) -> pd.DataFrame:
+    """Offres de la fonction publique publiées sur Choisir le Service Public (DGAFP, CSV « ; »).
+
+    - entreprise : « Organisme de rattachement » (renseigné pour toutes les offres) ; la colonne
+      « Employeur » n'est pas retenue : elle contient souvent un texte de présentation sur plusieurs lignes ;
+    - ville : « Lieu d'affectation (sans géolocalisation) » ;
+    - code postal : lu dans « Lieu d'affectation » (« … : 23320 Saint-Vaury »), sinon dans la colonne précédente ;
+    - département : le code entre parenthèses de « Localisation du poste » (« Creuse (23) », « Cher (18 ) ») ;
+    - date de publication : « Date de première publication » (complète, aucune date future) ; la
+      « Date de vacance de l'emploi » n'est pas retenue (date de prise de poste, valeurs jusqu'en 2206) ;
+    - offre_active_au_fichier (valeur DÉDUITE) : la date d'extraction appartient à l'intervalle
+      inclusif entre le plus tardif des débuts disponibles et la fin par défaut.
+    La région est déduite après adaptation, à partir du référentiel BMO.
+    """
+    lieu = _colonne(df, "Lieu d'affectation")
+    lieu_simple = _colonne(df, "Lieu d'affectation (sans géolocalisation)")
+
+    sortie = pd.DataFrame(index=df.index)
+    sortie["id_source"] = _colonne(df, "Référence")
+    sortie["titre"] = _colonne(df, "Intitulé du poste")
+    sortie["metier"] = _colonne(df, "Métier")
+    sortie["entreprise"] = _colonne(df, "Organisme de rattachement")
+    sortie["ville"] = lieu_simple
+    sortie["code_postal"] = _premiere_remplie(lieu.str.extract(r"\b(\d{5})\b")[0],
+                                              lieu_simple.str.extract(r"\b(\d{5})\b")[0])
+    sortie["departement"] = (_colonne(df, "Localisation du poste")
+                             .str.extract(r"\(([0-9A-Za-z]{2,3})\s*\)\s*$")[0].str.upper())
+    sortie["contrat"] = _colonne(df, "Nature de contrat")
+    sortie["statut_emploi"] = _colonne(df, "Nature de l'emploi")
+    sortie["versant"] = _colonne(df, "Versant")
+    sortie["categorie"] = _colonne(df, "Catégorie")
+    sortie["teletravail"] = _colonne(df, "Télétravail")
+    sortie["date_publication"] = _colonne(df, "Date de première publication")
+    sortie["date_debut_publication_defaut"] = _colonne(df, "Date de début de publication par défaut")
+    sortie["date_fin_publication"] = _colonne(df, "Date de fin de publication par défaut")
+    sortie["description"] = _colonne(df, "Compétences attendues")
+    debut = lire_date_csp(sortie["date_publication"])
+    debut_defaut_brut = sortie["date_debut_publication_defaut"]
+    debut_defaut = lire_date_csp(debut_defaut_brut)
+    fin_brute = sortie["date_fin_publication"]
+    fin = lire_date_csp(fin_brute)
+    incoherente = fin.lt(debut) | fin.lt(debut_defaut)
+    sortie["qualite_date_fin_publication"] = (pd.Series("lisible", index=df.index, dtype="string")
+                                             .mask(fin.isna(), "illisible")
+                                             .mask(fin_brute.isna(), "absente")
+                                             .mask(incoherente, "incohérente"))
+    extraction = pd.Timestamp(date_extraction) if date_extraction is not None else pd.NaT
+    debut_defaut_valide = debut_defaut_brut.isna() | debut_defaut.notna()
+    intervalle_valide = debut.notna() & debut_defaut_valide & fin.notna() & ~incoherente & pd.notna(extraction)
+    commencee = debut.le(extraction) & (debut_defaut_brut.isna() | debut_defaut.le(extraction))
+    sortie["offre_active_au_fichier"] = (commencee & fin.ge(extraction)).astype("boolean").where(intervalle_valide)
+    return sortie
+
+
+def lire_date_csp(texte: pd.Series) -> pd.Series:
+    """Lit les dates françaises et ISO sans interpréter un jour invalide comme un mois."""
+    francais = pd.to_datetime(texte, format="%d/%m/%Y", errors="coerce")
+    iso = pd.to_datetime(texte.where(francais.isna()), format="%Y-%m-%d", errors="coerce")
+    return francais.fillna(iso)
 
 
 # nom de la source (tiré du nom de fichier) -> fonction d'adaptation
 ADAPTATEURS = {
     "region_idf": region_idf,
+    "choisir_service_public": choisir_service_public,
+}
+
+# Sources volumineuses lues par morceaux (pandas, moteur C) plutôt qu'en une fois :
+# chaque morceau est adapté (seules les colonnes utiles sont gardées) avant l'assemblage.
+# Mesure du 26/11 sur 145 Mo : pic de mémoire de lecture 168 Mo par morceaux, contre 981 Mo en une fois.
+LECTURE_PAR_MORCEAUX = {
+    "choisir_service_public": {"sep": ";", "lignes_par_morceau": 50_000},
 }
 
 # Champs dont la valeur est DÉDUITE par un adaptateur, et non lue dans le fichier source.
@@ -73,10 +142,26 @@ CHAMPS_DEDUITS = {
                      "la Région Île-de-France (colonne « Nom de la collectivité », une seule valeur)",
         },
     },
+    "choisir_service_public": {
+        "region": {
+            "provenance": "Base-open-data-BMO-2026.xlsx, feuille BMO_2026_open_data (France Travail)",
+            "regle": "correspondance unique Dept → NOM_REG sur le code extrait de Localisation du poste ; "
+                     "vide si le référentiel, le code ou la correspondance est indisponible",
+        },
+        "offre_active_au_fichier": {
+            "provenance": "adaptateur choisir_service_public (src/adaptateurs.py)",
+            "regle": "vrai si la date d'extraction est comprise entre le plus tardif de la première publication "
+                     "et du début par défaut (si présent), et la fin par défaut, bornes incluses ; vide si "
+                     "première publication ou fin manquante, date illisible ou bornes incohérentes",
+        },
+    },
 }
 
 
-def adapter(df: pd.DataFrame, source: str) -> pd.DataFrame:
-    """Applique l'adaptateur de la source s'il existe ; sinon renvoie le tableau tel quel."""
+def adapter(df: pd.DataFrame, source: str, date_extraction=None) -> pd.DataFrame:
+    """Applique l'adaptateur de la source s'il existe ; sinon renvoie le tableau tel quel.
+
+    date_extraction : date du fichier (tirée de son nom), pour les champs qui en dépendent.
+    """
     fonction = ADAPTATEURS.get(source)
-    return fonction(df) if fonction else df
+    return fonction(df, date_extraction=date_extraction) if fonction else df

@@ -19,6 +19,7 @@ data/processed/*
 
 # Réglages locaux de l'éditeur et des outils
 .claude/
+/docs/journal_codex.md
 
 # Documents de cadrage internes (Word), conservés en local
 docs/PFE_Trame_et_plan.docx

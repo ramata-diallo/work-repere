@@ -1,43 +1,54 @@
-"""Étape 4 : calculer les 6 KPI et les exporter en CSV pour Power BI.
+"""Étape 4 : calculer les indicateurs et les exporter en CSV pour Power BI.
 
 Sorties dans data/processed/kpi/ :
 offres_par_metier, offres_par_ville, offres_par_contrat,
 salaire_par_metier, competences_top, offres_par_mois,
-et completude (taux de remplissage de chaque champ : le dénominateur des KPI).
+couverture_metier_par_source et completude (taux de remplissage par champ).
 Les KPI contrat et salaire indiquent aussi sur combien d'offres ils sont calculés
 (nb_offres_renseignees sur nb_offres_total).
 """
 import pandas as pd
 
 from common import config, load_clean, taux_de_completude
-from competences import extraire_competences
+from competences import compter_competences, extraire_competences
 
 
 def calculer_kpi(df: pd.DataFrame) -> dict:
     """Retourne un dictionnaire {nom_du_kpi: DataFrame}."""
     kpi = {}
 
-    if "titre" in df:
-        kpi["offres_par_metier"] = df["titre"].value_counts().head(20).rename_axis("metier").reset_index(name="nb_offres")
+    total = len(df)
+    metier = df.get("metier", pd.Series(pd.NA, index=df.index, dtype="string")).astype("string").str.strip()
+    metier = metier.mask(metier.eq(""))
+    kpi["offres_par_metier"] = (metier.value_counts().head(20).rename_axis("metier").reset_index(name="nb_offres")
+                               .assign(nb_offres_renseignees=int(metier.notna().sum()), nb_offres_total=total))
+    sources = df.get("source", pd.Series(pd.NA, index=df.index, dtype="string"))
+    couverture = (metier.notna().groupby(sources, dropna=False).agg(
+        nb_offres_renseignees="sum", nb_offres_total="size").rename_axis("source").reset_index())
+    kpi["couverture_metier_par_source"] = couverture.assign(
+        taux_pct=(100 * couverture["nb_offres_renseignees"] / couverture["nb_offres_total"]).round(3))
     if "ville" in df:
         kpi["offres_par_ville"] = df["ville"].value_counts().head(20).rename_axis("ville").reset_index(name="nb_offres")
-    total = len(df)
     if "contrat" in df:
         # part_pct : part PARMI les offres dont le contrat est renseigné (dénominateur affiché à côté)
         kpi["offres_par_contrat"] = (df["contrat"].value_counts(normalize=True).mul(100).round(1)
                                      .rename_axis("contrat").reset_index(name="part_pct")
                                      .assign(nb_offres_renseignees=int(df["contrat"].notna().sum()),
                                              nb_offres_total=total))
-    if "titre" in df and df["salaire_moyen"].notna().any():
-        sal = df.dropna(subset=["salaire_moyen"]).groupby("titre")["salaire_moyen"]
+    if "salaire_moyen" in df:
+        salaires_avec_metier = df["salaire_moyen"].where(metier.notna())
+        sal = salaires_avec_metier.groupby(metier)
         kpi["salaire_par_metier"] = (sal.agg(nb_offres="count", salaire_median="median",
                                              salaire_min=lambda s: s.quantile(.25), salaire_max=lambda s: s.quantile(.75))
                                      .query("nb_offres >= 5").sort_values("salaire_median", ascending=False)
-                                     .head(20).round(0).reset_index().rename(columns={"titre": "metier"})
-                                     .assign(nb_offres_renseignees=int(df["salaire_moyen"].notna().sum()),
+                                     .head(20).round(0).rename_axis("metier").reset_index()
+                                     .assign(nb_offres_renseignees=int(salaires_avec_metier.notna().sum()),
                                              nb_offres_total=total))
     if "description" in df:
-        comp = extraire_competences(df["description"])
+        if "competences" in df:
+            comp = compter_competences(df["competences"], int(df["description"].notna().sum()))
+        else:
+            comp = extraire_competences(df["description"])
         kpi["competences_top"] = comp.head(15)
     if "mois" in df:
         kpi["offres_par_mois"] = df["mois"].value_counts().sort_index().rename_axis("mois").reset_index(name="nb_offres")

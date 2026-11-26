@@ -23,6 +23,7 @@ PROCESSED_DIR = Path(os.getenv("WR_PROCESSED_DIR", ROOT / "data" / "processed"))
 CLEAN_FILE = PROCESSED_DIR / "offres_clean.parquet"
 CLEAN_CSV = PROCESSED_DIR / "offres_clean.csv"   # pour Power BI
 KPI_DIR = PROCESSED_DIR / "kpi"
+BMO_FILE = Path(os.getenv("WR_BMO_FILE", Path.home() / "Downloads" / "Base-open-data-BMO-2026.xlsx"))
 
 # --- Correspondance des colonnes -------------------------------------------
 # clé = nom standard utilisé dans tout le projet

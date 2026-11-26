@@ -1,29 +1,58 @@
 """Étape 3 : charger les offres propres dans MongoDB.
 
 Prérequis : MongoDB lancé en local (ou modifie MONGO_URI dans config.py).
-Le chargement est idempotent : relancer le script remplace les offres existantes.
+Le chargement remplace le contenu par identifiant et laisse les offres identiques intactes.
+Les offres sont envoyées par lots de TAILLE_LOT : seul un lot est converti et envoyé à la fois.
 """
-from pymongo import MongoClient, ReplaceOne
+from pymongo import MongoClient, UpdateOne
 
 from common import config, load_clean
+
+TAILLE_LOT = 5_000
+
+
+def lots(df, taille=TAILLE_LOT):
+    """Découpe un tableau en tranches successives de « taille » lignes."""
+    for debut in range(0, len(df), taille):
+        yield df.iloc[debut:debut + taille]
+
+
+def upsert_offre(offre):
+    """Remplace les champs de l'offre en conservant l'identifiant interne MongoDB."""
+    document = {"$mergeObjects": [{"_id": "$_id"}, {"$literal": offre}]}
+    return UpdateOne({"id_offre": offre["id_offre"]}, [{"$replaceWith": document}], upsert=True)
 
 
 def main():
     df = load_clean()
-    df = df.astype(object).where(df.notna(), None)          # NaN -> null pour MongoDB
-    records = df.to_dict("records")
+    with MongoClient(config.MONGO_URI) as client:
+        charger(df, client[config.MONGO_DB][config.MONGO_COLLECTION])
 
-    client = MongoClient(config.MONGO_URI)
-    col = client[config.MONGO_DB][config.MONGO_COLLECTION]
-    ops = [ReplaceOne({"id_offre": r["id_offre"]}, r, upsert=True) for r in records]
-    result = col.bulk_write(ops)
 
-    for field in ["id_offre", "titre", "ville", "contrat", "date_publication"]:
+def charger(df, col):
+    """Charge par lots et retourne les compteurs utiles pour vérifier une relance."""
+    if df["id_offre"].isna().any() or not df["id_offre"].is_unique:
+        raise ValueError("Le chargement exige un id_offre renseigné et unique pour chaque ligne.")
+    col.create_index("id_offre", unique=True)
+
+    inserees = mises_a_jour = nb_lots = 0
+    for tranche in lots(df):
+        tranche = tranche.astype(object).where(tranche.notna(), None)   # NaN -> null pour MongoDB
+        ops = [upsert_offre(offre) for offre in tranche.to_dict("records")]
+        resultat = col.bulk_write(ops, ordered=False)
+        inserees += resultat.upserted_count
+        mises_a_jour += resultat.modified_count
+        nb_lots += 1
+
+    for field in ["titre", "ville", "contrat", "date_publication"]:
         if field in df.columns:
-            col.create_index(field, unique=(field == "id_offre"))
+            col.create_index(field)
 
-    print(f"Insérées : {result.upserted_count:,} · mises à jour : {result.modified_count:,}")
-    print(f"Total dans {config.MONGO_DB}.{config.MONGO_COLLECTION} : {col.count_documents({}):,}")
+    print(f"Lots envoyés : {nb_lots:,} (au plus {TAILLE_LOT:,} offres chacun)")
+    print(f"Insérées : {inserees:,} · mises à jour : {mises_a_jour:,}")
+    total = col.count_documents({})
+    print(f"Total dans {col.full_name} : {total:,}")
+    return inserees, mises_a_jour, total
 
 
 if __name__ == "__main__":
