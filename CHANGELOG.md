@@ -14,6 +14,7 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 ## [Non publié]
 
 ### Ajouté
+- Filtres Streamlit par source, région, département, versant, compétence et statut à la date du fichier.
 - Script `lancer_demo.ps1` : tests, pipeline de démonstration et interface en une seule commande.
 - Variables `FT_CLIENT_ID`, `FT_CLIENT_SECRET`, `LBA_API_KEY`, `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` dans `.env.example`.
 - Dépendance `requests` dans `requirements.txt`.
@@ -36,6 +37,8 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - `.gitignore` : exclusion de toutes les variantes de `.env` (sauf `.env.example`), des documents de cadrage internes et des preuves contenant des informations personnelles.
 
 ### Modifié
+- Indicateurs Streamlit calculés par agrégation MongoDB, liste paginée et compétences relues depuis les offres préparées.
+- Cache Streamlit indexé sur la version publiée après chargement, avec actualisation manuelle et expiration.
 - Lecture des CSV en `utf-8-sig`, qui accepte les fichiers avec ou sans BOM.
 - Règle 2 des doublons (`meme_offre_autre_source`) limitée aux offres de sources différentes, avec titre, entreprise, ville et date renseignés et identiques, et descriptions compatibles ; en cas de doute, les deux offres sont conservées.
 - Échantillon de démonstration réparti sur deux sources fictives (`offres_sample.csv`, `site_partenaire_demo.csv`) : les 2 doublons volontaires illustrent le dédoublonnage entre sources. Résultats de la démonstration inchangés.
@@ -52,6 +55,7 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Remplacements MongoDB par pipeline de mise à jour, avec conservation de `_id` et détection des offres inchangées à la relance.
 
 ### Corrigé
+- Le filtre Métier et les KPI Streamlit utilisent `metier`. Le champ `titre` est recherché en texte littéral.
 - Les fins de publication CSP absentes, illisibles et incohérentes sont distinguées. Le statut à la date du fichier utilise la première publication, le début par défaut lorsqu'il est renseigné et la fin par défaut.
 - CSP : lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées sous `fragment_csp_identique`. Toute référence répétée dont les champs retenus divergent arrête le nettoyage.
 - Dates au format ISO (`2026-11-02`) lues avec le jour et le mois inversés, ou perdues : le format ISO est désormais lu en premier.

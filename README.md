@@ -98,9 +98,14 @@ powershell -ExecutionPolicy Bypass -File .\lancer_demo.ps1
 streamlit run dashboard/app.py
 ```
 
-Recherche par métier ou compétence, filtres (métier, ville, contrat), indicateurs clés et liste des offres.
-Chaque indicateur affiche le nombre d'offres sur lequel il est calculé, et un tableau donne la complétude de chaque champ.
-L'application lit les offres dans MongoDB ; si la base est inaccessible, elle lit le fichier d'offres propres et l'affiche à l'écran.
+L'interface propose une recherche littérale dans les intitulés, des filtres par métier, compétence,
+source, région, département, ville, contrat, versant et statut à la date du fichier. Les indicateurs,
+les graphiques et la liste partagent les mêmes filtres. La liste récupère au plus 50 offres par page
+depuis MongoDB. La couverture indique les effectifs renseignés et distingue les valeurs collectées
+et déduites.
+
+Si MongoDB est indisponible ou vide, l'interface indique qu'elle utilise l'export local. Le bouton
+**Actualiser les données** renouvelle les données mises en cache pour la session.
 
 ## Tests
 

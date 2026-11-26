@@ -4,11 +4,17 @@ Prérequis : MongoDB lancé en local (ou modifie MONGO_URI dans config.py).
 Le chargement remplace le contenu par identifiant et laisse les offres identiques intactes.
 Les offres sont envoyées par lots de TAILLE_LOT : seul un lot est converti et envoyé à la fois.
 """
+from uuid import uuid4
+
 from pymongo import MongoClient, UpdateOne
 
 from common import config, load_clean
 
 TAILLE_LOT = 5_000
+INDEX_PAGINATION = [
+    [("date_publication", -1), ("id_offre", 1)],
+    [("source", 1), ("date_publication", -1), ("id_offre", 1)],
+]
 
 
 def lots(df, taille=TAILLE_LOT):
@@ -26,7 +32,16 @@ def upsert_offre(offre):
 def main():
     df = load_clean()
     with MongoClient(config.MONGO_URI) as client:
-        charger(df, client[config.MONGO_DB][config.MONGO_COLLECTION])
+        col = client[config.MONGO_DB][config.MONGO_COLLECTION]
+        charger(df, col)
+        indexer_pagination(col)
+
+
+def indexer_pagination(col):
+    """Indexe la pagination globale et la pagination d'une source sélectionnée."""
+    for champs in INDEX_PAGINATION:
+        if all(champ != "source" for champ, _ in champs) or col.find_one({"source": {"$exists": True}}, {"_id": 1}):
+            col.create_index(champs)
 
 
 def charger(df, col):
@@ -51,6 +66,9 @@ def charger(df, col):
     print(f"Lots envoyés : {nb_lots:,} (au plus {TAILLE_LOT:,} offres chacun)")
     print(f"Insérées : {inserees:,} · mises à jour : {mises_a_jour:,}")
     total = col.count_documents({})
+    if inserees or mises_a_jour:
+        col.database["versions_offres"].update_one(
+            {"_id": col.name}, {"$set": {"version": uuid4().hex}}, upsert=True)
     print(f"Total dans {col.full_name} : {total:,}")
     return inserees, mises_a_jour, total
 

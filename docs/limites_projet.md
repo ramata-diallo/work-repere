@@ -3,11 +3,11 @@
 Ce document distingue ce qui a été **exécuté et vérifié** de ce qui reste **à valider**.
 Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 
-## État de validation (version en cours, non publiée)
+## État de validation
 
 | Élément | État |
 | --- | --- |
-| Tests automatisés | 71 tests réussis sous Windows avec Python 3.14. |
+| Tests automatisés | 74 tests réussis sous Windows avec Python 3.14. |
 | Rapports d'exploration séparés (démonstration / réel) | Vérifié : `data/processed/sample/exploration.md` et `data/processed/exploration.md` régénérés sans s'écraser |
 | Nettoyage exécuté une seule fois par lancement | Vérifié : l'exploration n'appelle plus le nettoyage (test) ; offres propres, doublons et KPI identiques à ceux d'avant la modification (démonstration et réel) |
 | Signalement des octets illisibles et des dates illisibles | Vérifié par tests ; sur les fichiers actuels : 0 octet illisible, 0 date illisible |
@@ -16,7 +16,8 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | Chargement dans MongoDB (base de démonstration `work_repere_demo`) | Vérifié : 40 offres ; relance sans doublon |
 | Données réelles sourcées : Région Île-de-France | Vérifié : 144 lignes → 144 offres, chargées dans `work_repere` ; relance sans doublon |
 | Relance MongoDB sur le corpus complet | Vérifiée sur MongoDB local 8.2.3 en collection d'audit : 327 544 insertions au premier passage, puis 0 insertion et 0 modification. Empreinte de la collection identique. |
-| Interface Streamlit lisant MongoDB (données réelles) | Vérifiée sur 144 offres. Avec 327 544 offres : indicateurs affichés après 30,5 s au premier chargement (4,4 s ensuite), et **filtre « Métier » en erreur** (251 626 intitulés proposés) : à corriger |
+| Interface Streamlit historique, avant optimisation | Le relevé de Claude Code indiquait 30,5 s au premier affichage des indicateurs sur 327 544 offres, puis 4,4 s. Il signalait une erreur du filtre Métier, alimenté par 251 626 intitulés. |
+| Interface Streamlit paginée | Vérifiée dans Chrome sur les données réelles et synthétiques. Sur les données réelles, la recherche d'intitulé, le filtre Métier, sa combinaison avec Source, les résultats vides, la réinitialisation et la navigation entre pages ont été exercés. |
 | Interface Streamlit en mode dégradé (lecture du fichier) | Vérifiée |
 | Accès aux API France Travail (ROME 4.0), La Bonne Alternance, Adzuna | Vérifiés par un appel unique (`src/test_apis.py`) ; collecte à écrire |
 | Choisir le Service Public (fichier de 145 Mo) | Vérifié sur 330 820 lignes → 327 400 offres. Ont été comptées 3 420 lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées. |
@@ -35,6 +36,26 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
   empêche d'attribuer l'écart de durée au changement de code. Le test d'idempotence
   repose sur les compteurs d'écriture et l'empreinte de la collection d'audit.
 
+Sur la même collection locale de 327 544 offres, Chrome headless a donné les
+mesures suivantes. Les passages à chaud réutilisent le serveur Streamlit.
+
+| Mesure | Avant | Après |
+| --- | ---: | ---: |
+| Serveur joignable | 5,59 s | 2,26 s |
+| À froid, premiers KPI / affichage complet | 52,72 s / 52,97 s | 22,38 s / 22,80 s |
+| À chaud, premiers KPI / affichage complet | 5,17 s / 20,06 s | 1,67 s / 1,84 s |
+| RSS maximal observé du processus Streamlit sur le parcours | 2 171,8 Mio | 224,7 Mio |
+| Recherche `cuisinier` | 5,12 s | 1,08 s |
+| Passage de la première à la deuxième page après recherche | Pagination absente | 0,32 s |
+
+Chaque version a un seul relevé comparé. Le RSS échantillonné concerne le
+serveur Streamlit. Les caches système et MongoDB et la charge du poste peuvent
+varier. La recherche ancienne couvrait aussi les descriptions, ce qui explique
+la différence de périmètre pour ce test d'interaction. Les écarts observés
+caractérisent le poste de validation. Leur reproductibilité reste à établir.
+Les essais Chrome ont été documentés par les sorties d'exécution et les journaux
+locaux, sans capture d'écran ni vidéo.
+
 ### Données
 - Les données synthétiques de test servent uniquement à vérifier le fonctionnement de l'outil ; elles ne décrivent pas le marché de l'emploi.
 - La source Région Île-de-France compte 144 offres d'un seul employeur, surtout des postes techniques en lycée : elle ne représente pas le marché de l'emploi.
@@ -48,7 +69,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 - Le diagnostic d'encodage ne porte que sur les fichiers CSV (le format JSON n'utilise pas `encoding_errors`). Il analyse les octets du fichier ligne par ligne, en plus de la lecture par pandas (le fichier n'est lu qu'une fois sur le disque).
 - Chaque étape du pipeline est un processus séparé : les étapes d'exploration et de nettoyage lisent donc chacune les fichiers bruts.
 - Les dates de fin CSP sont signalées dans le rapport de nettoyage. Sur les lignes source, 17 100 sont absentes, 223 illisibles et 694 précèdent la première publication ou le début par défaut.
-- Le KPI exporté utilise `metier` (743 valeurs, 327 398 offres renseignées sur 327 400 pour CSP et 0 sur 144 pour Région Île-de-France). Streamlit utilise encore `titre` pour son indicateur métier.
+- Les KPI exportés et Streamlit utilisent `metier` (743 valeurs, 327 398 offres renseignées sur 327 400 pour CSP et 0 sur 144 pour Région Île-de-France).
 - La lecture des dates françaises passe, si pandas ne reconnaît pas le format, par une analyse valeur par valeur (avertissement « Could not infer format ») : le résultat peut varier selon l'écriture de chaque date.
 - La région de la source Région Île-de-France est une valeur déduite (registre `CHAMPS_DEDUITS`) : elle s'applique à toute la source, sans relire l'employeur offre par offre. La complétude la compte à part (taux collecté : 0 %).
 - Aucun référentiel officiel (COG, ROME) n'est encore utilisé pour vérifier les villes et les métiers.
@@ -58,6 +79,20 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 - L'extraction des compétences repose sur une liste fermée : une compétence absente du dictionnaire n'est pas détectée.
 
 ### Interface
+
+- Les pages utilisent l'ordre décroissant de date de publication, puis l'identifiant stable. Les index
+  `date_publication_-1_id_offre_1` et `source_1_date_publication_-1_id_offre_1` servent la navigation
+  globale et par source. Sur le corpus local, ils occupent ensemble 10 272 768 octets. Leur maintenance
+  ajoute des écritures lors des chargements. L'index unique `id_offre_1` est conservé.
+- La recherche d'un fragment d'intitulé peut parcourir de nombreux documents. La pagination par décalage
+  nécessite de parcourir les entrées qui précèdent les pages éloignées.
+- Le cache expire après 60 s. La version écrite par le chargeur après un chargement qui modifie le corpus
+  renouvelle les résultats. L'actualisation manuelle couvre aussi les modifications effectuées hors chargeur.
+  Une navigation pendant un chargement ou une modification concurrente peut voir évoluer les résultats.
+- Les coupures MongoDB intermittentes et les écritures concurrentes pendant la
+  pagination n'ont pas été testées.
+- Le repli fichier lit l'export local en mémoire. Sur un export préparé avant l'ajout du champ
+  `competences`, l'extraction est faite au chargement du fichier mis en cache.
 - Les graphiques en barres sont triés par ordre alphabétique et non par valeur décroissante.
 - La traduction automatique du navigateur peut modifier les libellés (ex. « TRAVAILREPÈRE ») : à désactiver pour la page.
 - Au lancement, Streamlit affiche un avertissement de compatibilité entre les bibliothèques uvicorn et websockets ; il ne concerne qu'un usage derrière un serveur intermédiaire et n'a pas d'effet en local.

@@ -1,166 +1,249 @@
-"""WORKREPÈRE — interface de recherche et d'exploration des offres (Streamlit).
-
-Les offres sont lues dans MongoDB (base de la plateforme). Si MongoDB est
-inaccessible, l'application lit le fichier d'offres propres et l'indique à l'écran.
-
-Lancement (après la pipeline) :
-    streamlit run dashboard/app.py
-Démo sur l'échantillon :
-    python run_pipeline.py --sample --skip-load
-    WR_PROCESSED_DIR=data/processed/sample streamlit run dashboard/app.py
-"""
+"""WORKREPÈRE — consultation et analyse des offres avec pagination."""
+import math
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 import pandas as pd
 import streamlit as st
+from pymongo import MongoClient
+from pymongo.errors import ConnectionFailure, PyMongoError
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "dashboard"))
 
-from common import load_offres, taux_de_completude  # noqa: E402
-from competences import competences_offre, extraire_competences  # noqa: E402
+from common import config, load_clean  # noqa: E402
+from competences import competences_offre  # noqa: E402
+from requetes import (  # noqa: E402
+    COLONNES_PAGE, FILTRES, TAILLE_PAGE, completude, filtre_mongo, filtrer_fichier,
+    indicateurs_fichier, indicateurs_mongo, options_fichier, options_mongo, page_fichier, page_mongo,
+)
 
 st.set_page_config(page_title="WORKREPÈRE", page_icon="🧭", layout="wide")
 
 
-@st.cache_data
-def charger() -> tuple[pd.DataFrame, str]:
-    df, origine = load_offres()            # MongoDB d'abord, fichier en secours
-    if "description" in df:
+@st.cache_resource
+def connexion(uri, base, collection):
+    client = MongoClient(uri, serverSelectionTimeoutMS=2000, socketTimeoutMS=35_000)
+    return client[base][collection]
+
+
+@st.cache_data(ttl=60, max_entries=12, show_spinner=False)
+def choix_mongo(cle, _col):
+    return options_mongo(_col)
+
+
+@st.cache_data(ttl=60, max_entries=64, show_spinner=False)
+def synthese_mongo(cle, filtre, _col):
+    return indicateurs_mongo(_col, filtre)
+
+
+@st.cache_data(ttl=60, max_entries=96, show_spinner=False)
+def charger_page_mongo(cle, filtre, numero, _col):
+    return page_mongo(_col, filtre, numero)
+
+
+@st.cache_data(ttl=60, max_entries=3, show_spinner=False)
+def charger_fichier(cle):
+    df = load_clean()
+    if "description" in df and "competences" not in df:
+        # Compatibilité avec les fichiers locaux exportés avant la persistance des compétences.
         df["competences"] = df["description"].map(competences_offre)
-    return df, origine
+    return df, options_fichier(df)
 
 
-try:
-    df, origine = charger()
-except FileNotFoundError:
-    st.error("Aucune donnée trouvée (ni MongoDB, ni fichier). Lance d'abord : python run_pipeline.py")
+def signature_fichier():
+    paths = (config.CLEAN_FILE, config.CLEAN_CSV)
+    return tuple((str(path), path.stat().st_mtime_ns) for path in paths if path.is_file())
+
+
+def actualiser():
+    st.session_state["revision_manuelle"] = uuid4().hex
+    st.session_state["page_offres"] = 1
+
+
+def reinitialiser():
+    for champ in (*FILTRES, "recherche_titre"):
+        st.session_state.pop("filtre_" + champ, None)
+    st.session_state["page_offres"] = 1
+
+
+def changer_page(numero):
+    st.session_state["page_offres"] = numero
+
+
+def libelle_statut(valeur):
+    if pd.isna(valeur):
+        return "Indisponible"
+    return "Couvre la date du fichier" if valeur else "Hors intervalle à la date du fichier"
+
+
+def erreur_requete():
+    st.error("MongoDB n’a pas terminé la requête. Actualise les données, puis réessaie.")
     st.stop()
 
-# --- En-tête ---------------------------------------------------------------
+
 st.title("WORKREPÈRE")
-st.caption("Le marché de l'emploi, lisible en un coup d'œil : métiers, compétences, salaires et territoires qui recrutent.")
-
-# Bandeaux d'information sur l'origine des données
-if "source" in df and df["source"].astype(str).str.startswith("offres_sample").all():
-    st.info("Mode démonstration — les données présentées sont synthétiques et ne représentent pas le marché réel de l'emploi.")
-if origine == "fichier (MongoDB vide)":
-    st.warning("La base MongoDB est vide : les offres sont lues depuis le fichier d'offres propres. "
-               "Lance le pipeline sans --skip-load pour remplir la base.")
-elif origine == "fichier (MongoDB inaccessible)":
-    st.warning("MongoDB est inaccessible : les offres sont lues depuis le fichier d'offres propres.")
-st.caption(f"Source des données : {origine}")
-
-# --- Filtres -----------------------------------------------------------------
+st.caption("Offres d’emploi, métiers, compétences, salaires et territoires.")
 with st.sidebar:
     st.header("Filtres")
-    recherche = st.text_input("Rechercher un métier ou une compétence")
-    def choix(col, label):
-        return st.multiselect(label, sorted(df[col].dropna().unique())) if col in df else []
-    metiers = choix("titre", "Métier")
-    villes = choix("ville", "Ville")
-    contrats = choix("contrat", "Type de contrat")
+    st.button("Actualiser les données", on_click=actualiser)
+    st.button("Réinitialiser les filtres", on_click=reinitialiser)
 
-vue = df.copy()
-if metiers: vue = vue[vue["titre"].isin(metiers)]
-if villes: vue = vue[vue["ville"].isin(villes)]
-if contrats: vue = vue[vue["contrat"].isin(contrats)]
-if recherche:
-    q = recherche.lower()
-    masque = vue["titre"].str.lower().str.contains(q, na=False)
-    if "description" in vue:
-        masque |= vue["description"].str.lower().str.contains(q, na=False)
-    vue = vue[masque]
+revision = st.session_state.get("revision_manuelle")
+origine = "MongoDB"
+try:
+    collection = connexion(config.MONGO_URI, config.MONGO_DB, config.MONGO_COLLECTION)
+    publication = collection.database["versions_offres"].find_one({"_id": collection.name}, {"version": 1})
+    cle_mongo = (collection.full_name, publication.get("version") if publication else None, revision)
+    options = choix_mongo(cle_mongo, collection)
+    if not any(options.values()) and collection.find_one({}, {"_id": 1}) is None:
+        origine = "fichier (MongoDB vide)"
+except ConnectionFailure:
+    origine = "fichier (MongoDB inaccessible)"
+except PyMongoError:
+    erreur_requete()
 
-# --- Indicateurs ---------------------------------------------------------------
-# Chaque indicateur affiche son dénominateur : un chiffre calculé sur 5 offres sur 144
-# ne se lit pas comme un chiffre calculé sur 144 offres.
-total = len(vue)
-
-
-def renseignees(col):
-    """Masque des offres où le champ est renseigné (aucune si la colonne manque)."""
-    if col not in vue:
-        return pd.Series(False, index=vue.index)
-    valeurs = vue[col].astype("string").str.strip()
-    return valeurs.notna() & (valeurs != "")
-
-
-def base_de_calcul(n, quoi="offres"):
-    return f"calculé sur {n} {quoi} sur {total}" + (f" ({n / total:.0%})" if total else "")
-
-
-c1, c2, c3, c4 = st.columns(4)
-c1.metric("Offres", f"{total:,}".replace(",", " "))
-c2.metric("Métiers distincts", vue["titre"].nunique() if "titre" in vue else "—")
-
-avec_salaire = renseignees("salaire_moyen")
-salaires = pd.to_numeric(vue.loc[avec_salaire, "salaire_moyen"], errors="coerce") if avec_salaire.any() else pd.Series(dtype=float)
-c3.metric("Salaire médian annuel", f"{salaires.median():,.0f} €".replace(",", " ") if len(salaires) else "—")
-c3.caption(base_de_calcul(int(avec_salaire.sum()), "offres avec salaire"))
-
-contrat_connu = renseignees("contrat")
-if contrat_connu.any():
-    c4.metric("Part de CDI", f"{(vue.loc[contrat_connu, 'contrat'] == 'CDI').mean():.0%}")
+if origine != "MongoDB":
+    st.warning(f"Source des données : {origine}. Lecture de l’export local.")
+    try:
+        cle_fichier = (signature_fichier(), revision)
+        df, options = charger_fichier(cle_fichier)
+    except (OSError, ValueError):
+        st.error("Aucun export d’offres lisible. Génère les données avec le pipeline WORKREPÈRE.")
+        st.stop()
 else:
-    c4.metric("Part de CDI", "—")
-c4.caption(base_de_calcul(int(contrat_connu.sum()), "offres au contrat connu"))
+    st.caption("Source des données : MongoDB")
 
-# --- Graphiques -----------------------------------------------------------------
+sources_disponibles = options["source"]
+if sources_disponibles and all(s.startswith(("offres_sample", "site_partenaire_demo")) for s in sources_disponibles):
+    st.info("Mode démonstration — données synthétiques.")
+
+with st.sidebar:
+    recherche = st.text_input("Rechercher dans les intitulés", max_chars=120, key="filtre_recherche_titre")
+    choix = {}
+    for champ, libelle in FILTRES.items():
+        valeurs = options.get(champ, [])
+        cle = "filtre_" + champ
+        if cle in st.session_state:
+            nettoye = [v for v in st.session_state[cle] if v in valeurs]
+            if nettoye != st.session_state[cle]:
+                st.session_state[cle] = nettoye
+        choix[champ] = st.multiselect(
+            libelle, valeurs, key=cle, disabled=not valeurs,
+            format_func=libelle_statut if champ == "offre_active_au_fichier" else str,
+        )
+
+filtre = filtre_mongo(choix, recherche)
+version = cle_mongo if origine == "MongoDB" else (origine, cle_fichier)
+perimetre = (version, filtre)
+if st.session_state.get("perimetre_offres") != perimetre:
+    st.session_state["page_offres"] = 1
+    st.session_state["perimetre_offres"] = perimetre
+
+try:
+    if origine == "MongoDB":
+        stats = synthese_mongo(cle_mongo, filtre, collection)
+    else:
+        vue = filtrer_fichier(df, filtre)
+        stats = indicateurs_fichier(vue)
+except PyMongoError:
+    erreur_requete()
+
+sources = stats["sources"]
+
+
+def renseignes(champ):
+    return sum(r[champ] for r in sources)
+
+
+def base_de_calcul(n, libelle="offres"):
+    return f"{n:,} {libelle} sur {total:,}".replace(",", " ") + (f" ({n / total:.1%})" if total else "")
+
+
+total = renseignes("total")
+contrats = renseignes("contrat")
+salaires = renseignes("salaire_moyen")
+metiers_renseignes = renseignes("metier")
+a, b, c, d = st.columns(4)
+a.metric("Offres", f"{total:,}".replace(",", " "))
+b.metric("Métiers distincts", stats["metiers"][0]["n"] if metiers_renseignes else "—")
+b.caption(base_de_calcul(metiers_renseignes, "offres avec métier"))
+salaire = stats["salaire_median"]
+c.metric("Salaire médian annuel", f"{salaire:,.0f} €".replace(",", " ") if salaire is not None else "—")
+c.caption(base_de_calcul(salaires, "offres avec salaire"))
+d.metric("Part de CDI", f"{renseignes('cdi') / contrats:.0%}" if contrats else "—")
+d.caption(base_de_calcul(contrats, "offres au contrat connu"))
+
+
+def serie_graphique(lignes, denominateur=None):
+    serie = pd.Series({r["_id"]: r["n"] for r in lignes}, dtype="float64")
+    return serie * 100 / denominateur if denominateur else serie
+
+
 g1, g2 = st.columns(2)
 with g1:
-    st.subheader("Métiers qui recrutent le plus")
-    if "titre" in vue:
-        st.bar_chart(vue["titre"].value_counts().head(10), horizontal=True)
-        st.caption("Nombre d'offres — " + base_de_calcul(int(renseignees("titre").sum())))
+    st.subheader("Offres par métier")
+    if stats["top_metiers"]:
+        st.bar_chart(serie_graphique(stats["top_metiers"]), horizontal=True)
+        st.caption(base_de_calcul(metiers_renseignes, "offres avec métier"))
 with g2:
     st.subheader("Compétences les plus demandées")
-    if "description" in vue and len(vue):
-        comp = extraire_competences(vue["description"]).head(10).set_index("competence")["part_pct"]
-        st.bar_chart(comp, horizontal=True)
-        st.caption("% des offres qui citent la compétence — "
-                   + base_de_calcul(int(renseignees("description").sum()), "offres avec description"))
+    if stats["competences"] and renseignes("description"):
+        st.bar_chart(serie_graphique(stats["competences"], renseignes("description")), horizontal=True)
+        st.caption("% des offres avec description · " + base_de_calcul(renseignes("description")))
 
 g3, g4 = st.columns(2)
 with g3:
     st.subheader("Villes")
-    if "ville" in vue:
-        st.bar_chart(vue["ville"].value_counts().head(10), horizontal=True)
-        st.caption("Nombre d'offres — " + base_de_calcul(int(renseignees("ville").sum()), "offres à la ville connue"))
+    if stats["villes"]:
+        st.bar_chart(serie_graphique(stats["villes"]), horizontal=True)
+        st.caption(base_de_calcul(renseignes("ville"), "offres à la ville connue"))
 with g4:
     st.subheader("Évolution mensuelle des offres")
-    if "mois" in vue:
-        st.line_chart(vue["mois"].value_counts().sort_index())
-        st.caption("Nombre d'offres par mois de publication — "
-                   + base_de_calcul(int(renseignees("mois").sum()), "offres datées"))
+    if stats["mois"]:
+        st.line_chart(serie_graphique(stats["mois"]))
+        st.caption(base_de_calcul(sum(row["n"] for row in stats["mois"]), "offres avec mois de publication"))
 
-# --- Complétude des données ---------------------------------------------------
-with st.expander("Complétude des données : sur combien d'offres chaque indicateur est-il calculé ?",
-                 expanded=True):
-    completude = taux_de_completude(vue)
-    st.dataframe(completude[["libelle", "nb_offres_renseignees", "nb_offres_collectees", "nb_offres_deduites",
-                             "nb_offres_total", "taux_pct", "taux_collecte_pct", "origine"]]
-                 .rename(columns={"libelle": "Champ", "nb_offres_renseignees": "Offres renseignées",
-                                  "nb_offres_collectees": "dont collectées", "nb_offres_deduites": "dont déduites",
-                                  "nb_offres_total": "Offres au total", "taux_pct": "Taux (%)",
-                                  "taux_collecte_pct": "Taux collecté (%)", "origine": "Origine"}),
-                 width="stretch", hide_index=True)
-    st.caption("Un indicateur calculé sur un champ peu rempli est fragile : à interpréter avec prudence. "
-               "« Taux collecté » ne compte que les valeurs présentes dans la source.")
-    for _, ligne in completude[completude["nb_offres_deduites"] > 0].iterrows():
-        st.caption(f"Valeur déduite — {ligne['libelle']} : {ligne['regle_deduction']}.")
+with st.expander("Complétude des données", expanded=True):
+    st.dataframe(completude(sources), width="stretch", hide_index=True)
+    if sources:
+        st.caption("Couverture du métier par source · " + " · ".join(
+            f"{r['_id'] or 'Source indisponible'} : {r['metier']:,} / {r['total']:,}".replace(",", " ")
+            for r in sources
+        ))
 
-# --- Liste des offres ---------------------------------------------------------
 st.subheader("Offres")
-colonnes = [c for c in ["titre", "entreprise", "ville", "contrat", "salaire_min", "salaire_max", "date_publication", "competences"] if c in vue]
-# Mise en forme pour l'affichage uniquement : les données utilisées dans les calculs ne changent pas
-tableau = vue[colonnes].copy()
-if "date_publication" in tableau:
-    tableau["date_publication"] = pd.to_datetime(tableau["date_publication"], errors="coerce").dt.strftime("%d/%m/%Y").fillna("—")
-for col in ["salaire_min", "salaire_max"]:
-    if col in tableau:
-        tableau[col] = pd.to_numeric(tableau[col], errors="coerce").map(
-            lambda x: "—" if pd.isna(x) else f"{x:,.0f} €".replace(",", " "))
+if not total:
+    st.info("Aucune offre ne correspond aux filtres.")
+    st.stop()
+
+derniere = math.ceil(total / TAILLE_PAGE)
+page = min(st.session_state.get("page_offres", 1), derniere)
+st.session_state["page_offres"] = page
+p1, p2, p3, p4 = st.columns(4)
+p1.button("Première", disabled=page <= 1, on_click=changer_page, args=(1,))
+p2.button("Précédente", disabled=page <= 1, on_click=changer_page, args=(page - 1,))
+p3.button("Suivante", disabled=page >= derniere, on_click=changer_page, args=(page + 1,))
+p4.button("Dernière", disabled=page >= derniere, on_click=changer_page, args=(derniere,))
+st.caption(f"Page {page} sur {derniere}")
+
+try:
+    documents = (charger_page_mongo(cle_mongo, filtre, page, collection)
+                 if origine == "MongoDB" else page_fichier(vue, page))
+except PyMongoError:
+    erreur_requete()
+
+if not documents:
+    st.warning("Cette page est devenue vide. Actualise les données pour reprendre à la première page.")
+    st.stop()
+tableau = pd.DataFrame(documents).reindex(columns=COLONNES_PAGE)
+tableau["date_publication"] = pd.to_datetime(tableau["date_publication"], errors="coerce").dt.strftime("%d/%m/%Y")
+for col in ("salaire_min", "salaire_max"):
+    tableau[col] = pd.to_numeric(tableau[col], errors="coerce").map(
+        lambda x: None if pd.isna(x) else f"{x:,.0f} €".replace(",", " "))
+if tableau["offre_active_au_fichier"].notna().any():
+    tableau["offre_active_au_fichier"] = tableau["offre_active_au_fichier"].map(libelle_statut)
+tableau = tableau.dropna(axis=1, how="all").rename(columns={"offre_active_au_fichier": "Statut à la date du fichier"})
 st.dataframe(tableau, width="stretch", hide_index=True)
