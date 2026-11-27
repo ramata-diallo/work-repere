@@ -113,7 +113,7 @@ Si MongoDB est indisponible ou vide, l'interface indique qu'elle utilise l'expor
 python -m pytest
 ```
 
-Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme.
+Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, source Choisir le Service Public (dates, référentiel département–région BMO, catégories, offres fragmentées), lecture par morceaux, chargement par lots, requêtes, indicateurs et pagination de l'interface, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme. La suite compte 74 tests.
 
 Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
 

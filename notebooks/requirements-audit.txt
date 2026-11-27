@@ -1,0 +1,5 @@
+# Dépendances du banc de mesure navigateur (notebooks/banc_streamlit_chrome.py).
+# Non nécessaires au pipeline ni à l'interface : installer seulement pour rejouer l'audit.
+# Versions installées sur le poste de validation le 27/11/2026.
+psutil==7.2.2
+websocket-client==1.9.0

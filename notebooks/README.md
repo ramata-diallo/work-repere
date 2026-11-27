@@ -3,8 +3,9 @@
 Scripts d'analyse ponctuelle, **hors pipeline** : ils lisent les données sans jamais les modifier
 et n'écrivent aucun fichier (leurs résultats s'affichent dans le terminal). Ils servent à comprendre
 une source avant d'écrire ses règles de nettoyage, puis à prouver que le résultat est exact.
+Seul le banc de mesure de l'interface (section 4) écrit des fichiers, uniquement dans `data/processed/`.
 
-Tous sont conservés **tels qu'ils ont été exécutés le 25/11/2026** (copies vérifiées à l'identique par
+Les scripts des sections 1 à 3 sont conservés **tels qu'ils ont été exécutés le 25/11/2026** (copies vérifiées à l'identique par
 empreinte SHA-256). Ils se lancent depuis le dossier du projet ; `-I` lance Python en mode isolé,
 recommandé pour lire un fichier téléchargé.
 
@@ -43,6 +44,33 @@ l'écart entre la référence du 25/11 et l'état actuel du code, qui peut avoir
 `comparer_demo_avant_apres.py` indique « identique : False » pour `offres_par_contrat` et
 `salaire_par_metier`, qui ont reçu depuis deux colonnes de dénominateur ; `comparer_demo_kpi_avant_apres.py`
 confirme que leurs valeurs d'origine sont inchangées.
+
+## 4. Banc de mesure de l'interface Streamlit (navigateur)
+
+`banc_streamlit_chrome.py` est la copie, identique octet pour octet (même empreinte SHA-256), du banc
+utilisé les 26 et 27/11/2026 pour comparer l'interface avant et après la pagination. L'original reste
+dans `data/processed/audit_navigateur_codex.py`, avec les journaux du serveur et les profils Chrome.
+
+| Élément | Contenu |
+| --- | --- |
+| Fonctionnement | Lance un serveur Streamlit sur `127.0.0.1` (port libre), puis Google Chrome sans fenêtre (`--headless=new`), piloté par le protocole DevTools. Chrome n'a accès qu'à la machine locale (`--host-resolver-rules`). Mesure l'apparition des 4 indicateurs et des tableaux, et le RSS du seul processus Streamlit (via `psutil`). |
+| Modes | `avant` (version du 3ᵉ commit : premier affichage, affichage suivant, recherche « cuisinier ») ; `apres` (version paginée : en plus, navigation entre pages, filtre Métier, combinaison avec Source, réinitialisation) ; `verifier` (filtre Métier seul, fenêtre de 1 440 × 900) ; `controle` (accepté par la ligne de commande, sans traitement propre : seulement les deux affichages). |
+| Lancement | Depuis le dossier du projet : `py notebooks\banc_streamlit_chrome.py apres <libellé>` (options `--db` et `--processed`). |
+| Fichiers écrits | `data/processed/audit_streamlit_<libellé>.log` (journal du serveur) et un profil Chrome `data/processed/audit_chrome_<code>/`, exclus de Git. |
+| Prérequis | MongoDB local ; Google Chrome à l'emplacement `C:\Program Files\Google\Chrome\Application\chrome.exe` (écrit dans le script) ; dépendances de `requirements-audit.txt` : `py -m pip install -r notebooks\requirements-audit.txt`. |
+
+Limites de preuve :
+
+- Les mesures (durées, RSS) ont été **affichées dans le terminal** et ne sont pas enregistrées dans un
+  fichier. Les journaux du serveur conservés ne les contiennent pas. Les valeurs retenues figurent dans
+  `docs/limites_projet.md`, avec leurs limites méthodologiques.
+- Portabilité : le chemin de Google Chrome est écrit en dur pour Windows
+  (`C:\Program Files\Google\Chrome\Application\chrome.exe`). Sur un autre poste ou un autre système, le
+  banc ne démarre pas sans modifier ce chemin. Il suppose aussi un lancement depuis le dossier du projet.
+- Le mode `avant` suppose la version de l'interface du 3ᵉ commit. Un passage unique a été mesuré par
+  version ; la reproductibilité reste à établir.
+- Le contrôle de sécurité de la copie porte sur : aucune adresse ni ressource externe, aucun
+  identifiant, port de débogage limité à `127.0.0.1`, écritures limitées à `data/processed/`.
 
 ## Éléments anonymisés ou conservés en local
 

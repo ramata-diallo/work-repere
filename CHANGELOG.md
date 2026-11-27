@@ -9,6 +9,9 @@ numérotation selon le [versionnage sémantique](https://semver.org/lang/fr/) :
 Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d'une fonctionnalité existante),
 **Corrigé** (correction d'anomalie), **Supprimé**.
 
+Les effectifs cités dans une version publiée (nombre de tests, volumes) décrivent l'état à cette version.
+La section « Non publié » décrit l'état actuel.
+
 ---
 
 ## [Non publié]
@@ -21,7 +24,8 @@ Catégories : **Ajouté** (nouvelle fonctionnalité), **Modifié** (changement d
 - Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
 - Signalement des offres datées dans le futur lors du nettoyage.
 - Règle de contrat « stagiaire » → Stage.
-- 29 tests (adaptateur Région Île-de-France, lecture des dates, villes, doublons entre sources, complétude collectée et déduite, signalements d'encodage et de dates, rapports d'exploration et de nettoyage, lecture unique des fichiers, source Choisir le Service Public, lecture par morceaux, chargement par lots) : 65 tests au total.
+- Tests de l'adaptateur Région Île-de-France, de la lecture des dates, des villes, des doublons entre sources, de la complétude collectée et déduite, des signalements d'encodage et de dates, des rapports d'exploration et de nettoyage, de la lecture unique des fichiers, de la source Choisir le Service Public, de la lecture par morceaux, du chargement par lots et des requêtes paginées de l'interface : la suite compte 74 tests.
+- Banc de mesure navigateur de l'interface versionné dans `notebooks/banc_streamlit_chrome.py`, avec ses dépendances propres (`notebooks/requirements-audit.txt`).
 - Script `src/test_apis.py` : vérification en lecture seule des accès aux API France Travail (jeton OAuth2 et ROME 4.0 Métiers), La Bonne Alternance et Adzuna, avec un seul appel par service et masquage des clés dans les messages d'erreur.
 - Complétude des données : fonction `taux_de_completude`, fichier `kpi/completude.csv`, colonnes `nb_offres_renseignees` et `nb_offres_total` dans les KPI contrat et salaire.
 - Interface : chaque indicateur et chaque graphique affiche le nombre d'offres sur lequel il est calculé ; tableau « Complétude des données ».

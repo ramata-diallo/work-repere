@@ -12,11 +12,12 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | Nettoyage exécuté une seule fois par lancement | Vérifié : l'exploration n'appelle plus le nettoyage (test) ; offres propres, doublons et KPI identiques à ceux d'avant la modification (démonstration et réel) |
 | Signalement des octets illisibles et des dates illisibles | Vérifié par tests ; sur les fichiers actuels : 0 octet illisible, 0 date illisible |
 | Pipeline sur les données synthétiques de test | Vérifié : 42 lignes (2 sources) → 40 offres → 6 indicateurs + complétude |
+| Démonstration complète (`lancer_demo.ps1`) avec l'interface paginée | Vérifiée le 27/11/2026 : 74 tests, pipeline de démonstration (8 fichiers d'indicateurs exportés), interface sur `work_repere_demo` (40 offres, recherche d'intitulé, aucune erreur affichée). Empreintes de la base `work_repere` et des exports réels identiques avant et après. Les données synthétiques n'ont pas de métier : le KPI « Métiers distincts » et le graphique par métier sont vides en démonstration. |
 | Sauvegarde Parquet | Vérifiée |
 | Chargement dans MongoDB (base de démonstration `work_repere_demo`) | Vérifié : 40 offres ; relance sans doublon |
 | Données réelles sourcées : Région Île-de-France | Vérifié : 144 lignes → 144 offres, chargées dans `work_repere` ; relance sans doublon |
 | Relance MongoDB sur le corpus complet | Vérifiée sur MongoDB local 8.2.3 en collection d'audit : 327 544 insertions au premier passage, puis 0 insertion et 0 modification. Empreinte de la collection identique. |
-| Interface Streamlit historique, avant optimisation | Le relevé de Claude Code indiquait 30,5 s au premier affichage des indicateurs sur 327 544 offres, puis 4,4 s. Il signalait une erreur du filtre Métier, alimenté par 251 626 intitulés. |
+| Interface Streamlit historique, avant optimisation | Un premier relevé, fait avec un protocole différent, indiquait 30,5 s au premier affichage des indicateurs sur 327 544 offres, puis 4,4 s. Il signalait une erreur du filtre Métier, alimenté par 251 626 intitulés. |
 | Interface Streamlit paginée | Vérifiée dans Chrome sur les données réelles et synthétiques. Sur les données réelles, la recherche d'intitulé, le filtre Métier, sa combinaison avec Source, les résultats vides, la réinitialisation et la navigation entre pages ont été exercés. |
 | Interface Streamlit en mode dégradé (lecture du fichier) | Vérifiée |
 | Accès aux API France Travail (ROME 4.0), La Bonne Alternance, Adzuna | Vérifiés par un appel unique (`src/test_apis.py`) ; collecte à écrire |
@@ -55,6 +56,11 @@ la différence de périmètre pour ce test d'interaction. Les écarts observés
 caractérisent le poste de validation. Leur reproductibilité reste à établir.
 Les essais Chrome ont été documentés par les sorties d'exécution et les journaux
 locaux, sans capture d'écran ni vidéo.
+Les durées et la mémoire ont été affichées dans le terminal par le banc de mesure et ne sont pas
+enregistrées dans un fichier ; les journaux du serveur conservés ne les contiennent pas. Le banc est
+versionné dans `notebooks/banc_streamlit_chrome.py` (voir `notebooks/README.md`).
+Le relevé historique de l'interface (30,5 s puis 4,4 s) et le comparatif ci-dessus reposent sur des protocoles
+différents et ne doivent pas être comparés entre eux.
 
 ### Données
 - Les données synthétiques de test servent uniquement à vérifier le fonctionnement de l'outil ; elles ne décrivent pas le marché de l'emploi.
@@ -62,7 +68,18 @@ locaux, sans capture d'écran ni vidéo.
 - Région Île-de-France : aucun salaire, contrat renseigné pour 3,5 % des offres, ville pour 61,8 %, aucune URL d'annonce ; 7 offres ont une date de mise en ligne postérieure au jour du traitement (signalées, conservées).
 - Région Île-de-France : la référence d'offre contient parfois un commentaire saisi à la main (ex. « 26-15712, création de poste, fin DSP. ») ; les références restent uniques.
 - Le fichier CSP est un instantané historique. Sur 327 400 offres, 32 700 ont un intervalle de publication qui couvre la date du fichier et 17 241 ont un statut indisponible. Le fichier ne fournit ni salaire, ni URL d'annonce, ni code ROME. Il contient 60 caractères « � » à la lecture, déjà présents dans la source.
-- La région est déduite pour 322 894 des 327 400 offres CSP. Les codes 975, 977, 978, 986, 987 et 988 figurent dans CSP et sont hors couverture BMO. Les offres sans code extrait ou sans correspondance conservent une région vide.
+- La région est déduite pour 322 894 des 327 400 offres CSP. Les offres sans code extrait ou sans correspondance conservent une région vide : aucune région n'est attribuée par défaut ni par approximation.
+  Répartition des 4 506 offres sans région, comptée par offre dans `work_repere.offres` le 27/11/2026 :
+
+  | Cause | Offres |
+  | --- | ---: |
+  | Aucun code département extrait de la localisation fournie par la source | 4 020 |
+  | Code extrait absent du référentiel BMO 2026 : 978 (125), 987 (120), 977 (98), 988 (93), 975 (28), 986 (22) | 486 |
+
+  Le référentiel BMO 2026 couvre 101 codes de département. Les six codes ci-dessus n'y figurent pas ;
+  dans le Code officiel géographique (COG), ils correspondent à des collectivités d'outre-mer.
+  Le rattachement de ces codes et l'étude du COG sont prévus avec le chantier des référentiels.
+  La cause de l'absence de code pour les 4 020 offres n'a pas encore été étudiée offre par offre.
 
 ### Traitement
 - Les CSV sont lus avec `encoding_errors="replace"` : un octet illisible est remplacé par « � ». Il est désormais compté et signalé (`diagnostic_encodage`), mais pas corrigé. Un texte mal encodé en amont par la source (par exemple « Ã© » à la place de « é ») reste lisible en UTF-8 et n'est pas détecté.
@@ -91,6 +108,13 @@ locaux, sans capture d'écran ni vidéo.
   Une navigation pendant un chargement ou une modification concurrente peut voir évoluer les résultats.
 - Les coupures MongoDB intermittentes et les écritures concurrentes pendant la
   pagination n'ont pas été testées.
+- Au 27/11/2026, la collection `versions_offres` est absente de la base `work_repere` : aucune version
+  n'y est publiée. Le cache des données réelles repose alors sur l'expiration de 60 s et sur
+  l'actualisation manuelle, jusqu'au prochain chargement qui insère ou modifie au moins une offre.
+  Un chargement sans changement n'écrit pas de version.
+- Lancée par `lancer_demo.ps1`, l'interface écoute sur toutes les interfaces réseau du poste et
+  Streamlit affiche ses adresses locale, réseau et publique. Elle reste donc joignable depuis le réseau
+  local, voire au-delà si un routeur le permet. L'option `--server.address 127.0.0.1` la limiterait au poste.
 - Le repli fichier lit l'export local en mémoire. Sur un export préparé avant l'ajout du champ
   `competences`, l'extraction est faite au chargement du fichier mis en cache.
 - Les graphiques en barres sont triés par ordre alphabétique et non par valeur décroissante.
