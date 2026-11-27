@@ -4,7 +4,7 @@ from statistics import median
 
 import pandas as pd
 
-from common import CHAMPS_COMPLETUDE, CHAMPS_DEDUITS
+from common import CHAMPS_COMPLETUDE, CHAMPS_DEDUITS, CHAMPS_NON_APPLICABLES
 
 FILTRES = {
     "source": "Source",
@@ -12,15 +12,16 @@ FILTRES = {
     "departement": "Département",
     "ville": "Ville",
     "contrat": "Type de contrat",
-    "metier": "Métier",
+    "metier": "Métier (source)",
+    "metier_rome": "Métier ROME",
     "competences": "Compétence",
     "versant": "Versant",
     "offre_active_au_fichier": "Statut à la date du fichier",
 }
 COLONNES_PAGE = [
-    "titre", "metier", "entreprise", "ville", "contrat", "salaire_min", "salaire_max",
-    "date_publication", "competences", "source", "region", "departement", "versant",
-    "offre_active_au_fichier",
+    "titre", "metier", "metier_rome", "entreprise", "ville", "contrat", "salaire_min", "salaire_max",
+    "date_publication", "competences", "source", "sous_source", "region", "departement", "versant",
+    "offre_active_au_fichier", "url_offre",
 ]
 TRI = [("date_publication", -1), ("id_offre", 1)]
 TAILLE_PAGE = 50
@@ -107,6 +108,8 @@ def indicateurs_mongo(col, filtre):
         "sources": [{"$group": comptes}, {"$sort": {"_id": 1}}],
         "metiers": metiers + [{"$count": "n"}],
         "top_metiers": groupes_mongo("metier", 10),
+        "metiers_rome": groupes_mongo("metier_rome") + [{"$count": "n"}],
+        "top_metiers_rome": groupes_mongo("metier_rome", 10),
         "villes": groupes_mongo("ville", 10),
         "mois": groupes_mongo("mois"),
         "competences": [{"$unwind": "$competences"}, *groupes_mongo("competences", 10)],
@@ -153,6 +156,8 @@ def indicateurs_fichier(vue):
         "sources": sources,
         "metiers": [{"n": len(groupes_fichier(colonne("metier")))}],
         "top_metiers": groupes_fichier(colonne("metier"), 10),
+        "metiers_rome": [{"n": len(groupes_fichier(colonne("metier_rome")))}],
+        "top_metiers_rome": groupes_fichier(colonne("metier_rome"), 10),
         "villes": groupes_fichier(colonne("ville"), 10),
         "mois": groupes_fichier(colonne("mois")),
         "competences": groupes_fichier(colonne("competences").explode(), 10),
@@ -176,16 +181,22 @@ def page_fichier(vue, numero):
 
 
 def completude(sources):
+    """Complétude par champ : le dénominateur exclut les offres des sources où le champ est sans objet."""
     total = sum(r["total"] for r in sources)
     lignes = []
     for champ, libelle in CHAMPS_COMPLETUDE.items():
-        trouvees = sum(r[champ] for r in sources)
+        sans_objet = [r for r in sources if champ in CHAMPS_NON_APPLICABLES.get(r["_id"], {})]
+        applicables = total - sum(r["total"] for r in sans_objet)
+        trouvees = sum(r[champ] for r in sources if r not in sans_objet)
         regles = [(r["_id"], CHAMPS_DEDUITS.get(r["_id"], {}).get(champ), r[champ]) for r in sources]
         deduites = sum(n for _, regle, n in regles if regle)
         details = " | ".join(f"{source} : {regle['regle']} ({regle['provenance']})"
                              for source, regle, n in regles if regle and n)
         lignes.append({"Champ": libelle, "Offres renseignées": trouvees, "dont collectées": trouvees - deduites,
-                       "dont déduites": deduites, "Offres au total": total,
-                       "Taux (%)": round(100 * trouvees / total, 1) if total else None,
-                       "Règle de déduction": details})
+                       "dont déduites": deduites, "Indisponibles": applicables - trouvees,
+                       "Sans objet": total - applicables, "Offres concernées": applicables,
+                       "Taux (%)": round(100 * trouvees / applicables, 1) if applicables else None,
+                       "Règle de déduction": details,
+                       "Sans objet pour": " | ".join(f"{r['_id']} : {CHAMPS_NON_APPLICABLES[r['_id']][champ]}"
+                                                     for r in sans_objet)})
     return pd.DataFrame(lignes)

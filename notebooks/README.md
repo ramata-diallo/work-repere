@@ -72,6 +72,15 @@ Limites de preuve :
 - Le contrôle de sécurité de la copie porte sur : aucune adresse ni ressource externe, aucun
   identifiant, port de débogage limité à `127.0.0.1`, écritures limitées à `data/processed/`.
 
+## 5. La Bonne Alternance
+
+| Script | Rôle | Lancement |
+| --- | --- | --- |
+| `profil_la_bonne_alternance.py` | Profil en lecture seule de l'export JSON (lecture en flux) : volumes, sous-sources, offres et recruteurs, statuts, identifiants, annonces similaires, géographie, codes ROME, contrats, diplômes, dates, liens, complétude par champ, repérage approximatif des coordonnées. Périmètre `tous`, `offres` ou `recruteurs`. Écrit un rapport JSON (à placer dans `data/processed/`, exclu de Git : il contient des exemples de valeurs). | `py -I notebooks\profil_la_bonne_alternance.py <export_offres.json> data\processed\profil_lba.json offres` |
+| `controle_exactitude_la_bonne_alternance.py` | Relit le fichier brut avec un code indépendant du pipeline et le compare aux offres propres (Parquet et CSV) et à MongoDB : identifiants, recruteurs exclus, champs collectés, dates, liens, coordonnées masquées, non-régression des sources précédentes. N'affiche que des comptes. | voir l'en-tête du script |
+
+Ces deux scripts écrivent ou lisent des fichiers de `data/processed/` ; ils n'écrivent jamais dans `data/raw/`.
+
 ## Éléments anonymisés ou conservés en local
 
 | Fichier | Publié ? | Raison | Ce qui a été fait |

@@ -6,8 +6,10 @@ Ordre de lecture d'une source (une source = un fichier de data/raw) :
 Renommer AVANT de coller évite les colonnes en double quand deux sources
 n'utilisent pas les mêmes noms (ex. « title » et « intitule »).
 """
+import hashlib
 import io
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -15,7 +17,12 @@ import pandas as pd
 
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 import config  # noqa: E402
-from adaptateurs import CHAMPS_DEDUITS, LECTURE_PAR_MORCEAUX, adapter  # noqa: E402
+from adaptateurs import CHAMPS_DEDUITS, CHAMPS_NON_APPLICABLES, LECTURE_PAR_MORCEAUX, adapter  # noqa: E402
+import la_bonne_alternance as lba  # noqa: E402
+
+# Sources livrées sous forme d'export dans un sous-dossier daté, avec un manifeste de collecte :
+# data/raw/<source>/<AAAA-MM-JJ>/<fichier> + manifeste_collecte.json
+SOURCES_EXPORT = {lba.SOURCE}
 
 
 def lire_csv_par_morceaux(octets: bytes, source: str, sep: str, lignes_par_morceau: int,
@@ -152,6 +159,97 @@ def regions_bmo(path: Path) -> pd.Series:
     return table.set_index("Dept")["NOM_REG"]
 
 
+def metiers_rome(path: Path) -> pd.Series:
+    """Code de fiche ROME -> libellé de la fiche, lu dans l'arborescence principale du ROME (France Travail).
+
+    Structure contrôlée (feuille « Arbo Principale … ») : colonnes lettre, deux chiffres, deux chiffres,
+    libellé, code OGR. Une ligne à 5 caractères de code est une fiche ou une appellation ; la PREMIÈRE ligne
+    de chaque code est la fiche (libellé de référence), les suivantes ses appellations. Les effectifs
+    (domaines, domaines professionnels, fiches, appellations) doivent égaler ceux annoncés par la feuille
+    « Définition », sinon le référentiel est refusé. Codes et libellés de fiche doivent être uniques.
+    """
+    import re as _re
+    feuilles = pd.ExcelFile(path).sheet_names
+    arbo = [f for f in feuilles if f.lower().startswith("arbo")]
+    if len(arbo) != 1 or "Définition" not in feuilles:
+        raise ValueError(f"ROME : feuilles inattendues ({', '.join(feuilles)}).")
+    definition = " ".join(pd.read_excel(path, sheet_name="Définition", header=None, dtype="string")[0].dropna())
+    annonce = _re.search(r"(\d+)\s+grands domaines,\s*(\d+)\s+domaines professionnels,\s*(\d+)\s+fiches ROME"
+                         r"\s+avec leurs\s+(\d+)\s+appellations", definition)
+    table = pd.read_excel(path, sheet_name=arbo[0], header=None, dtype="string").iloc[1:]
+    if table.shape[1] != 5 or annonce is None:
+        raise ValueError("ROME : structure de l'arborescence ou de la définition non reconnue.")
+    table.columns = ["domaine", "groupe", "fiche", "libelle", "ogr"]
+    for col in table:
+        table[col] = table[col].str.strip().replace("", pd.NA)
+    lignes = table[table["fiche"].notna()].copy()
+    lignes["code"] = lignes["domaine"] + lignes["groupe"] + lignes["fiche"]
+    fiches = lignes.groupby("code", sort=False).head(1).set_index("code")["libelle"]
+    observe = (int(table["groupe"].isna().sum()), int((table["groupe"].notna() & table["fiche"].isna()).sum()),
+               len(fiches), len(lignes) - len(fiches))
+    if (observe != tuple(int(n) for n in annonce.groups()) or not lignes["code"].str.fullmatch(r"[A-N]\d{4}").all()
+            or fiches.isna().any() or fiches.duplicated().any()):
+        raise ValueError(f"ROME : effectifs observés {observe} différents de ceux annoncés {annonce.groups()}, "
+                         "ou codes et libellés non conformes.")
+    return fiches
+
+
+def empreinte_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for bloc in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(bloc)
+    return h.hexdigest()
+
+
+def exports_disponibles(raw_dir: Path) -> list[tuple[str, Path, dict]]:
+    """Dernier export terminé de chaque source livrée en sous-dossier (voir SOURCES_EXPORT).
+
+    Le fichier n'est utilisé que si le manifeste indique « terminé » et si son empreinte SHA-256
+    est identique à celle du manifeste : un fichier modifié ou incomplet arrête le pipeline.
+    """
+    trouves = []
+    for source in sorted(SOURCES_EXPORT):
+        dossier_source = raw_dir / source
+        if not dossier_source.is_dir():
+            continue
+        termines = []
+        for dossier in sorted(d for d in dossier_source.iterdir() if d.is_dir()):
+            if not (dossier / "manifeste_collecte.json").is_file():
+                continue
+            manifeste = lba.lire_manifeste(dossier)
+            if manifeste.get("statut") == "terminé" and (dossier / str(manifeste.get("fichier"))).is_file():
+                termines.append((dossier, manifeste))
+        if not termines:
+            print(f"  {source} : aucun export terminé dans {dossier_source.name}/")
+            continue
+        dossier, manifeste = termines[-1]
+        fichier = dossier / manifeste["fichier"]
+        if empreinte_sha256(fichier) != manifeste.get("sha256"):
+            raise ValueError(f"{source} : l'empreinte de {fichier.name} ne correspond pas au manifeste.")
+        trouves.append((source, fichier, manifeste))
+    return trouves
+
+
+def lire_export_lba(fichier: Path, manifeste: dict, correspondance_bmo, referentiel_rome) -> pd.DataFrame:
+    """Lit l'export La Bonne Alternance, écrit ses compteurs et ses objets ambigus, et renvoie les offres."""
+    offres, ambigus, compteurs = lba.lire_export(fichier, manifeste["lastUpdate"], correspondance_bmo, referentiel_rome)
+    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    ambigus.to_csv(config.PROCESSED_DIR / "lba_objets_ambigus.csv", index=False, encoding="utf-8-sig")
+    rapport = {"fichier": fichier.name, "sha256": manifeste.get("sha256"), "lastUpdate": manifeste["lastUpdate"],
+               "referentiel_rome": "disponible" if referentiel_rome is not None else "indisponible",
+               "compteurs": dict(compteurs)}
+    (config.PROCESSED_DIR / "lecture_la_bonne_alternance.json").write_text(
+        json.dumps(rapport, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"    {compteurs['objets_lus']:,} objets lus : {compteurs['offre']:,} offres, "
+          f"{compteurs['recruteur']:,} recruteurs potentiels (non chargés), {compteurs['ambigu']:,} objet(s) ambigu(s)")
+    offres = standardize_columns(offres)
+    offres["source"] = lba.SOURCE
+    offres["source_fichier"] = f"{fichier.parent.name}/{fichier.name}"
+    verifier_schema(offres, fichier.name)
+    return offres
+
+
 def lire_une_source(path: Path, correspondance_bmo: pd.Series | None = None) -> pd.DataFrame:
     """Lit un fichier, l'adapte, renomme ses colonnes, ajoute sa provenance et vérifie son schéma.
 
@@ -192,17 +290,28 @@ def lire_une_source(path: Path, correspondance_bmo: pd.Series | None = None) -> 
 
 def read_raw() -> pd.DataFrame:
     """Lit toutes les sources de data/raw, chacune normalisée séparément, puis les assemble."""
-    fichiers = [p for p in sorted(config.RAW_DIR.iterdir()) if p.suffix.lower() in READERS]
-    if not fichiers:
+    fichiers = [p for p in sorted(config.RAW_DIR.iterdir()) if p.is_file() and p.suffix.lower() in READERS]
+    exports = exports_disponibles(config.RAW_DIR)
+    if not fichiers and not exports:
         raise FileNotFoundError(f"Aucun fichier lisible dans {config.RAW_DIR}")
     correspondance_bmo = None
-    if any(nom_de_source(p) == "choisir_service_public" for p in fichiers):
+    if any(nom_de_source(p) == "choisir_service_public" for p in fichiers) or exports:
         if config.BMO_FILE.is_file():
             correspondance_bmo = regions_bmo(config.BMO_FILE)
             print(f"  BMO 2026 : {len(correspondance_bmo)} codes département vérifiés")
         else:
-            print("  BMO 2026 indisponible : régions Choisir le Service Public laissées vides (WR_BMO_FILE).")
+            print("  BMO 2026 indisponible : régions déduites laissées vides (WR_BMO_FILE).")
     sources = [lire_une_source(p, correspondance_bmo) for p in fichiers]
+    if exports:
+        referentiel_rome = None
+        if config.ROME_FILE.is_file():
+            referentiel_rome = metiers_rome(config.ROME_FILE)
+            print(f"  ROME : {len(referentiel_rome)} fiches vérifiées ({config.ROME_FILE.name})")
+        else:
+            print("  Référentiel ROME indisponible : metier_rome laissé vide (WR_ROME_FILE).")
+        for source, fichier, manifeste in exports:
+            print(f"  lu : {source}/{fichier.parent.name}/{fichier.name} (export du {manifeste['lastUpdate']})")
+            sources.append(lire_export_lba(fichier, manifeste, correspondance_bmo, referentiel_rome))
     return pd.concat(sources, ignore_index=True)
 
 
@@ -223,7 +332,19 @@ CHAMPS_COMPLETUDE = {
     "date_fin_publication": "Date de fin de publication",
     "offre_active_au_fichier": "Offre active à la date du fichier",
     "description": "Description (compétences)",
+    "sous_source": "Partenaire d'origine (sous-source)",
+    "statut_offre": "Statut collecté de l'offre",
+    "code_rome": "Code ROME",
+    "metier_rome": "Métier ROME (référentiel)",
+    "url_offre": "Lien vers l'annonce d'origine",
 }
+
+
+def non_applicable(df: pd.DataFrame, champ: str) -> pd.Series:
+    """Vrai pour les offres d'une source où le champ est sans objet (registre CHAMPS_NON_APPLICABLES)."""
+    sources = df["source"].astype("string") if "source" in df else pd.Series(pd.NA, index=df.index, dtype="string")
+    concernees = [s for s, champs in CHAMPS_NON_APPLICABLES.items() if champ in champs]
+    return sources.isin(concernees).fillna(False).astype(bool)
 
 
 def taux_de_completude(df: pd.DataFrame) -> pd.DataFrame:
@@ -240,11 +361,13 @@ def taux_de_completude(df: pd.DataFrame) -> pd.DataFrame:
     sources = df["source"].astype("string") if "source" in df else pd.Series(pd.NA, index=df.index, dtype="string")
     lignes = []
     for champ, libelle in CHAMPS_COMPLETUDE.items():
+        sans_objet = non_applicable(df, champ)
         if champ in df:
             valeurs = df[champ].astype("string").str.strip()
-            renseignee = valeurs.notna() & (valeurs != "")
+            renseignee = valeurs.notna() & (valeurs != "") & ~sans_objet
         else:
             renseignee = pd.Series(False, index=df.index)
+        applicables = total - int(sans_objet.sum())
         sources_qui_deduisent = [s for s, champs in CHAMPS_DEDUITS.items() if champ in champs]
         deduite = renseignee & sources.isin(sources_qui_deduisent).fillna(False)
         nb_renseignees, nb_deduites = int(renseignee.sum()), int(deduite.sum())
@@ -262,21 +385,37 @@ def taux_de_completude(df: pd.DataFrame) -> pd.DataFrame:
         regle = " | ".join(f"{s} : {CHAMPS_DEDUITS[s][champ]['regle']} ({CHAMPS_DEDUITS[s][champ]['provenance']})"
                            for s in presentes)
 
+        sources_sans_objet = sorted({s for s in sources[sans_objet].dropna().unique()})
         lignes.append({"champ": champ, "libelle": libelle,
                        "nb_offres_renseignees": nb_renseignees,
                        "nb_offres_collectees": nb_collectees,
                        "nb_offres_deduites": nb_deduites,
+                       "nb_offres_indisponibles": applicables - nb_renseignees,
+                       "nb_offres_non_applicables": total - applicables,
+                       "nb_offres_applicables": applicables,
                        "nb_offres_total": total,
-                       "taux_pct": round(100 * nb_renseignees / total, 1) if total else 0.0,
-                       "taux_collecte_pct": round(100 * nb_collectees / total, 1) if total else 0.0,
+                       # dénominateur : offres pour lesquelles le champ a un sens (applicables)
+                       "taux_pct": round(100 * nb_renseignees / applicables, 1) if applicables else 0.0,
+                       "taux_collecte_pct": round(100 * nb_collectees / applicables, 1) if applicables else 0.0,
                        "origine": origine,
-                       "regle_deduction": regle})
+                       "regle_deduction": regle,
+                       "non_applicable_pour": " | ".join(f"{s} : {CHAMPS_NON_APPLICABLES[s][champ]}"
+                                                         for s in sources_sans_objet)})
     return pd.DataFrame(lignes)
+
+
+def verifier_espace_libre(dossier: Path) -> None:
+    """Arrête avant d'écrire des exports si l'espace libre du disque passe sous config.ESPACE_LIBRE_MIN."""
+    dossier.mkdir(parents=True, exist_ok=True)
+    libre = shutil.disk_usage(dossier).free
+    if libre < config.ESPACE_LIBRE_MIN:
+        raise OSError(f"Espace disque libre insuffisant : {libre:,} octets (< {config.ESPACE_LIBRE_MIN:,}). "
+                      "Aucun export écrit.")
 
 
 def save_clean(df: pd.DataFrame) -> None:
     """Sauvegarde les offres propres : Parquet (pipeline) + CSV (Power BI)."""
-    config.PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+    verifier_espace_libre(config.PROCESSED_DIR)
     try:
         df.to_parquet(config.CLEAN_FILE, index=False)
         print(f"  écrit : {config.CLEAN_FILE.name}")
@@ -298,7 +437,9 @@ def load_clean() -> pd.DataFrame:
             return df
         except ImportError:
             pass
-    df = pd.read_csv(config.CLEAN_CSV, encoding="utf-8-sig", dtype={"departement": "string", "code_postal": "string"})
+    df = pd.read_csv(config.CLEAN_CSV, encoding="utf-8-sig",
+                     dtype={"departement": "string", "code_postal": "string", "id_source": "string",
+                            "id_partenaire": "string", "code_rome": "string"})
     if "competences" in df:
         df["competences"] = df["competences"].map(json.loads, na_action="ignore")
     for champ in ("date_publication", "date_fin_publication", "date_debut_publication_defaut"):

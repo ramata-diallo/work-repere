@@ -24,8 +24,18 @@ La section « Non publié » décrit l'état actuel.
 - Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
 - Signalement des offres datées dans le futur lors du nettoyage.
 - Règle de contrat « stagiaire » → Stage.
-- Tests de l'adaptateur Région Île-de-France, de la lecture des dates, des villes, des doublons entre sources, de la complétude collectée et déduite, des signalements d'encodage et de dates, des rapports d'exploration et de nettoyage, de la lecture unique des fichiers, de la source Choisir le Service Public, de la lecture par morceaux, du chargement par lots et des requêtes paginées de l'interface : la suite compte 74 tests.
+- Tests de l'adaptateur Région Île-de-France, de la lecture des dates, des villes, des doublons entre sources, de la complétude collectée et déduite, des signalements d'encodage et de dates, des rapports d'exploration et de nettoyage, de la lecture unique des fichiers, de la source Choisir le Service Public, de la lecture par morceaux, du chargement par lots, des requêtes paginées de l'interface, de la source La Bonne Alternance et du script de collecte (sans réseau) : la suite compte 122 tests.
 - Banc de mesure navigateur de l'interface versionné dans `notebooks/banc_streamlit_chrome.py`, avec ses dépendances propres (`notebooks/requirements-audit.txt`).
+- Source La Bonne Alternance : lecture en flux de l'export JSON (`src/la_bonne_alternance.py`), offres seules (recruteurs potentiels conservés dans le fichier brut, objets ambigus tracés), champs `sous_source`, `id_partenaire`, `contrat_detail`, `statut_offre`, `code_rome`, `niveau_diplome`, `url_offre`, `nb_coordonnees_masquees` ; statut à la date du fichier calculé sur `lastUpdate` du manifeste.
+- Découverte des exports collectés par API dans un sous-dossier daté avec manifeste, et contrôle de leur empreinte SHA-256.
+- Script de collecte `src/collecte_la_bonne_alternance.py` : un appel, téléchargement en flux, seuil d'espace disque, manifeste, sans nouvel essai automatique.
+- Libellé métier ROME (`metier_rome`) par correspondance exacte avec l'arborescence principale du ROME (`WR_ROME_FILE`), contrôlée contre sa feuille « Définition » ; KPI `offres_par_metier_rome` et `couverture_metier_rome_par_source`, séparés des métiers fournis par les sources.
+- Annonces similaires de La Bonne Alternance conservées et tracées (`groupe_similaire`, `similarite_description`, `similarite_partenaires`).
+- Masquage des courriels et téléphones dans les descriptions La Bonne Alternance, avant l'extraction des compétences.
+- Champs sans objet par source (`CHAMPS_NON_APPLICABLES`) exclus du dénominateur de la complétude ; colonnes `nb_offres_indisponibles`, `nb_offres_non_applicables`, `nb_offres_applicables`.
+- Interface : filtre et graphique « Métier ROME », lien « Voir l'annonce » vers l'annonce d'origine, partenaire d'origine dans la liste.
+- Contrôle de l'espace disque libre avant l'écriture des exports (`WR_ESPACE_LIBRE_MIN`, 5 Go par défaut).
+- Scripts `notebooks/profil_la_bonne_alternance.py` et `notebooks/controle_exactitude_la_bonne_alternance.py`.
 - Script `src/test_apis.py` : vérification en lecture seule des accès aux API France Travail (jeton OAuth2 et ROME 4.0 Métiers), La Bonne Alternance et Adzuna, avec un seul appel par service et masquage des clés dans les messages d'erreur.
 - Complétude des données : fonction `taux_de_completude`, fichier `kpi/completude.csv`, colonnes `nb_offres_renseignees` et `nb_offres_total` dans les KPI contrat et salaire.
 - Interface : chaque indicateur et chaque graphique affiche le nombre d'offres sur lequel il est calculé ; tableau « Complétude des données ».
@@ -57,6 +67,8 @@ La section « Non publié » décrit l'état actuel.
 - KPI par métier fondés sur `metier`, avec dénominateur et couverture par source. Compétences extraites au nettoyage et persistées avec chaque offre.
 - Index unique sur `id_offre` établi avant les écritures MongoDB.
 - Remplacements MongoDB par pipeline de mise à jour, avec conservation de `_id` et détection des offres inchangées à la relance.
+- Interface : « Métier » devient « Métier (source) » ; le tableau de complétude distingue indisponibles et sans objet.
+- Fins de publication lues au format ISO 8601 pour les sources autres que Choisir le Service Public.
 
 ### Corrigé
 - Le filtre Métier et les KPI Streamlit utilisent `metier`. Le champ `titre` est recherché en texte littéral.

@@ -155,6 +155,42 @@ CHAMPS_DEDUITS = {
                      "première publication ou fin manquante, date illisible ou bornes incohérentes",
         },
     },
+    "la_bonne_alternance": {
+        "contrat": {
+            "provenance": "lecteur la_bonne_alternance (src/la_bonne_alternance.py)",
+            "regle": "« Alternance » pour toute offre dont contract.type contient Apprentissage et/ou "
+                     "Professionnalisation ; le détail collecté est conservé dans contrat_detail",
+        },
+        "offre_active_au_fichier": {
+            "provenance": "lecteur la_bonne_alternance, date de référence lastUpdate du manifeste de collecte",
+            "regle": "vrai si le statut collecté est « Active » et si lastUpdate est compris entre la création et "
+                     "l'expiration (bornes incluses) ; faux si le statut n'est pas « Active » ; vide si statut ou "
+                     "date manquant, illisible ou incohérent. Statut à la date du fichier, pas en temps réel",
+        },
+        "region": {
+            "provenance": "Base-open-data-BMO-2026.xlsx, feuille BMO_2026_open_data (France Travail)",
+            "regle": "correspondance Dept → NOM_REG sur le département extrait du code postal ; pour un code postal "
+                     "20xxx (département 2A/2B indéterminé), région déduite seulement si 2A et 2B mènent à la même "
+                     "région du référentiel ; vide sinon",
+        },
+        "metier_rome": {
+            "provenance": "261014-rome_arboprincipale-octobre-2026.xlsx (arborescence principale du ROME, France Travail)",
+            "regle": "libellé de la fiche ROME dont le code est exactement le code collecté (offer.rome_codes, un seul "
+                     "code) ; vide si code absent, multiple ou inconnu du référentiel",
+        },
+    },
+}
+
+# Champs SANS OBJET pour une source (et non « indisponibles ») : exclus du dénominateur de la complétude.
+# source -> {champ: raison}
+CHAMPS_NON_APPLICABLES = {
+    "choisir_service_public": {"sous_source": "source sans partenaire de diffusion"},
+    "region_idf": {"sous_source": "source sans partenaire de diffusion"},
+    "la_bonne_alternance": {
+        "statut_emploi": "notion de la fonction publique (titulaire, contractuel)",
+        "versant": "notion de la fonction publique",
+        "categorie": "notion de la fonction publique (A, B, C)",
+    },
 }
 
 

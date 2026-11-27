@@ -3,7 +3,8 @@
 Sorties dans data/processed/kpi/ :
 offres_par_metier, offres_par_ville, offres_par_contrat,
 salaire_par_metier, competences_top, offres_par_mois,
-couverture_metier_par_source et completude (taux de remplissage par champ).
+couverture_metier_par_source et completude (taux de remplissage par champ) ;
+si le métier ROME existe : offres_par_metier_rome et couverture_metier_rome_par_source.
 Les KPI contrat et salaire indiquent aussi sur combien d'offres ils sont calculés
 (nb_offres_renseignees sur nb_offres_total).
 """
@@ -27,6 +28,18 @@ def calculer_kpi(df: pd.DataFrame) -> dict:
         nb_offres_renseignees="sum", nb_offres_total="size").rename_axis("source").reset_index())
     kpi["couverture_metier_par_source"] = couverture.assign(
         taux_pct=(100 * couverture["nb_offres_renseignees"] / couverture["nb_offres_total"]).round(3))
+    # Métiers ROME (référentiel) : indicateurs SÉPARÉS des métiers fournis par les sources,
+    # pour ne jamais mélanger deux nomenclatures dans un même KPI.
+    if "metier_rome" in df:
+        rome = df["metier_rome"].astype("string").str.strip()
+        rome = rome.mask(rome.eq(""))
+        kpi["offres_par_metier_rome"] = (rome.value_counts().head(20).rename_axis("metier_rome")
+                                         .reset_index(name="nb_offres")
+                                         .assign(nb_offres_renseignees=int(rome.notna().sum()), nb_offres_total=total))
+        couverture_rome = (rome.notna().groupby(sources, dropna=False).agg(
+            nb_offres_renseignees="sum", nb_offres_total="size").rename_axis("source").reset_index())
+        kpi["couverture_metier_rome_par_source"] = couverture_rome.assign(
+            taux_pct=(100 * couverture_rome["nb_offres_renseignees"] / couverture_rome["nb_offres_total"]).round(3))
     if "ville" in df:
         kpi["offres_par_ville"] = df["ville"].value_counts().head(20).rename_axis("ville").reset_index(name="nb_offres")
     if "contrat" in df:

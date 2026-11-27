@@ -30,6 +30,8 @@ work-repere/
 ├── src/
 │   ├── common.py          # lecture, renommage des colonnes, complétude, sauvegarde/chargement
 │   ├── adaptateurs.py     # préparation propre à chaque source, avant le renommage
+│   ├── la_bonne_alternance.py        # lecture en flux et adaptation de l'export La Bonne Alternance
+│   ├── collecte_la_bonne_alternance.py  # collecte de l'export (1 appel API, sur autorisation)
 │   ├── 01_exploration.py  # rapport qualité -> data/processed[/sample]/exploration.md
 │   ├── 02_nettoyage.py    # doublons, titres, villes, contrats, salaires, dates -> rapport_nettoyage.md
 │   ├── 03_chargement.py   # chargement idempotent dans MongoDB
@@ -84,6 +86,25 @@ est absent, le pipeline le signale et laisse les régions CSP vides. Un classeur
 incompatible ou des correspondances contradictoires arrêtent le traitement.
 L'empreinte du fichier utilisé pour les tests figure dans [Sources de données](docs/sources_donnees.md).
 
+### Installer le référentiel ROME
+
+Le libellé métier ROME des offres La Bonne Alternance (`metier_rome`) est lu dans l'arborescence
+principale du ROME de France Travail (**261014-rome_arboprincipale-octobre-2026.xlsx**), placée dans
+`Downloads` ou désignée par `WR_ROME_FILE`. Le classeur reste hors de `data/raw`. Sans lui, le pipeline le
+signale et laisse `metier_rome` vide ; un classeur dont la structure ne correspond pas à sa feuille
+« Définition » arrête le traitement.
+
+### Collecter l'export La Bonne Alternance
+
+La collecte appelle une API externe : elle n'est lancée qu'avec une autorisation explicite.
+
+```powershell
+py -I src/collecte_la_bonne_alternance.py --type-cle production
+```
+
+Le fichier et son manifeste sont écrits dans `data/raw/la_bonne_alternance/<AAAA-MM-JJ>/`
+(dossier neuf, fichier en lecture seule). Un seul appel est fait, sans nouvel essai automatique.
+
 ## Démonstration (Windows)
 
 Une seule commande lance les tests, la pipeline sur les données synthétiques de test (base MongoDB `work_repere_demo`) puis l'interface :
@@ -113,7 +134,7 @@ Si MongoDB est indisponible ou vide, l'interface indique qu'elle utilise l'expor
 python -m pytest
 ```
 
-Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, source Choisir le Service Public (dates, référentiel département–région BMO, catégories, offres fragmentées), lecture par morceaux, chargement par lots, requêtes, indicateurs et pagination de l'interface, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme. La suite compte 74 tests.
+Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, source Choisir le Service Public (dates, référentiel département–région BMO, catégories, offres fragmentées), lecture par morceaux, chargement par lots, requêtes, indicateurs et pagination de l'interface, source La Bonne Alternance (lecture en flux, classement des objets, adresses, statut à la date du fichier, masquage des coordonnées, liens, annonces similaires, référentiel ROME), collecte sans réseau, complétude des champs sans objet, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme. La suite compte 122 tests.
 
 Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
 

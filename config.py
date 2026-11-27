@@ -24,6 +24,9 @@ CLEAN_FILE = PROCESSED_DIR / "offres_clean.parquet"
 CLEAN_CSV = PROCESSED_DIR / "offres_clean.csv"   # pour Power BI
 KPI_DIR = PROCESSED_DIR / "kpi"
 BMO_FILE = Path(os.getenv("WR_BMO_FILE", Path.home() / "Downloads" / "Base-open-data-BMO-2026.xlsx"))
+ROME_FILE = Path(os.getenv("WR_ROME_FILE", Path.home() / "Downloads" / "261014-rome_arboprincipale-octobre-2026.xlsx"))
+# Espace disque libre minimal avant d'écrire les exports (5 Go, seuil validé ; modifiable par WR_ESPACE_LIBRE_MIN)
+ESPACE_LIBRE_MIN = int(os.getenv("WR_ESPACE_LIBRE_MIN", 5_000_000_000))
 
 # --- Correspondance des colonnes -------------------------------------------
 # clé = nom standard utilisé dans tout le projet

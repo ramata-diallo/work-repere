@@ -168,8 +168,8 @@ salaires = renseignes("salaire_moyen")
 metiers_renseignes = renseignes("metier")
 a, b, c, d = st.columns(4)
 a.metric("Offres", f"{total:,}".replace(",", " "))
-b.metric("Métiers distincts", stats["metiers"][0]["n"] if metiers_renseignes else "—")
-b.caption(base_de_calcul(metiers_renseignes, "offres avec métier"))
+b.metric("Métiers distincts (source)", stats["metiers"][0]["n"] if metiers_renseignes else "—")
+b.caption(base_de_calcul(metiers_renseignes, "offres avec métier fourni par la source"))
 salaire = stats["salaire_median"]
 c.metric("Salaire médian annuel", f"{salaire:,.0f} €".replace(",", " ") if salaire is not None else "—")
 c.caption(base_de_calcul(salaires, "offres avec salaire"))
@@ -184,15 +184,23 @@ def serie_graphique(lignes, denominateur=None):
 
 g1, g2 = st.columns(2)
 with g1:
-    st.subheader("Offres par métier")
+    st.subheader("Offres par métier (source)")
     if stats["top_metiers"]:
         st.bar_chart(serie_graphique(stats["top_metiers"]), horizontal=True)
-        st.caption(base_de_calcul(metiers_renseignes, "offres avec métier"))
+        st.caption(base_de_calcul(metiers_renseignes, "offres avec métier fourni par la source"))
 with g2:
     st.subheader("Compétences les plus demandées")
     if stats["competences"] and renseignes("description"):
         st.bar_chart(serie_graphique(stats["competences"], renseignes("description")), horizontal=True)
         st.caption("% des offres avec description · " + base_de_calcul(renseignes("description")))
+
+metiers_rome = renseignes("metier_rome")
+if stats.get("top_metiers_rome"):
+    st.subheader("Offres par métier ROME (référentiel)")
+    st.bar_chart(serie_graphique(stats["top_metiers_rome"]), horizontal=True)
+    st.caption(f"{stats['metiers_rome'][0]['n'] if stats['metiers_rome'] else 0} métiers ROME distincts · "
+               + base_de_calcul(metiers_rome, "offres avec métier ROME")
+               + " · nomenclature ROME, distincte des métiers fournis par les sources")
 
 g3, g4 = st.columns(2)
 with g3:
@@ -246,4 +254,7 @@ for col in ("salaire_min", "salaire_max"):
 if tableau["offre_active_au_fichier"].notna().any():
     tableau["offre_active_au_fichier"] = tableau["offre_active_au_fichier"].map(libelle_statut)
 tableau = tableau.dropna(axis=1, how="all").rename(columns={"offre_active_au_fichier": "Statut à la date du fichier"})
-st.dataframe(tableau, width="stretch", hide_index=True)
+st.dataframe(tableau, width="stretch", hide_index=True, column_config={
+    "url_offre": st.column_config.LinkColumn("Annonce d'origine", display_text="Voir l'annonce"),
+    "metier": "Métier (source)", "metier_rome": "Métier ROME", "sous_source": "Partenaire",
+})

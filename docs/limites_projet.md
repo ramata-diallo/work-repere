@@ -7,7 +7,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 
 | Élément | État |
 | --- | --- |
-| Tests automatisés | 74 tests réussis sous Windows avec Python 3.14. |
+| Tests automatisés | 122 tests réussis sous Windows avec Python 3.14 (27/11/2026). |
 | Rapports d'exploration séparés (démonstration / réel) | Vérifié : `data/processed/sample/exploration.md` et `data/processed/exploration.md` régénérés sans s'écraser |
 | Nettoyage exécuté une seule fois par lancement | Vérifié : l'exploration n'appelle plus le nettoyage (test) ; offres propres, doublons et KPI identiques à ceux d'avant la modification (démonstration et réel) |
 | Signalement des octets illisibles et des dates illisibles | Vérifié par tests ; sur les fichiers actuels : 0 octet illisible, 0 date illisible |
@@ -21,6 +21,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | Interface Streamlit paginée | Vérifiée dans Chrome sur les données réelles et synthétiques. Sur les données réelles, la recherche d'intitulé, le filtre Métier, sa combinaison avec Source, les résultats vides, la réinitialisation et la navigation entre pages ont été exercés. |
 | Interface Streamlit en mode dégradé (lecture du fichier) | Vérifiée |
 | Accès aux API France Travail (ROME 4.0), La Bonne Alternance, Adzuna | Vérifiés par un appel unique (`src/test_apis.py`) ; collecte à écrire |
+| La Bonne Alternance (export du 26/11/2026) | Intégrée dans la base principale `work_repere` après vérification en environnement isolé : 395 006 objets → 12 767 offres (382 239 recruteurs potentiels non chargés, 0 objet ambigu) ; 340 311 offres au total, identifiants uniques ; base principale identique document par document à l'environnement isolé validé et exports identiques ; contrôle indépendant brut / propres / MongoDB sans écart sur les champs collectés ; idempotence vérifiée (0 insertion, 0 modification, même empreinte) ; sources précédentes inchangées (327 544 offres, aucune valeur différente) ; démonstration intacte. Sauvegarde préalable de la collection et des exports, vérifiée par effectif et empreinte. |
 | Choisir le Service Public (fichier de 145 Mo) | Vérifié sur 330 820 lignes → 327 400 offres. Ont été comptées 3 420 lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées. |
 | Tableau de bord Power BI | À construire |
 
@@ -81,6 +82,23 @@ différents et ne doivent pas être comparés entre eux.
   Le rattachement de ces codes et l'étude du COG sont prévus avec le chantier des référentiels.
   La cause de l'absence de code pour les 4 020 offres n'a pas encore été étudiée offre par offre.
 
+- La Bonne Alternance ne couvre que l'alternance (apprentissage et professionnalisation) : elle ne représente pas
+  l'ensemble du marché de l'emploi. L'export est un instantané quotidien (`lastUpdate`) ; le statut à la date du
+  fichier n'est pas un statut en temps réel.
+- La Bonne Alternance : 97 % des objets de l'export sont des recruteurs potentiels, sans offre publiée ; ils restent
+  dans le fichier brut. L'export du 26/11/2026 ne contient que des offres au statut « Active ».
+- La Bonne Alternance : aucun salaire ni date de modification ; création absente pour 54 offres (une sous-source).
+  Pour les offres « déléguées » (`is_delegated`), l'adresse peut être celle de l'organisme de formation. Les codes
+  postaux 20xxx ne permettent pas de distinguer la Corse-du-Sud de la Haute-Corse.
+- Annonces similaires : une même annonce peut être publiée plusieurs fois avec des identifiants et des liens
+  différents (surtout chez un partenaire). Elles sont conservées et tracées, faute de preuve de doublon : les
+  volumes d'offres peuvent donc compter plusieurs fois un même poste.
+- Le masquage des coordonnées repose sur des expressions régulières : un numéro écrit autrement (lettres,
+  séparateurs inhabituels, format étranger) peut échapper au masquage ; une suite de chiffres au format d'un
+  téléphone peut être masquée à tort.
+- Le libellé ROME vient de l'arborescence d'octobre 2026 ; un code d'une autre version du ROME resterait sans
+  libellé. Sa licence reste à relever.
+
 ### Traitement
 - Les CSV sont lus avec `encoding_errors="replace"` : un octet illisible est remplacé par « � ». Il est désormais compté et signalé (`diagnostic_encodage`), mais pas corrigé. Un texte mal encodé en amont par la source (par exemple « Ã© » à la place de « é ») reste lisible en UTF-8 et n'est pas détecté.
 - Le diagnostic d'encodage ne porte que sur les fichiers CSV (le format JSON n'utilise pas `encoding_errors`). Il analyse les octets du fichier ligne par ligne, en plus de la lecture par pandas (le fichier n'est lu qu'une fois sur le disque).
@@ -94,6 +112,10 @@ différents et ne doivent pas être comparés entre eux.
 - Une même offre republiée par une autre source avec une description reformulée est conservée deux fois : la règle de doublon privilégie la prudence (voir `docs/regles_nettoyage.md`).
 - Le rattachement au code ROME reste à développer pour rapprocher les métiers de nomenclatures différentes.
 - L'extraction des compétences repose sur une liste fermée : une compétence absente du dictionnaire n'est pas détectée.
+- La suppression des mentions de genre dans les titres (`clean_titre`) ne traite que « H/F » et « F/H » : des
+  variantes comme « (H/F/D) » ou « (H/F/X) » laissent un résidu (« /D) »). Une détection approximative en trouve
+  218 titres CSP et 20 titres La Bonne Alternance (27/11/2026). Corriger la règle modifierait des titres CSP déjà
+  validés : correction à valider séparément.
 
 ### Interface
 
@@ -108,10 +130,7 @@ différents et ne doivent pas être comparés entre eux.
   Une navigation pendant un chargement ou une modification concurrente peut voir évoluer les résultats.
 - Les coupures MongoDB intermittentes et les écritures concurrentes pendant la
   pagination n'ont pas été testées.
-- Au 27/11/2026, la collection `versions_offres` est absente de la base `work_repere` : aucune version
-  n'y est publiée. Le cache des données réelles repose alors sur l'expiration de 60 s et sur
-  l'actualisation manuelle, jusqu'au prochain chargement qui insère ou modifie au moins une offre.
-  Un chargement sans changement n'écrit pas de version.
+- La version publiée dans `versions_offres` (base `work_repere`) existe depuis le chargement de La Bonne Alternance (27/11/2026). Un chargement sans changement n'écrit pas de nouvelle version.
 - Lancée par `lancer_demo.ps1`, l'interface écoute sur toutes les interfaces réseau du poste et
   Streamlit affiche ses adresses locale, réseau et publique. Elle reste donc joignable depuis le réseau
   local, voire au-delà si un routeur le permet. L'option `--server.address 127.0.0.1` la limiterait au poste.

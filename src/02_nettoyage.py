@@ -263,6 +263,15 @@ def convertir_dates_publication(df: pd.DataFrame) -> pd.Series:
     return clean_date(dates.where(~csp)).fillna(lire_date_csp(dates.where(csp)))
 
 
+def convertir_dates_fin(df: pd.DataFrame) -> pd.Series:
+    """Fins de publication : formats CSP (JJ/MM/AAAA, AAAA-MM-JJ) pour CSP, ISO 8601 (avec heure) ailleurs."""
+    dates = df["date_fin_publication"]
+    if "source" not in df:
+        return lire_date_csp(dates)
+    csp = df["source"].eq("choisir_service_public")
+    return lire_date_csp(dates.where(csp)).fillna(clean_date(dates.where(~csp)))
+
+
 def offres_datees_dans_le_futur(df: pd.DataFrame, aujourdhui=None) -> pd.DataFrame:
     """Offres dont la date de publication est postérieure à aujourd'hui.
 
@@ -297,7 +306,7 @@ def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
         df["date_publication"] = convertir_dates_publication(df)
         df["mois"] = df["date_publication"].dt.to_period("M").astype("string")
     if "date_fin_publication" in df:
-        df["date_fin_publication"] = lire_date_csp(df["date_fin_publication"])
+        df["date_fin_publication"] = convertir_dates_fin(df)
     if "date_debut_publication_defaut" in df:
         df["date_debut_publication_defaut"] = lire_date_csp(df["date_debut_publication_defaut"])
     df = clean_salaires(df)
@@ -374,7 +383,50 @@ def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataF
             f"- Lignes CSP sans code département extrait : {sans_code.sum():,}",
             f"- Lignes CSP avec code sans correspondance BMO : {hors_bmo.sum():,} ({codes or 'aucun code'})",
         ])
+    if "source" in brut and brut["source"].eq("la_bonne_alternance").any():
+        lignes.extend(rapport_la_bonne_alternance(brut.loc[brut["source"].eq("la_bonne_alternance")],
+                                                  df.loc[df["source"].eq("la_bonne_alternance")]))
     return "\n".join(lignes) + "\n"
+
+
+def rapport_la_bonne_alternance(brut: pd.DataFrame, propres: pd.DataFrame) -> list[str]:
+    """Compteurs propres à La Bonne Alternance, calculés sur les offres lues (avant) et conservées (après)."""
+    lecture = config.PROCESSED_DIR / "lecture_la_bonne_alternance.json"
+    compteurs = {}
+    if lecture.is_file():
+        import json
+        compteurs = json.loads(lecture.read_text(encoding="utf-8")).get("compteurs", {})
+    groupes = brut.dropna(subset=["groupe_similaire"])
+    par_nature = groupes.groupby("similarite_description")["groupe_similaire"].nunique()
+    par_partenaires = groupes.groupby("similarite_partenaires")["groupe_similaire"].nunique()
+    code_unique = brut["code_rome"].notna() & ~brut["code_rome"].fillna("").str.contains(";")
+    lignes = [
+        "\n## La Bonne Alternance\n",
+        f"- Objets lus dans l'export : {compteurs.get('objets_lus', 0):,}",
+        f"- Recruteurs potentiels (conservés dans le fichier brut, non chargés) : {compteurs.get('recruteur', 0):,}",
+        f"- Objets ambigus écartés et tracés (`lba_objets_ambigus.csv`) : {compteurs.get('ambigu', 0):,}",
+        f"- Offres lues : {len(brut):,} ; offres conservées après nettoyage : {len(propres):,}",
+        f"- Statut collecté : " + ", ".join(f"{k} {v:,}" for k, v in brut["statut_offre"].value_counts(dropna=False).items()),
+        f"- Statut à la date du fichier (déduit) : vrai {int(brut['offre_active_au_fichier'].eq(True).sum()):,}, "
+        f"faux {int(brut['offre_active_au_fichier'].eq(False).sum()):,}, "
+        f"indisponible {int(brut['offre_active_au_fichier'].isna().sum()):,}",
+        f"- Annonces similaires conservées : {len(groupes):,} annonces dans {groupes['groupe_similaire'].nunique():,} groupes "
+        f"(descriptions : " + ", ".join(f"{k} {v:,}" for k, v in par_nature.items()) + " ; "
+        + ", ".join(f"{k} {v:,}" for k, v in par_partenaires.items()) + ")",
+        f"- Offres avec coordonnées masquées dans la description : {compteurs.get('offres avec coordonnées masquées', 0):,} "
+        f"({compteurs.get('courriels masqués', 0):,} courriel(s), {compteurs.get('téléphones masqués', 0):,} téléphone(s))",
+        f"- Code ROME unique : {int(code_unique.sum()):,} ; métier ROME trouvé (correspondance exacte) : "
+        f"{int(brut['metier_rome'].notna().sum()):,} ; code inconnu du référentiel : "
+        f"{int((code_unique & brut['metier_rome'].isna()).sum()):,} ; codes multiples (non enrichis) : "
+        f"{int(brut['code_rome'].fillna('').str.contains(';').sum()):,}",
+        f"- Départements extraits : {int(brut['departement'].notna().sum()):,} ; régions déduites : "
+        f"{int(brut['region'].notna().sum()):,}",
+        f"- Liens conservés : {int(brut['url_offre'].notna().sum()):,} ; avec paramètres de suivi : "
+        f"{compteurs.get('liens avec paramètres de suivi', 0):,}",
+    ]
+    lignes += [f"- {cle} : {valeur:,}" for cle, valeur in sorted(compteurs.items())
+               if cle.startswith(("geo : ", "lien écarté : "))]
+    return lignes
 
 
 def main():
