@@ -162,3 +162,19 @@ def test_csv_lu_une_seule_fois_sur_le_disque(tmp_path, monkeypatch):
     assert lectures_octets == ["siteA__2026-11-26.csv"]               # une seule lecture du disque
     assert sources_pandas == [io.BytesIO]                              # pandas lit la mémoire, pas le disque
     assert df["titre"].tolist() == ["Comptable"]
+
+
+def test_dates_qualifiees_par_rapport_a_la_collecte_sans_modifier_la_date():
+    df = pd.DataFrame({
+        "source": ["csp", "csp", "csp", "idf", "x"],
+        "source_fichier": ["csp__2026-11-22.csv"] * 3 + ["idf__2026-11-24.csv", None],
+        "date_publication": pd.to_datetime(["2026-10-31", "2026-11-21 23:59", None, "2026-12-11", "2026-01-01"], format="mixed"),
+    })
+    df["mois"] = df["date_publication"].dt.to_period("M").astype("string")
+    q = nettoyage.qualifier_dates(df)
+    assert list(q["date_reference_collecte"].astype("string").fillna("—")) == \
+        ["2026-11-22", "2026-11-22", "2026-11-22", "2026-11-24", "—"]
+    assert list(q["qualite_date_publication"]) == [
+        "renseignée", "renseignée", "absente", "postérieure à la collecte", "renseignée, collecte non datée"]
+    assert list(q["periode_incomplete"].astype("string").fillna("—")) == ["False", "True", "—", "True", "—"]
+    assert q["date_publication"].equals(df["date_publication"])        # la date de la source est conservée

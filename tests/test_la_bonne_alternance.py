@@ -92,6 +92,22 @@ def test_entreprise_absente_reste_indisponible(tmp_path):
     assert pd.isna(offres.loc[0, "entreprise"])
 
 
+def test_entites_html_decodees_dans_titre_et_entreprise_sans_toucher_l_identifiant(tmp_path):
+    objets = [objet(ident="e1", titre="Commis de cuisine &amp; plonge", entreprise="Dupont &amp; Fils"),
+              objet(ident="e2", titre="Vendeur &lt;H/F&gt; &#233;quipe", entreprise="A &amp;amp; B"),
+              objet(ident="e3", titre="Sans entité", entreprise="R&D")]
+    offres, _, compteurs = lba.lire_export(ecrire(tmp_path, objets), REFERENCE)
+    o = offres.set_index("id_source")
+    assert o.loc["e1", "titre"] == "Commis de cuisine & plonge"
+    assert o.loc["e1", "entreprise"] == "Dupont & Fils"
+    assert o.loc["e2", "titre"] == "Vendeur <H/F> équipe"
+    assert o.loc["e2", "entreprise"] == "A &amp; B"          # un seul décodage : le double encodage reste visible
+    assert (o.loc["e3", "titre"], o.loc["e3", "entreprise"]) == ("Sans entité", "R&D")
+    assert list(offres["id_source"]) == ["e1", "e2", "e3"]   # identifiants source inchangés
+    assert compteurs["titres : entités HTML décodées"] == 2
+    assert compteurs["entreprises : entités HTML décodées"] == 2
+
+
 @pytest.mark.parametrize("adresse, attendu", [
     ("60610 Lacroix-Saint-Ouen", ("60610", "Lacroix-Saint-Ouen", "60")),
     ("235 rue Denis Papin 38090 Villefontaine", ("38090", "Villefontaine", "38")),

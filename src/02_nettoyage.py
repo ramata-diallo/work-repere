@@ -284,6 +284,34 @@ def offres_datees_dans_le_futur(df: pd.DataFrame, aujourdhui=None) -> pd.DataFra
     return df[df["date_publication"] > aujourdhui]
 
 
+def qualifier_dates(df: pd.DataFrame) -> pd.DataFrame:
+    """Situe chaque date de publication par rapport à la date de collecte de son fichier, sans la modifier.
+
+    - date_reference_collecte : date écrite dans le nom du fichier source (« <source>__AAAA-MM-JJ » ou
+      dossier daté de l'export) ; vide si le nom n'en contient pas (valeur déduite) ;
+    - qualite_date_publication : « absente », « postérieure à la collecte » (jour de publication après le
+      jour de collecte : incohérence de la source, signalée et conservée), « renseignée », ou
+      « renseignée, collecte non datée » ;
+    - periode_incomplete : le mois de publication est celui de la collecte ou un mois postérieur ; ses
+      effectifs ne sont donc pas complets. Vide si la date ou la collecte manque.
+    """
+    df = df.copy()
+    fichier = df["source_fichier"] if "source_fichier" in df else pd.Series(pd.NA, index=df.index, dtype="string")
+    reference = pd.to_datetime(fichier.astype("string").str.extract(r"(\d{4}-\d{2}-\d{2})")[0], errors="coerce")
+    date = df["date_publication"].dt.normalize()
+    df["date_reference_collecte"] = reference
+    qualite = pd.Series("renseignée", index=df.index, dtype="string")
+    qualite[date.notna() & reference.isna()] = "renseignée, collecte non datée"
+    qualite[date.notna() & reference.notna() & (date > reference)] = "postérieure à la collecte"
+    qualite[date.isna()] = "absente"
+    df["qualite_date_publication"] = qualite
+    connu = date.notna() & reference.notna()
+    incomplete = pd.Series(pd.NA, index=df.index, dtype="boolean")
+    incomplete[connu] = (date[connu].dt.to_period("M") >= reference[connu].dt.to_period("M")).astype(bool)
+    df["periode_incomplete"] = incomplete
+    return df
+
+
 def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
     """Applique toutes les règles de nettoyage à des offres aux colonnes standardisées.
 
@@ -305,6 +333,7 @@ def nettoyer(df: pd.DataFrame, avec_rapport: bool = False):
     if "date_publication" in df:
         df["date_publication"] = convertir_dates_publication(df)
         df["mois"] = df["date_publication"].dt.to_period("M").astype("string")
+        df = qualifier_dates(df)
     if "date_fin_publication" in df:
         df["date_fin_publication"] = convertir_dates_fin(df)
     if "date_debut_publication_defaut" in df:
@@ -366,6 +395,13 @@ def rapport_nettoyage(brut: pd.DataFrame, df: pd.DataFrame, supprimees: pd.DataF
         f"- Dates absentes dès la source : {int(absentes.sum()):,}",
         f"- Dates écrites mais illisibles (devenues vides à la conversion) : {len(illisibles):,}",
         f"- Offres datées dans le futur (conservées) : {len(futures):,}",
+    ]
+    if "qualite_date_publication" in df:
+        qualite = df["qualite_date_publication"].value_counts()
+        lignes += [f"- Date de publication {k} : {int(v):,}" for k, v in sorted(qualite.items())]
+        lignes.append(f"- Offres d'un mois incomplet (mois de la collecte ou postérieur) : "
+                      f"{int(df['periode_incomplete'].fillna(False).sum()):,}")
+    lignes += [
         f"- Salaire renseigné : {df['salaire_moyen'].notna().mean():.0%} des offres" if len(df) else "- Salaire renseigné : —",
     ]
     if "qualite_date_fin_publication" in brut:
@@ -425,7 +461,7 @@ def rapport_la_bonne_alternance(brut: pd.DataFrame, propres: pd.DataFrame) -> li
         f"{compteurs.get('liens avec paramètres de suivi', 0):,}",
     ]
     lignes += [f"- {cle} : {valeur:,}" for cle, valeur in sorted(compteurs.items())
-               if cle.startswith(("geo : ", "lien écarté : "))]
+               if cle.startswith(("geo : ", "lien écarté : ", "titres : ", "entreprises : "))]
     return lignes
 
 

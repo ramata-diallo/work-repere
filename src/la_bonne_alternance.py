@@ -12,6 +12,7 @@ Règles (validées, documentées dans docs/regles_nettoyage.md) :
 - valeurs extraites de l'adresse : code postal, ville, département (vide pour la Corse 20xxx, ambiguë) ;
 - valeurs déduites : contrat « Alternance », statut à la date du fichier (lastUpdate du manifeste),
   région (référentiel BMO), libellé métier ROME (référentiel ROME, correspondance exacte du code) ;
+- titre et entreprise : entités HTML décodées une seule fois (« &amp; » → « & »), décodages comptés ;
 - description : HTML converti en texte, courriels et téléphones masqués et comptés ;
 - annonces similaires : conservées et rattachées à un groupe (titre, entreprise, adresse renseignés).
 """
@@ -88,6 +89,19 @@ def _texte(valeur):
         return None
     texte = str(valeur).strip()
     return texte or None
+
+
+def texte_decode(valeur):
+    """Texte court (titre, entreprise) : entités HTML décodées une seule fois, sans retirer de balise.
+
+    Un seul décodage : un double encodage (« &amp;amp; ») reste visible au lieu d'être deviné.
+    Renvoie (texte, décodé ?) pour que chaque décodage soit compté.
+    """
+    texte = _texte(valeur)
+    if texte is None:
+        return None, False
+    decode = _texte(html.unescape(texte))
+    return decode, decode != texte
 
 
 def classer(objet) -> tuple[str, str | None]:
@@ -210,6 +224,10 @@ def lire_export(chemin, date_reference, correspondance_bmo=None, referentiel_rom
         compteurs["liens avec paramètres de suivi"] += suivi
         codes_rome = [c for c in (_get(objet, "offer", "rome_codes") or []) if _texte(c)]
         compteurs[f"offres avec {min(len(codes_rome), 2)}{'+' if len(codes_rome) > 1 else ''} code(s) ROME"] += 1
+        titre, titre_decode = texte_decode(_get(objet, "offer", "title"))
+        entreprise, entreprise_decode = texte_decode(_get(objet, "workplace", "name"))
+        compteurs["titres : entités HTML décodées"] += titre_decode
+        compteurs["entreprises : entités HTML décodées"] += entreprise_decode
         diplome = _get(objet, "offer", "target_diploma")
         statut = _texte(_get(objet, "offer", "status"))
         creation = _texte(_get(objet, "offer", "publication", "creation"))
@@ -218,8 +236,8 @@ def lire_export(chemin, date_reference, correspondance_bmo=None, referentiel_rom
             "id_source": _texte(_get(objet, "identifier", "id")),
             "id_partenaire": _texte(_get(objet, "identifier", "partner_job_id")),
             "sous_source": _texte(_get(objet, "identifier", "partner_label")),
-            "titre": _texte(_get(objet, "offer", "title")),
-            "entreprise": _texte(_get(objet, "workplace", "name")),
+            "titre": titre,
+            "entreprise": entreprise,
             "code_postal": code_postal, "ville": ville, "departement": departement,
             "contrat": "Alternance",
             "contrat_detail": " + ".join(sorted(_get(objet, "contract", "type"))),
@@ -233,7 +251,7 @@ def lire_export(chemin, date_reference, correspondance_bmo=None, referentiel_rom
             "url_offre": url,
             "description": description,
             "nb_coordonnees_masquees": n_courriels + n_telephones,
-            "_cle_similarite": _cle_similarite(_get(objet, "offer", "title"), _get(objet, "workplace", "name"), adresse),
+            "_cle_similarite": _cle_similarite(titre, entreprise, adresse),
         })
     df = pd.DataFrame(lignes)
     if df.empty:

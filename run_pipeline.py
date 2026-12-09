@@ -13,6 +13,7 @@ import sys
 import time
 from pathlib import Path
 
+sys.stdout.reconfigure(encoding="utf-8")   # sortie redirigée vers un fichier : pas d'encodage cp1252
 ROOT = Path(__file__).resolve().parent
 STEPS = [
     ("exploration", "01_exploration.py"),
