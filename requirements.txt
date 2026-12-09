@@ -12,5 +12,10 @@ requests>=2.31
 # Interface
 streamlit>=1.35
 
+# API
+fastapi>=0.136
+uvicorn>=0.45
+
 # Tests
 pytest>=8.0
+httpx>=0.28

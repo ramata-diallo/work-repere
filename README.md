@@ -113,6 +113,17 @@ Une seule commande lance les tests, la pipeline sur les données synthétiques d
 powershell -ExecutionPolicy Bypass -File .\lancer_demo.ps1
 ```
 
+## API
+
+API en lecture seule, accessible uniquement depuis le poste (`127.0.0.1:8000`), MongoDB démarré :
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\lancer_api.ps1
+```
+
+Documentation interactive : http://127.0.0.1:8000/docs. Routes, paramètres et exemples : [API](docs/api.md) ;
+règles de recommandation : [Matching](docs/matching.md).
+
 ## Interface
 
 ```bash

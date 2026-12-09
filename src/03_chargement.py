@@ -14,6 +14,9 @@ TAILLE_LOT = 5_000
 INDEX_PAGINATION = [
     [("date_publication", -1), ("id_offre", 1)],
     [("source", 1), ("date_publication", -1), ("id_offre", 1)],
+    # filtres de l'API (recherche par région ou par compétence, matching par région) avec le même tri
+    [("region", 1), ("date_publication", -1), ("id_offre", 1)],
+    [("competences", 1), ("date_publication", -1), ("id_offre", 1)],
 ]
 
 
