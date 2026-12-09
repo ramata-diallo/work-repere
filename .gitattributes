@@ -1,0 +1,3 @@
+# Projet Power BI : le chemin local du paramètre DossierDonnees est remplacé par une valeur d'exemple
+# au moment de l'indexation (filtre défini dans powerbi/neutraliser_chemin.py, à activer après chaque clone).
+powerbi/projet/**/expressions.tmdl filter=dossier_donnees

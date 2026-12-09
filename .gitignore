@@ -1,8 +1,26 @@
 .venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ipynb_checkpoints/
 .DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
+
+# Power BI : un PBIX et le cache d'un projet PBIP contiennent les offres ; les réglages locaux sont propres au poste.
+# Les copies de sauvegarde du projet restent en local (elles contiennent le chemin local du paramètre).
+*.pbix
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
+powerbi/sauvegardes/
+
+# Sauvegardes MongoDB (mongodump ou exports) et maquettes générées à partir des données
+dump/
+sauvegardes_mongodb/
+/maquettes/
 
 # Identifiants : .env et toutes ses variantes (.env.local, .env.prod, prod.env…), à tout niveau,
 # sauf le modèle .env.example, qui ne contient que des valeurs vides
