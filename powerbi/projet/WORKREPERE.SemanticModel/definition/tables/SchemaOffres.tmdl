@@ -1,0 +1,49 @@
+table SchemaOffres
+	lineageTag: b3baffda-37f4-4571-8828-b005d40ce622
+
+	column Name
+		dataType: string
+		lineageTag: 9c0ecc9e-807d-4c1f-822c-96314e1d57fe
+		summarizeBy: none
+		sourceColumn: Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column TypeName
+		dataType: string
+		lineageTag: b0984f7a-3422-49a2-940f-b32d8337dded
+		summarizeBy: none
+		sourceColumn: TypeName
+
+		annotation SummarizationSetBy = Automatic
+
+	column Kind
+		dataType: string
+		lineageTag: 8b228413-b56a-4de3-be2f-cb71a71accfd
+		summarizeBy: none
+		sourceColumn: Kind
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsNullable
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6ebed6ac-4928-4fec-8cea-9f5b055a5f92
+		summarizeBy: none
+		sourceColumn: IsNullable
+
+		annotation SummarizationSetBy = Automatic
+
+	partition SchemaOffres = m
+		mode: import
+		source =
+				let
+				  Schema = Table.Schema(OffresBrutes),
+				    Colonnes = Table.SelectColumns(Schema, {"Name", "TypeName", "Kind", "IsNullable"})
+				in
+				    Colonnes
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

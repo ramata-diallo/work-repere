@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "1941d359acbd488ab274",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 0,
+    "width": 1000,
+    "height": 660,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Controle"
+                    }
+                  },
+                  "Property": "indicateur"
+                }
+              },
+              "queryRef": "Controle.indicateur",
+              "nativeQueryRef": "indicateur"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Controle"
+                    }
+                  },
+                  "Property": "dimension"
+                }
+              },
+              "queryRef": "Controle.dimension",
+              "nativeQueryRef": "dimension"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Controle"
+                    }
+                  },
+                  "Property": "valeur"
+                }
+              },
+              "queryRef": "Controle.valeur",
+              "nativeQueryRef": "valeur"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Indicateurs de contrôle (à exporter pour la concordance)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

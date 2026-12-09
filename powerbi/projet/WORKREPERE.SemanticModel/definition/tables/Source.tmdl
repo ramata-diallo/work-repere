@@ -1,0 +1,72 @@
+/// Les trois sources collectées. Elles ne mesurent pas la même chose : historique de publications (CSP),
+/// stock d'offres actives (La Bonne Alternance), un seul employeur (Région Île-de-France).
+table Source
+	lineageTag: 0f697e14-0d48-4a8a-80af-9f582ea2bf27
+
+	/// Code de la source (clé).
+	column source
+		dataType: string
+		lineageTag: 525981c3-aa1a-4096-ac7d-231791d885bb
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nom lisible de la source.
+	column nom_source
+		dataType: string
+		lineageTag: d39e87a5-3c36-4c9b-9699-af58214dafb3
+		summarizeBy: none
+		sourceColumn: nom_source
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nature des données de la source.
+	column nature
+		dataType: string
+		lineageTag: 32da0338-aac5-460b-a566-9ebe776b7236
+		summarizeBy: none
+		sourceColumn: nature
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date de référence du statut « active » (CSP : nom du fichier ; LBA : lastUpdate du manifeste) ; vide pour la Région.
+	column date_reference_statut
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 4ca12915-1ed2-47dc-bcd1-94ca3d88e165
+		summarizeBy: none
+		sourceColumn: date_reference_statut
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Ordre d'affichage.
+	column ordre
+		dataType: int64
+		formatString: 0
+		lineageTag: 1e8f171e-b2bd-43f6-ba0c-fcd0dafa52ec
+		summarizeBy: none
+		sourceColumn: ordre
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Source = m
+		mode: import
+		source =
+				let
+				    Source = #table(
+				        type table [source = text, nom_source = text, nature = text, date_reference_statut = nullable date, ordre = Int64.Type],
+				        {
+				            {"choisir_service_public", "Choisir le Service Public", "Fonction publique : historique des publications", #date(2026, 11, 22), 1},
+				            {"la_bonne_alternance", "La Bonne Alternance", "Alternance : stock d'offres actives", #date(2026, 11, 26), 2},
+				            {"region_idf", "Région Île-de-France", "Un seul employeur public", null, 3}
+				        })
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,39 @@
+/// Métiers ROME (libellé de fiche du référentiel France Travail, correspondance exacte du code).
+/// Présents pour La Bonne Alternance seulement : ne jamais additionner avec les métiers fournis par les sources.
+table MetierROME
+	lineageTag: 02251de6-c8f8-465a-b4cb-0b129b756c72
+
+	/// Code de fiche ROME (clé).
+	column code_rome
+		dataType: string
+		lineageTag: cd537300-169c-4c29-b008-f3a23872da48
+		summarizeBy: none
+		sourceColumn: code_rome
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Libellé de la fiche ROME.
+	column metier_rome
+		dataType: string
+		lineageTag: c49e6e3d-528b-49ed-a359-51e08e5310db
+		summarizeBy: none
+		sourceColumn: metier_rome
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MetierROME = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(OffresBrutes, {"code_rome", "metier_rome"}),
+				    NonVides = Table.SelectRows(Source, each [code_rome] <> null),
+				    Distinct = Table.Distinct(NonVides),
+				    Controle = if Table.RowCount(Distinct) = List.Count(List.Distinct(Distinct[code_rome])) then Distinct
+				               else error "MetierROME : un code ROME a plusieurs libellés"
+				in
+				    Controle
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

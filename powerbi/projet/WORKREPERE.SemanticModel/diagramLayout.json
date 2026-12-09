@@ -1,0 +1,152 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1654,
+            "y": 160
+          },
+          "nodeIndex": "NbLignes",
+          "nodeLineageTag": "1d292658-b40e-4729-9757-5e99dbf61a90",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2222,
+            "y": 124
+          },
+          "nodeIndex": "SchemaOffres",
+          "nodeLineageTag": "b3baffda-37f4-4571-8828-b005d40ce622",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2506,
+            "y": 0
+          },
+          "nodeIndex": "Offres",
+          "nodeLineageTag": "0a24861e-6345-44f5-9457-a0e09a243455",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 334,
+            "y": 66
+          },
+          "nodeIndex": "Competence",
+          "nodeLineageTag": "17c5e17c-7d69-4b4d-882e-7b25f37ce15f",
+          "size": {
+            "height": 104,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 568,
+            "y": 80
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "abefb6f5-a06b-4341-ae3d-210ed7803521",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 852,
+            "y": 92
+          },
+          "nodeIndex": "Geographie",
+          "nodeLineageTag": "5f749097-384e-49e5-b39d-2e14216c27dc",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1136,
+            "y": 104
+          },
+          "nodeIndex": "MetierROME",
+          "nodeLineageTag": "02251de6-c8f8-465a-b4cb-0b129b756c72",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 54
+          },
+          "nodeIndex": "OffreCompetence",
+          "nodeLineageTag": "76d886bc-e523-4327-811b-c29e82d651d0",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1420,
+            "y": 68
+          },
+          "nodeIndex": "Source",
+          "nodeLineageTag": "0f697e14-0d48-4a8a-80af-9f582ea2bf27",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2740,
+            "y": 74
+          },
+          "nodeIndex": "Controle",
+          "nodeLineageTag": "b6407f63-f50d-4d46-8a52-329c823e064a",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "Toutes les tables",
+      "zoomValue": 35.187097475291132,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Toutes les tables",
+  "defaultDiagram": "Toutes les tables"
+}

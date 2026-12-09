@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b5e218e69055451ab06d",
+  "position": {
+    "x": 20,
+    "y": 490,
+    "z": 7,
+    "width": 200,
+    "height": 205.65008426440295,
+    "tabOrder": 7
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres des mois incomplets"
+                }
+              },
+              "queryRef": "Offres.Offres des mois incomplets",
+              "nativeQueryRef": "Offres des mois incomplets"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Offres des mois incomplets (hors courbe)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

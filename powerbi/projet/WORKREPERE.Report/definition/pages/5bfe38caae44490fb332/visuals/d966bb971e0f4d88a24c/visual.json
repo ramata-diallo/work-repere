@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "d966bb971e0f4d88a24c",
+  "position": {
+    "x": 20,
+    "y": 300,
+    "z": 1,
+    "width": 480,
+    "height": 200,
+    "tabOrder": 1
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "qualite_date_publication"
+                }
+              },
+              "queryRef": "Offres.qualite_date_publication",
+              "nativeQueryRef": "qualite_date_publication"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres (nombre)"
+                }
+              },
+              "queryRef": "Offres.Offres (nombre)",
+              "nativeQueryRef": "Offres (nombre)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Qualité des dates de publication'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

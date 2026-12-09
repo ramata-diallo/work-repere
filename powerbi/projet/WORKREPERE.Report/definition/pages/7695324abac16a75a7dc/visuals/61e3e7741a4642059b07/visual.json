@@ -1,0 +1,79 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "61e3e7741a4642059b07",
+  "position": {
+    "x": 660.09362711441236,
+    "y": 149.56369764683851,
+    "z": 6,
+    "height": 355.21378191124148,
+    "width": 359.52811934336182,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source"
+                    }
+                  },
+                  "Property": "nom_source"
+                }
+              },
+              "queryRef": "Source.nom_source",
+              "nativeQueryRef": "nom_source",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres (nombre)"
+                }
+              },
+              "queryRef": "Offres.Offres (nombre)",
+              "nativeQueryRef": "Offres (nombre)"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Offres par source (corpus non représentatif : 96 % fonction publique)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

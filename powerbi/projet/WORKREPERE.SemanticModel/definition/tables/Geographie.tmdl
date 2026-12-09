@@ -1,0 +1,49 @@
+/// Couples département | région tels qu'affichés dans Offres (inconnus : « Non renseigné(e) » ; une offre « Plusieurs départements »).
+/// Région déduite du référentiel BMO 2026 ; département vide pour les codes postaux corses 20xxx.
+table Geographie
+	lineageTag: 5f749097-384e-49e5-b39d-2e14216c27dc
+
+	/// Clé « département affiché | région affichée ».
+	column cle_geo
+		dataType: string
+		lineageTag: 56bbd986-aa7b-4e44-a52e-640f6f08e302
+		summarizeBy: none
+		sourceColumn: cle_geo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Département (code), « Non renseigné » ou « Plusieurs départements ».
+	column departement_affichage
+		dataType: string
+		lineageTag: 2575f6e7-f0b7-4e52-afab-3b12f2df2232
+		summarizeBy: none
+		sourceColumn: departement_affichage
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Région, ou « Non renseignée ».
+	column region_affichage
+		dataType: string
+		lineageTag: f8e56a87-29c1-4ac4-b5b4-45b146646a35
+		summarizeBy: none
+		sourceColumn: region_affichage
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Geographie = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(OffresBrutes, {"departement", "region"}),
+				    Departement = Table.AddColumn(Source, "departement_affichage", each if [departement] = null then "Non renseigné" else if Text.Contains([departement], ",") then "Plusieurs départements" else [departement], type text),
+				    Region = Table.AddColumn(Departement, "region_affichage", each if [region] = null then "Non renseignée" else [region], type text),
+				    CleGeo = Table.AddColumn(Region, "cle_geo", each [departement_affichage] & "|" & [region_affichage], type text),
+				    Colonnes = Table.SelectColumns(CleGeo, {"cle_geo", "departement_affichage", "region_affichage"}),
+				    Distinct = Table.Distinct(Colonnes)
+				in
+				    Distinct
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

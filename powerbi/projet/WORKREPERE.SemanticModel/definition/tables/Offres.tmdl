@@ -1,0 +1,540 @@
+/// Table de faits : une ligne par offre collectée (3 sources : Choisir le Service Public, La Bonne Alternance, Région Île-de-France).
+/// Corpus non représentatif du marché français : 96 % d'offres de la fonction publique ; alternance dominée par un employeur (44 %).
+/// Offre « active » = active à la date de référence de sa source, pas en temps réel.
+table Offres
+	lineageTag: 0a24861e-6345-44f5-9457-a0e09a243455
+
+	/// Offres collectées dans le contexte de filtre (une ligne par offre).
+	measure 'Offres (nombre)' = COUNTROWS ( Offres )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: 4507ab1e-f977-447f-80be-c80f703f1b4a
+
+	/// Annonces hors groupe + une par groupe d'annonces similaires (La Bonne Alternance).
+	measure 'Annonces distinctes après regroupement' = CALCULATE ( [Offres (nombre)], ISBLANK ( Offres[groupe_similaire] ) ) + CALCULATE ( DISTINCTCOUNTNOBLANK ( Offres[groupe_similaire] ) )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: 9a5654df-0bac-4858-92be-b97769435c95
+
+	/// Noms d'employeurs distincts tels qu'écrits par la source (pas de rapprochement SIREN).
+	measure 'Employeurs distincts' = DISTINCTCOUNTNOBLANK ( Offres[entreprise] )
+		formatString: #,0
+		displayFolder: 1. Volumes
+		lineageTag: c2c17d15-fcfe-40ba-b36a-3f9cb3c106a9
+
+	/// Offres dont le statut à la date de référence de la source est connu (Région Île-de-France : aucun).
+	measure 'Offres au statut connu' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[offre_active_au_fichier] ), NOT ISBLANK ( Offres[offre_active_au_fichier] ) ) ) )
+		formatString: #,0
+		displayFolder: 2. Statut
+		lineageTag: 7115a2ec-7739-4b3b-9a6d-fb8ab39e193c
+
+	/// Actives à la date de référence de leur source, pas aujourd'hui. Égalité stricte (==) : un statut vide n'est jamais compté.
+	measure 'Offres actives à la date de référence' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[offre_active_au_fichier] ), Offres[offre_active_au_fichier] == TRUE () ) ) )
+		formatString: #,0
+		displayFolder: 2. Statut
+		lineageTag: a6a1e24a-38f5-4ba9-95fc-e64c43daddfd
+
+	/// Hors période de publication à la date de référence de leur source : fin passée (277 422 au 22/11/2026) ou début à venir (37). Égalité stricte (==) : en DAX, BLANK = FALSE () est vrai, ce qui comptait aussi les statuts inconnus.
+	measure 'Offres hors période à la date de référence' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[offre_active_au_fichier] ), Offres[offre_active_au_fichier] == FALSE () ) ) )
+		formatString: #,0
+		displayFolder: 2. Statut
+		lineageTag: 5d7d4f2e-4ac9-4116-a3e0-66a8eddb7c2b
+
+	/// Statut indisponible : à afficher séparément. Actives + hors période + inconnues = total, dans tout contexte de filtre.
+	measure 'Offres au statut inconnu' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[offre_active_au_fichier] ), ISBLANK ( Offres[offre_active_au_fichier] ) ) ) )
+		formatString: #,0
+		displayFolder: 2. Statut
+		lineageTag: 62eebcd5-c3a3-46cb-90bf-216105591f4c
+
+	/// Dénominateur : offres au statut connu.
+	measure 'Taux d''offres actives' = DIVIDE ( [Offres actives à la date de référence], [Offres au statut connu] )
+		formatString: 0.0 %
+		displayFolder: 2. Statut
+		lineageTag: 9d7aeb4c-c7af-4662-a73d-81a15e5b3e87
+
+	/// Part des offres dont le statut est connu.
+	measure 'Couverture du statut' = DIVIDE ( [Offres au statut connu], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 2. Statut
+		lineageTag: ef721ae6-bb4d-41c2-8ddc-02d894cc4822
+
+	/// Offres dont la région est renseignée ou déduite.
+	measure 'Offres à la région connue' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[region] ), NOT ISBLANK ( Offres[region] ) ) ) )
+		formatString: #,0
+		displayFolder: 3. Territoires
+		lineageTag: 1de58b3a-5dde-4fa4-bf15-22211af80543
+
+	/// Numérateur et dénominateur : offres à la région connue (la ligne « Non renseignée » n'a pas de part ; ses offres sont comptées à part). Filtres de géographie (région, département) retirés du dénominateur ; source, statut et période conservés.
+	measure 'Part de la région' = DIVIDE ( [Offres à la région connue], CALCULATE ( [Offres à la région connue], REMOVEFILTERS ( Geographie ) ) )
+		formatString: 0.0 %
+		displayFolder: 3. Territoires
+		lineageTag: 78d591ae-eab2-4a81-aaf5-50868610bbb3
+
+	/// Part des offres dont la région est connue.
+	measure 'Couverture géographique' = DIVIDE ( [Offres à la région connue], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 3. Territoires
+		lineageTag: a805e384-b17f-48dc-909e-fdca3d9dd24e
+
+	/// Couverture très inégale : CSP 8 %, LBA 100 %, Région 3,5 %.
+	measure 'Offres au contrat connu' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[contrat] ), NOT ISBLANK ( Offres[contrat] ) ) ) )
+		formatString: #,0
+		displayFolder: 4. Contrats
+		lineageTag: 9277ef55-7963-4ec3-87ab-a2ab6a89b44b
+
+	/// Numérateur et dénominateur : offres au contrat connu (« Non renseigné » sans part).
+	measure 'Part du contrat' = DIVIDE ( [Offres au contrat connu], CALCULATE ( [Offres au contrat connu], REMOVEFILTERS ( Offres[contrat], Offres[contrat_affichage] ) ) )
+		formatString: 0.0 %
+		displayFolder: 4. Contrats
+		lineageTag: 1eecef9c-17cf-4d85-a08a-d1505b698483
+
+	/// Part des offres dont le contrat est connu.
+	measure 'Couverture du contrat' = DIVIDE ( [Offres au contrat connu], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 4. Contrats
+		lineageTag: d0e6d848-1612-4aee-8d1d-aaf4ab01f736
+
+	/// Métier de la nomenclature CSP (CSP seulement).
+	measure 'Offres au métier source connu' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[metier] ), NOT ISBLANK ( Offres[metier] ) ) ) )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: c9a06363-9192-4d34-ba10-e505f1f34494
+
+	/// Nomenclature de la source CSP ; jamais additionné aux métiers ROME.
+	measure 'Métiers source distincts' = DISTINCTCOUNTNOBLANK ( Offres[metier] )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: fa5bdba8-0921-47b8-8251-3b720a498345
+
+	/// Code ROME fourni par La Bonne Alternance (LBA seulement).
+	measure 'Offres au métier ROME connu' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[code_rome] ), NOT ISBLANK ( Offres[code_rome] ) ) ) )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: f947476b-9622-4a84-b2a9-27c3ac1fd136
+
+	/// Nombre de codes de fiche ROME distincts.
+	measure 'Métiers ROME distincts' = DISTINCTCOUNTNOBLANK ( Offres[code_rome] )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: 4edeaa3f-83b6-46e7-b488-a0d80faf1087
+
+	/// Numérateur et dénominateur : offres au code ROME connu.
+	measure 'Part du métier ROME' = DIVIDE ( [Offres au métier ROME connu], CALCULATE ( [Offres au métier ROME connu], REMOVEFILTERS ( MetierROME ) ) )
+		formatString: 0.0 %
+		displayFolder: 5. Métiers
+		lineageTag: 5e294e6a-6e02-418b-a995-6079d3489fbd
+
+	/// Offres avec au moins une compétence détectée (dictionnaire fermé).
+	measure 'Offres avec compétence détectée' = CALCULATE ( [Offres (nombre)], Offres[nb_competences] > 0 )
+		formatString: #,0
+		displayFolder: 6. Compétences
+		lineageTag: 046a9c1e-357f-4c86-8985-c7007007e615
+
+	/// Offres DISTINCTES citant la compétence filtrée ; calculé sur la table de liaison, filtrée par Offres et Competence.
+	measure 'Offres citant la compétence' = DISTINCTCOUNT ( OffreCompetence[id_offre] )
+		formatString: #,0
+		displayFolder: 6. Compétences
+		lineageTag: 781ef7f2-a997-4db0-ae51-054fcf77bb12
+
+	/// Couples offre–compétence : une offre citant 3 compétences compte 3 fois. Ne pas confondre avec un nombre d'offres.
+	measure 'Occurrences de compétences' = COUNTROWS ( OffreCompetence )
+		formatString: #,0
+		displayFolder: 6. Compétences
+		lineageTag: 6fffed9a-9aa5-41cf-b339-ccb41e057270
+
+	/// Dénominateur : offres avec au moins une compétence détectée.
+	measure 'Part des offres citant la compétence' = DIVIDE ( [Offres citant la compétence], CALCULATE ( [Offres avec compétence détectée], REMOVEFILTERS ( Competence ) ) )
+		formatString: 0.0 %
+		displayFolder: 6. Compétences
+		lineageTag: e7ace80b-e7af-4f4b-9076-5dca49570d42
+
+	/// Part des offres avec au moins une compétence détectée.
+	measure 'Couverture des compétences' = DIVIDE ( [Offres avec compétence détectée], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 6. Compétences
+		lineageTag: ae27857b-50fe-4062-bbc6-dfa3ab1e2469
+
+	/// Offres filtrées par la compétence choisie : propagation Competence → OffreCompetence → Offres activée dans cette seule mesure.
+	measure 'Offres (filtrées par compétence)' = CALCULATE ( [Offres (nombre)], CROSSFILTER ( OffreCompetence[id_offre], Offres[id_offre], BOTH ) )
+		formatString: #,0
+		displayFolder: 6. Compétences
+		lineageTag: c2cb7780-7cfc-4964-b158-d8638c8f1095
+
+	/// Sans date de publication dans la source (54 offres LBA au 08/12/2026).
+	measure 'Offres à la date absente' = CALCULATE ( [Offres (nombre)], Offres[qualite_date_publication] = "absente" )
+		formatString: #,0
+		displayFolder: 7. Dates
+		lineageTag: 520db960-eed2-45cd-a2ed-ebdbde52455f
+
+	/// Date de publication postérieure à la date de collecte : conservée, signalée.
+	measure 'Offres datées après la collecte' = CALCULATE ( [Offres (nombre)], Offres[qualite_date_publication] = "postérieure à la collecte" )
+		formatString: #,0
+		displayFolder: 7. Dates
+		lineageTag: 672c222a-5c31-44ff-a371-40b7e4dd5837
+
+	/// Offres publiées le mois de la collecte ou après : effectifs mensuels incomplets.
+	measure 'Offres des mois incomplets' = CALCULATE ( [Offres (nombre)], Offres[periode_incomplete] = TRUE () )
+		formatString: #,0
+		displayFolder: 7. Dates
+		lineageTag: 7ce76e27-3c40-49d1-808a-6cc94d0b3066
+
+	/// Mesure des courbes : exclut les mois incomplets et les dates postérieures à la collecte, sans modifier les données.
+	measure 'Offres publiées (mois complets)' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[periode_incomplete] ), Offres[periode_incomplete] == FALSE () ) ), Offres[qualite_date_publication] = "renseignée" )
+		formatString: #,0
+		displayFolder: 7. Dates
+		lineageTag: 2254bf88-a1f5-44b1-a933-8c9bcb1f2579
+
+	/// Offres avec un métier (source ou ROME). Les deux nomenclatures ne se recouvrent pas (sources différentes).
+	measure 'Taux de remplissage du métier' = DIVIDE ( [Offres au métier source connu] + [Offres au métier ROME connu], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 8. Qualité
+		lineageTag: de3c7b28-3f39-4793-a713-f8eb47506a6d
+
+	/// Part des offres dont la ville est renseignée : ni vide ni chaîne vide (350 chaînes vides dans la source, comme le KPI Python).
+	measure 'Taux de remplissage de la ville' = DIVIDE ( CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[ville] ), LEN ( Offres[ville] ) > 0 ) ) ), [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 8. Qualité
+		lineageTag: 7ddb8c45-8567-482d-b425-d45baf936c65
+
+	/// Part des offres dont l'employeur est renseigné.
+	measure 'Taux de remplissage de l''employeur' = DIVIDE ( CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[entreprise] ) ), [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 8. Qualité
+		lineageTag: d430291b-13b9-4e93-b011-a833b5e4e9a5
+
+	/// Dénominateur affiché sous les cartes.
+	measure 'Base texte offres' = "sur " & FORMAT ( [Offres (nombre)], "# ##0" ) & " offres"
+		displayFolder: 9. Textes
+		lineageTag: 7df4313e-c56d-462e-9ae0-ec51c150cfe6
+
+	/// Dénominateur affiché sous les cartes de statut.
+	measure 'Base texte statut' = "sur " & FORMAT ( [Offres au statut connu], "# ##0" ) & " offres au statut connu"
+		displayFolder: 9. Textes
+		lineageTag: b1f6ccd1-8e99-4267-9de7-736c087c8f8f
+
+	/// Identifiant stable de l'offre (« source:identifiant d'origine ») ; unique, clé de la table de faits.
+	column id_offre
+		dataType: string
+		lineageTag: 1991a869-e445-4896-aad3-190c1c614d0b
+		summarizeBy: none
+		sourceColumn: id_offre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Source collectée : Choisir le Service Public (96,2 % des offres), La Bonne Alternance (3,8 %), Région Île-de-France (0,04 %).
+	column source
+		dataType: string
+		lineageTag: b8145a45-285b-4e51-be1e-42b4a032b719
+		summarizeBy: none
+		sourceColumn: source
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Partenaire de diffusion (33 valeurs) : La Bonne Alternance seulement ; sans objet pour les autres sources.
+	column sous_source
+		dataType: string
+		lineageTag: 8dcd38c5-b9df-4fa1-878c-7dd4a00e9d91
+		summarizeBy: none
+		sourceColumn: sous_source
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Intitulé nettoyé. Limites : 125 intitulés La Bonne Alternance contiennent des entités HTML ; certaines mentions de genre (« /D) ») subsistent.
+	column titre
+		dataType: string
+		lineageTag: 031ffb6d-fd9a-40b7-96b6-06709fd5c85c
+		summarizeBy: none
+		sourceColumn: titre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Employeur. Renseigné : CSP 100 %, LBA 97 %, Région 100 %. Biais : un employeur représente 44 % des offres LBA.
+	column entreprise
+		dataType: string
+		lineageTag: 8c485096-0f2b-47b3-a5e4-177fe2700dc8
+		summarizeBy: none
+		sourceColumn: entreprise
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Ville nettoyée. Renseignée : CSP 96,1 %, LBA 99,4 %, Région 61,8 %.
+	column ville
+		dataType: string
+		lineageTag: cb9a85ee-0729-4685-bf91-17718cbe008f
+		summarizeBy: none
+		sourceColumn: ville
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Code département extrait (texte, « 01 », « 2A », « 974 »). Vide si inconnu ; vide pour les codes postaux corses 20xxx (2A ou 2B indéterminé).
+	column departement
+		dataType: string
+		lineageTag: ec371743-f9db-443b-984b-a2b6923d2a90
+		summarizeBy: none
+		sourceColumn: departement
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Région déduite du référentiel BMO 2026. Renseignée : CSP 98,6 %, LBA 99,6 %, Région 100 % (valeur fixe).
+	column region
+		dataType: string
+		lineageTag: 5ac11af8-eb3b-471c-b616-0f8646b794dd
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Catégorie de contrat. Connue pour 7,9 % des offres CSP, 100 % LBA (« Alternance », déduit), 3,5 % Région : ne pas calculer de part globale.
+	column contrat
+		dataType: string
+		lineageTag: 481f30b0-e96c-452a-83bf-b51a31405fca
+		summarizeBy: none
+		sourceColumn: contrat
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Contrat détaillé (Apprentissage, Professionnalisation) : La Bonne Alternance seulement.
+	column contrat_detail
+		dataType: string
+		lineageTag: 5dc358ad-3b94-4844-a3a7-4b34be570fca
+		summarizeBy: none
+		sourceColumn: contrat_detail
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Métier fourni par la source (nomenclature CSP) : CSP seulement. Ne jamais mélanger avec metier_rome.
+	column metier
+		dataType: string
+		lineageTag: 2e0b521a-298f-4c7d-9da4-4ee6eed3c607
+		summarizeBy: none
+		sourceColumn: metier
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Code de fiche ROME collecté : La Bonne Alternance seulement (702 codes).
+	column code_rome
+		dataType: string
+		lineageTag: 1655408d-bae7-4239-a244-e2354bb55ede
+		summarizeBy: none
+		sourceColumn: code_rome
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Libellé de fiche ROME (référentiel France Travail, correspondance exacte du code ; valeur déduite) : La Bonne Alternance seulement.
+	column metier_rome
+		dataType: string
+		lineageTag: 653354b9-54b9-43d9-8a9f-fd83ba31cde6
+		summarizeBy: none
+		sourceColumn: metier_rome
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Versant de la fonction publique : CSP seulement (95,3 %).
+	column versant
+		dataType: string
+		lineageTag: 29f019b0-86f4-426b-9204-521b031d2766
+		summarizeBy: none
+		sourceColumn: versant
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Catégorie A, A+, B, C : CSP (98,1 %) et Région (91 %).
+	column categorie
+		dataType: string
+		lineageTag: d36c4a92-1a44-4d6c-b411-1f3f8aa6c682
+		summarizeBy: none
+		sourceColumn: categorie
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Niveau de diplôme visé : La Bonne Alternance seulement, connu pour 27,4 % de ses offres.
+	column niveau_diplome
+		dataType: string
+		lineageTag: df474f29-4ab0-49b1-a6d0-a758cfc2c212
+		summarizeBy: none
+		sourceColumn: niveau_diplome
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date de première publication. Absente pour 54 offres La Bonne Alternance.
+	column date_publication
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 1b7bc64a-f673-4d0f-b456-f3a98e6b61f7
+		summarizeBy: none
+		sourceColumn: date_publication
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Fin de publication : fin par défaut (CSP) ou expiration (LBA) ; absente pour la Région.
+	column date_fin_publication
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 0a4cde03-fdb5-4d99-97b7-48b3415aaa48
+		summarizeBy: none
+		sourceColumn: date_fin_publication
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Statut déduit à la date de référence de la source (CSP 22/11/2026, LBA 26/11/2026), pas en temps réel. Indisponible pour la Région.
+	column offre_active_au_fichier
+		dataType: boolean
+		lineageTag: 7f423d08-da5e-4c4e-b460-877f98449462
+		summarizeBy: none
+		sourceColumn: offre_active_au_fichier
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Statut collecté (« Active ») : La Bonne Alternance seulement.
+	column statut_offre
+		dataType: string
+		lineageTag: f70603ed-e6de-46d4-be10-8aa8070342af
+		summarizeBy: none
+		sourceColumn: statut_offre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Groupe d'annonces similaires (LBA) : on compte des annonces, pas des postes.
+	column groupe_similaire
+		dataType: string
+		lineageTag: ba04289b-09da-437d-a0f7-ebee1661024e
+		summarizeBy: none
+		sourceColumn: groupe_similaire
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Nature du groupe d'annonces similaires : descriptions identiques, différentes ou indisponibles.
+	column similarite_description
+		dataType: string
+		lineageTag: afe17b3d-7572-4427-b83e-a9cab9688b51
+		summarizeBy: none
+		sourceColumn: similarite_description
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Lien vers l'annonce d'origine : La Bonne Alternance seulement.
+	column url_offre
+		dataType: string
+		lineageTag: 8fd535bd-b35c-4015-b3f3-702776385214
+		summarizeBy: none
+		sourceColumn: url_offre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date de publication sans l'heure ; clé vers la future table Date.
+	column date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 9f6c760a-aea0-474a-8d05-4aa7e759c20e
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Nombre de compétences détectées (dictionnaire fermé de mots-clés) ; 0 si aucune. Au moins une : CSP 1,1 %, LBA 65,8 %, Région 92,4 %.
+	column nb_competences
+		dataType: int64
+		formatString: 0
+		lineageTag: 069df259-7182-46f2-a117-2302db7fad19
+		summarizeBy: none
+		sourceColumn: nb_competences
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Libellé du statut : active à la date de référence, hors période, ou statut indisponible. Distingue offres collectées et offres actives.
+	column statut_date_reference
+		dataType: string
+		lineageTag: 0b514b39-0527-48ef-bf95-e8d003afbb70
+		summarizeBy: none
+		sourceColumn: statut_date_reference
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Région, ou « Non renseignée » si inconnue (colonne d'affichage).
+	column region_affichage
+		dataType: string
+		lineageTag: 00000001-08b3-48df-b0e4-d09b2d2a17f5
+		summarizeBy: none
+		sourceColumn: region_affichage
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Département, « Non renseigné » si inconnu, « Plusieurs départements » pour l'unique offre concernée (colonne d'affichage).
+	column departement_affichage
+		dataType: string
+		lineageTag: 51a257e0-85e8-4624-931a-2341df66c77a
+		summarizeBy: none
+		sourceColumn: departement_affichage
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Contrat, ou « Non renseigné » si inconnu (colonne d'affichage).
+	column contrat_affichage
+		dataType: string
+		lineageTag: 0d195a99-a077-4a15-bf4d-12484c2184c8
+		summarizeBy: none
+		sourceColumn: contrat_affichage
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Clé géographique « département affiché | région affichée » ; clé de la future dimension Géographie.
+	column cle_geo
+		dataType: string
+		lineageTag: 1cd9ae30-5f5f-4ed6-bdc2-2653f0b0e802
+		summarizeBy: none
+		sourceColumn: cle_geo
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Date de collecte du fichier de la source (déduite du nom du fichier) : CSP 22/11/2026, Région 24/11/2026, LBA 27/11/2026.
+	column date_reference_collecte
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 63d6eed4-46cb-4ae8-b77d-266f6994549e
+		summarizeBy: none
+		sourceColumn: date_reference_collecte
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Qualité de la date de publication : renseignée, absente, ou postérieure à la collecte (date de la source conservée, signalée).
+	column qualite_date_publication
+		dataType: string
+		lineageTag: 7ad73535-583c-4895-99ae-2d20d57d9617
+		summarizeBy: none
+		sourceColumn: qualite_date_publication
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Vrai si le mois de publication est celui de la collecte ou un mois postérieur : effectifs du mois incomplets. Vide si la date manque.
+	column periode_incomplete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 429ecbbf-5155-43fa-985b-1f33184cd3bc
+		summarizeBy: none
+		sourceColumn: periode_incomplete
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Offres = m
+		mode: import
+		source =
+				let
+				    Source = OffresBrutes,
+				    Colonnes = Table.SelectColumns(Source, {"id_offre", "source", "sous_source", "titre", "entreprise", "ville", "departement", "region", "contrat", "contrat_detail", "metier", "code_rome", "metier_rome", "versant", "categorie", "niveau_diplome", "date_publication", "date_fin_publication", "offre_active_au_fichier", "statut_offre", "groupe_similaire", "similarite_description", "url_offre", "date_reference_collecte", "qualite_date_publication", "periode_incomplete", "competences"}),
+				    AvecDate = Table.AddColumn(Colonnes, "date", each if [date_publication] = null then null else Date.From([date_publication]), type date),
+				    AvecNbComp = Table.AddColumn(AvecDate, "nb_competences", each if [competences] = null then 0 else List.Count([competences]), Int64.Type),
+				    Statut = Table.AddColumn(AvecNbComp, "statut_date_reference", each if [offre_active_au_fichier] = null then "Statut indisponible" else if [offre_active_au_fichier] then "Active à la date de référence" else "Hors période à la date de référence", type text),
+				    Region = Table.AddColumn(Statut, "region_affichage", each if [region] = null then "Non renseignée" else [region], type text),
+				    Departement = Table.AddColumn(Region, "departement_affichage", each if [departement] = null then "Non renseigné" else if Text.Contains([departement], ",") then "Plusieurs départements" else [departement], type text),
+				    Contrat = Table.AddColumn(Departement, "contrat_affichage", each if [contrat] = null then "Non renseigné" else [contrat], type text),
+				    CleGeo = Table.AddColumn(Contrat, "cle_geo", each [departement_affichage] & "|" & [region_affichage], type text),
+				    SansListe = Table.RemoveColumns(CleGeo, {"competences"})
+				in
+				    SansListe
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

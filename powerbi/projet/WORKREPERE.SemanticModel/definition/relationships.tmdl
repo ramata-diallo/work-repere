@@ -1,0 +1,24 @@
+relationship 445a0c3d-ab4f-4e0f-8300-cc7de8b23b0b
+	fromColumn: Offres.date
+	toColumn: Date.Date
+
+relationship 943cc4bf-894a-45fa-a5f0-e9e14c1ed2d8
+	fromColumn: Offres.source
+	toColumn: Source.source
+
+relationship 6eceb481-dcc0-457a-888b-5f0f67e62f34
+	fromColumn: Offres.cle_geo
+	toColumn: Geographie.cle_geo
+
+relationship b0ad31d6-7797-48de-ab7c-495f4d6fc136
+	fromColumn: Offres.code_rome
+	toColumn: MetierROME.code_rome
+
+relationship 04167edb-a2f1-4883-8749-5176a9086443
+	fromColumn: OffreCompetence.id_offre
+	toColumn: Offres.id_offre
+
+relationship dc78b4ea-6b1c-45ca-8591-7d0f286726e5
+	fromColumn: OffreCompetence.competence
+	toColumn: Competence.competence
+

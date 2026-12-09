@@ -1,0 +1,85 @@
+/// Indicateurs de contrôle recalculés par le modèle (indicateur, dimension, valeur), mêmes clés que
+/// notebooks/controle_concordance_powerbi.py. Exporté puis comparé au Parquet, à MongoDB et aux KPI Python.
+table Controle
+	lineageTag: b6407f63-f50d-4d46-8a52-329c823e064a
+
+	column indicateur
+		dataType: string
+		lineageTag: d60d1cb6-e43a-4843-862b-65f26b544f7a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [indicateur]
+
+		annotation SummarizationSetBy = Automatic
+
+	column dimension
+		dataType: string
+		lineageTag: bcafdafa-e842-47db-96db-58fb56402753
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [dimension]
+
+		annotation SummarizationSetBy = Automatic
+
+	column valeur
+		dataType: int64
+		formatString: 0
+		lineageTag: 286bb68e-6919-4f2b-80cd-3eb08a67a33a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [valeur]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Controle = calculated
+		mode: import
+		source =
+				UNION (
+					ROW ( "indicateur", "offres", "dimension", "total", "valeur", [Offres (nombre)] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[source] ) && [n] > 0 ), "indicateur", "offres_par_source", "dimension", Offres[source], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[region] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[region] ) && [n] > 0 ), "indicateur", "offres_par_region", "dimension", Offres[region], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( 'Date'[mois] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( 'Date'[mois] ) && [n] > 0 ), "indicateur", "offres_par_mois", "dimension", 'Date'[mois], "valeur", [n] ),
+					ROW ( "indicateur", "offres_statut_connu", "dimension", "total", "valeur", [Offres au statut connu] ),
+					ROW ( "indicateur", "offres_actives", "dimension", "total", "valeur", [Offres actives à la date de référence] ),
+					ROW ( "indicateur", "offres_region_connue", "dimension", "total", "valeur", [Offres à la région connue] ),
+					ROW ( "indicateur", "offres_contrat_connu", "dimension", "total", "valeur", [Offres au contrat connu] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[contrat] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[contrat] ) && [n] > 0 ), "indicateur", "offres_par_contrat", "dimension", Offres[contrat], "valeur", [n] ),
+					ROW ( "indicateur", "metiers_source_distincts", "dimension", "total", "valeur", [Métiers source distincts] ),
+					ROW ( "indicateur", "metiers_rome_distincts", "dimension", "total", "valeur", [Métiers ROME distincts] ),
+					ROW ( "indicateur", "offres_avec_competence", "dimension", "total", "valeur", [Offres avec compétence détectée] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( OffreCompetence[competence] ), "n", CALCULATE ( COUNTROWS ( OffreCompetence ) ) ), NOT ISBLANK ( OffreCompetence[competence] ) && [n] > 0 ), "indicateur", "offres_par_competence", "dimension", OffreCompetence[competence], "valeur", [n] ),
+					ROW ( "indicateur", "annonces_distinctes_apres_regroupement", "dimension", "total", "valeur", [Annonces distinctes après regroupement] ),
+					ROW ( "indicateur", "offres_hors_periode", "dimension", "total", "valeur", [Offres hors période à la date de référence] ),
+					ROW ( "indicateur", "offres_statut_inconnu", "dimension", "total", "valeur", [Offres au statut inconnu] ),
+					ROW ( "indicateur", "ecart_partition_statut", "dimension", "total", "valeur", CONVERT ( [Offres actives à la date de référence] + [Offres hors période à la date de référence] + [Offres au statut inconnu] - [Offres (nombre)], INTEGER ) ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", [Offres actives à la date de référence] ), NOT ISBLANK ( Offres[source] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_par_source_et_statut", "dimension", Offres[source] & "|actives", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", [Offres hors période à la date de référence] ), NOT ISBLANK ( Offres[source] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_par_source_et_statut", "dimension", Offres[source] & "|hors_periode", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", [Offres au statut inconnu] ), NOT ISBLANK ( Offres[source] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_par_source_et_statut", "dimension", Offres[source] & "|inconnues", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[statut_date_reference] ), "n", [Offres actives à la date de référence] ), NOT ISBLANK ( Offres[statut_date_reference] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "statut_sous_segment", "dimension", Offres[statut_date_reference] & "|actives", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[statut_date_reference] ), "n", [Offres hors période à la date de référence] ), NOT ISBLANK ( Offres[statut_date_reference] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "statut_sous_segment", "dimension", Offres[statut_date_reference] & "|hors_periode", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[statut_date_reference] ), "n", [Offres au statut inconnu] ), NOT ISBLANK ( Offres[statut_date_reference] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "statut_sous_segment", "dimension", Offres[statut_date_reference] & "|inconnues", "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Geographie[region_affichage] ), "n", ( [Offres actives à la date de référence] + [Offres hors période à la date de référence] + [Offres au statut inconnu] - [Offres (nombre)] ) ), NOT ISBLANK ( Geographie[region_affichage] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "ecart_partition_par_region", "dimension", Geographie[region_affichage], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( 'Date'[mois] ), "n", ( [Offres actives à la date de référence] + [Offres hors période à la date de référence] + [Offres au statut inconnu] - [Offres (nombre)] ) ), NOT ISBLANK ( 'Date'[mois] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "ecart_partition_par_mois", "dimension", 'Date'[mois], "valeur", [n] ),
+					ROW ( "indicateur", "offres_region_inconnue", "dimension", "total", "valeur", CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[region] ), ISBLANK ( Offres[region] ) ) ) ) ),
+					ROW ( "indicateur", "parts_regionales_somme_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( SUMX ( VALUES ( Geographie[region_affichage] ), [Part de la région] ) * 1000000, 0 ), INTEGER ) ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Geographie[region_affichage] ), "n", [Offres (nombre)] ), NOT ISBLANK ( Geographie[region_affichage] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_par_region_affichage", "dimension", Geographie[region_affichage], "valeur", [n] ),
+					ROW ( "indicateur", "offres_mois_complets", "dimension", "total", "valeur", [Offres publiées (mois complets)] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( 'Date'[mois] ), "n", [Offres publiées (mois complets)] ), NOT ISBLANK ( 'Date'[mois] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_mois_complets_par_mois", "dimension", 'Date'[mois], "valeur", [n] ),
+					ROW ( "indicateur", "offres_mois_incomplets", "dimension", "total", "valeur", [Offres des mois incomplets] ),
+					ROW ( "indicateur", "offres_date_absente", "dimension", "total", "valeur", [Offres à la date absente] ),
+					ROW ( "indicateur", "offres_datees_apres_collecte", "dimension", "total", "valeur", [Offres datées après la collecte] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[qualite_date_publication] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[qualite_date_publication] ) && [n] > 0 ), "indicateur", "offres_par_qualite_date", "dimension", Offres[qualite_date_publication], "valeur", [n] ),
+					ROW ( "indicateur", "occurrences_competences", "dimension", "total", "valeur", [Occurrences de compétences] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Competence[competence] ), "n", [Offres citant la compétence] ), NOT ISBLANK ( Competence[competence] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_citant_competence", "dimension", Competence[competence], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( MetierROME[metier_rome] ), "n", [Offres (nombre)] ), NOT ISBLANK ( MetierROME[metier_rome] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_par_metier_rome", "dimension", MetierROME[metier_rome], "valeur", [n] ),
+					ROW ( "indicateur", "couverture_statut_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture du statut] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "couverture_geographique_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture géographique] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "couverture_contrat_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture du contrat] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "couverture_competences_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture des compétences] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "taux_metier_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage du métier] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "taux_ville_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage de la ville] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "taux_employeur_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage de l'employeur] * 1000000, 0 ), INTEGER ) )
+				)
+
+	annotation PBI_Id = 199100f996d64527b2130b09c60b5271
+

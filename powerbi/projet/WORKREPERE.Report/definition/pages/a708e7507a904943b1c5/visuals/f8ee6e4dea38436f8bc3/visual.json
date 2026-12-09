@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "f8ee6e4dea38436f8bc3",
+  "position": {
+    "x": 540,
+    "y": 460,
+    "z": 4,
+    "width": 200,
+    "height": 110,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Métiers ROME distincts"
+                }
+              },
+              "queryRef": "Offres.Métiers ROME distincts",
+              "nativeQueryRef": "Métiers ROME distincts"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Métiers ROME distincts'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

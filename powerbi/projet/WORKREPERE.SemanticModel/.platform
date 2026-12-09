@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "WORKREPERE"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "ca31683e-5e3f-4d93-9316-f4f7c20515e0"
+  }
+}

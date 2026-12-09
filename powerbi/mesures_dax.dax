@@ -1,0 +1,92 @@
+// WORKREPÈRE — Table Date et mesures DAX, version de travail NON TESTÉE dans Power BI.
+// Règle des dénominateurs : on retire SEULEMENT le filtre de la dimension analysée (REMOVEFILTERS ciblé) ;
+// les filtres choisis par l'utilisateur (source, période, territoire) restent appliqués.
+// DISTINCTCOUNTNOBLANK est utilisé partout : DISTINCTCOUNT compterait la valeur vide comme une valeur.
+// Les axes des visuels utilisent toujours les colonnes des DIMENSIONS (Date, Source, Geographie, MetierROME, Competence).
+
+// ── Table calculée « Date » ─────────────────────────────────────────────────────
+Date =
+VAR DebutDonnees = MIN ( Offres[date] )
+VAR FinDonnees = MAX ( Offres[date] )
+RETURN
+    ADDCOLUMNS (
+        CALENDAR ( DATE ( YEAR ( DebutDonnees ), 1, 1 ), DATE ( YEAR ( FinDonnees ), 12, 31 ) ),
+        "Année", YEAR ( [Date] ),
+        "Mois", FORMAT ( [Date], "YYYY-MM" ),
+        "Numéro mois", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+    )
+// Marquer comme table de dates ; trier « Mois » par « Numéro mois ».
+
+// ── Relations (toutes « un à plusieurs », filtre dans une seule direction) ──────
+// Date[Date]               1 ─< Offres[date]
+// Source[source]           1 ─< Offres[source]
+// Geographie[cle_geo]      1 ─< Offres[cle_geo]
+// MetierROME[code_rome]    1 ─< Offres[code_rome]
+// Offres[id_offre]         1 ─< OffreCompetence[id_offre]
+// Competence[competence]   1 ─< OffreCompetence[competence]
+// CompletudeSource : table indépendante, reliée à Source[source] (1 ─< CompletudeSource[source]).
+
+// ── 1. Volumes ───────────────────────────────────────────────────────────────────
+Offres (nombre) = COUNTROWS ( Offres )
+
+// Annonces distinctes après regroupement : annonces hors groupe + une par groupe d'annonces similaires.
+// Calculé dans le contexte de filtre : un groupe « multi-partenaires » (9 groupes) peut être scindé par un filtre partenaire.
+Annonces distinctes après regroupement =
+    CALCULATE ( [Offres (nombre)], ISBLANK ( Offres[groupe_similaire] ) )
+        + CALCULATE ( DISTINCTCOUNTNOBLANK ( Offres[groupe_similaire] ) )
+
+// ── 2. Statut à la date de référence (pas un statut en temps réel) ──────────────
+Offres au statut connu = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[offre_active_au_fichier] ) )
+Offres actives à la date de référence = CALCULATE ( [Offres (nombre)], Offres[offre_active_au_fichier] = TRUE () )
+Taux d'offres actives = DIVIDE ( [Offres actives à la date de référence], [Offres au statut connu] )
+Couverture du statut = DIVIDE ( [Offres au statut connu], [Offres (nombre)] )
+
+// ── 3. Territoires ───────────────────────────────────────────────────────────────
+Offres à la région connue = CALCULATE ( [Offres (nombre)], Geographie[region_affichage] <> "Non renseignée" )
+Part de la région =
+    DIVIDE ( [Offres (nombre)], CALCULATE ( [Offres à la région connue], REMOVEFILTERS ( Geographie ) ) )
+Couverture géographique = DIVIDE ( [Offres à la région connue], [Offres (nombre)] )
+
+// ── 4. Contrats (couverture très inégale : CSP 8 %, LBA 100 %) ──────────────────
+Offres au contrat connu = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[contrat] ) )
+Part du contrat =
+    DIVIDE ( [Offres (nombre)], CALCULATE ( [Offres au contrat connu], REMOVEFILTERS ( Offres[contrat], Offres[contrat_affichage] ) ) )
+Couverture du contrat = DIVIDE ( [Offres au contrat connu], [Offres (nombre)] )
+
+// ── 5. Métiers : deux nomenclatures, jamais additionnées ─────────────────────────
+Offres au métier source connu = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[metier] ) )
+Métiers source distincts = DISTINCTCOUNTNOBLANK ( Offres[metier] )
+Part du métier source =
+    DIVIDE ( [Offres (nombre)], CALCULATE ( [Offres au métier source connu], REMOVEFILTERS ( Offres[metier] ) ) )
+
+Offres au métier ROME connu = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[code_rome] ) )
+// Définition : nombre de CODES de fiche ROME distincts (702 codes = 702 libellés, mesuré le 27/11/2026).
+Métiers ROME distincts = DISTINCTCOUNTNOBLANK ( Offres[code_rome] )
+Part du métier ROME =
+    DIVIDE ( [Offres (nombre)], CALCULATE ( [Offres au métier ROME connu], REMOVEFILTERS ( MetierROME ) ) )
+
+// ── 6. Compétences (dénominateur : offres où AU MOINS UNE compétence a été détectée) ──
+Offres avec compétence détectée = CALCULATE ( [Offres (nombre)], Offres[nb_competences] > 0 )
+// La table de liaison est filtrée par Offres (source, région, période) et par Competence, sans relation bidirectionnelle.
+Offres citant la compétence = DISTINCTCOUNT ( OffreCompetence[id_offre] )
+Part des offres citant la compétence =
+    DIVIDE ( [Offres citant la compétence], CALCULATE ( [Offres avec compétence détectée], REMOVEFILTERS ( Competence ) ) )
+Couverture des compétences = DIVIDE ( [Offres avec compétence détectée], [Offres (nombre)] )
+
+// ── 7. Alternance (La Bonne Alternance) ─────────────────────────────────────────
+Offres au niveau de diplôme connu = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[niveau_diplome] ) )
+Part du niveau de diplôme =
+    DIVIDE ( [Offres (nombre)], CALCULATE ( [Offres au niveau de diplôme connu], REMOVEFILTERS ( Offres[niveau_diplome] ) ) )
+Annonces dans un groupe similaire = CALCULATE ( [Offres (nombre)], NOT ISBLANK ( Offres[groupe_similaire] ) )
+
+// ── 8. Qualité des données (table CompletudeSource, filtrable par source) ────────
+Taux de remplissage =
+    DIVIDE (
+        SUMX ( FILTER ( CompletudeSource, NOT CompletudeSource[sans_objet] ), CompletudeSource[renseignees] ),
+        SUMX ( FILTER ( CompletudeSource, NOT CompletudeSource[sans_objet] ), CompletudeSource[total] )
+    )
+
+// ── 9. Textes de dénominateur pour les cartes (« sur N offres ») ────────────────
+Base texte offres = "sur " & FORMAT ( [Offres (nombre)], "# ##0" ) & " offres"
+Base texte statut = "sur " & FORMAT ( [Offres au statut connu], "# ##0" ) & " offres au statut connu"
+Base texte compétences = "sur " & FORMAT ( [Offres avec compétence détectée], "# ##0" ) & " offres avec une compétence détectée"

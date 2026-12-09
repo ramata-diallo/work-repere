@@ -1,0 +1,25 @@
+/// Compétences du dictionnaire présentes dans les données (liste fermée : une compétence absente du dictionnaire n'est pas détectée).
+table Competence
+	lineageTag: 17c5e17c-7d69-4b4d-882e-7b25f37ce15f
+
+	/// Compétence (clé).
+	column competence
+		dataType: string
+		lineageTag: 907f78fe-2f6b-433a-9caa-a1c094146b43
+		summarizeBy: none
+		sourceColumn: competence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Competence = m
+		mode: import
+		source =
+				let
+				    Source = Table.Distinct(Table.SelectColumns(OffreCompetence, {"competence"}))
+				in
+				    Source
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

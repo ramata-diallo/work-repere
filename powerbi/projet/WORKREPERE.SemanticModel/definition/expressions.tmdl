@@ -1,0 +1,18 @@
+expression DossierDonnees = "C:\chemin\vers\work-repere\data\processed" meta [IsParameterQuery=true, Type="Any", IsParameterQueryRequired=true]
+	lineageTag: ac7947af-d93a-489f-81b0-f5d730afe728
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text
+
+expression OffresBrutes =
+		let
+		    Source = Parquet.Document(File.Contents(DossierDonnees & "\offres_clean.parquet"))
+		in
+		    Source
+	lineageTag: 03560ef1-3c3d-49c8-a94b-72892e178873
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

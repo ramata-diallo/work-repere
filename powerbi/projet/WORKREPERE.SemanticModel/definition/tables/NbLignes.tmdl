@@ -1,0 +1,29 @@
+/// Contrôle : nombre de lignes lues dans offres_clean.parquet, à comparer au script de concordance.
+table NbLignes
+	lineageTag: 1d292658-b40e-4729-9757-5e99dbf61a90
+
+	/// Nombre total de lignes du Parquet (Table.RowCount).
+	column NbLignes
+		dataType: double
+		lineageTag: debfa56d-4bae-4488-9398-8556929ed540
+		summarizeBy: sum
+		sourceColumn: NbLignes
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition NbLignes = m
+		mode: import
+		source =
+				let
+				    Total = Table.RowCount(OffresBrutes)
+				in
+				    Total
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Number
+

@@ -1,0 +1,42 @@
+/// Table de liaison : une ligne par couple offre–compétence (dictionnaire fermé de mots-clés).
+/// Permet de compter les compétences sans dupliquer les offres. Compétences quasi absentes des offres CSP (1,1 %).
+table OffreCompetence
+	lineageTag: 76d886bc-e523-4327-811b-c29e82d651d0
+
+	/// Identifiant de l'offre.
+	column id_offre
+		dataType: string
+		lineageTag: d0d43d9b-4a42-4a74-8a35-d4797812635e
+		summarizeBy: none
+		sourceColumn: id_offre
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Compétence détectée dans la description.
+	column competence
+		dataType: string
+		lineageTag: dcc7c62c-fb46-4651-a23c-dbaeac5c8e9e
+		summarizeBy: none
+		sourceColumn: competence
+
+		annotation SummarizationSetBy = Automatic
+
+	partition OffreCompetence = m
+		mode: import
+		source =
+				let
+				    Source = Table.SelectColumns(OffresBrutes, {"id_offre", "competences"}),
+				    NonVides = Table.SelectRows(Source, each [competences] <> null and List.Count([competences]) > 0),
+				    Deplie = Table.ExpandListColumn(NonVides, "competences"),
+				    Renomme = Table.RenameColumns(Deplie, {{"competences", "competence"}}),
+				    Types = Table.TransformColumnTypes(Renomme, {{"competence", type text}}),
+				    Controle = if List.Contains(Types[competence], null) then error "OffreCompetence : compétence vide"
+				               else if Table.RowCount(Table.Distinct(Types, {"id_offre", "competence"})) <> Table.RowCount(Types)
+				               then error "OffreCompetence : couple offre–compétence en double" else Types
+				in
+				    Controle
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

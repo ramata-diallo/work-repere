@@ -1,0 +1,74 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "85819760b0564619ab01",
+  "position": {
+    "x": 520,
+    "y": 300,
+    "z": 2,
+    "width": 500,
+    "height": 200,
+    "tabOrder": 2
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source"
+                    }
+                  },
+                  "Property": "nom_source"
+                }
+              },
+              "queryRef": "Source.nom_source",
+              "nativeQueryRef": "nom_source"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source"
+                    }
+                  },
+                  "Property": "date_reference_statut"
+                }
+              },
+              "queryRef": "Source.date_reference_statut",
+              "nativeQueryRef": "date_reference_statut"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Date de référence du statut par source'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

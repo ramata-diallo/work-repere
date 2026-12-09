@@ -1,0 +1,28 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DossierDonnees","OffresBrutes","NbLignes","SchemaOffres","Offres","Date","Source","Geographie","MetierROME","OffreCompetence","Competence"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table NbLignes
+ref table SchemaOffres
+ref table Offres
+ref table Date
+ref table Source
+ref table Geographie
+ref table MetierROME
+ref table OffreCompetence
+ref table Competence
+ref table Controle
+
+ref cultureInfo fr-FR
+

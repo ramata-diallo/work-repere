@@ -1,0 +1,172 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "b2d63700fa4e484c8c1a",
+  "position": {
+    "x": 20,
+    "y": 20,
+    "z": 0,
+    "width": 1000,
+    "height": 260,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source"
+                    }
+                  },
+                  "Property": "nom_source"
+                }
+              },
+              "queryRef": "Source.nom_source",
+              "nativeQueryRef": "nom_source"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres (nombre)"
+                }
+              },
+              "queryRef": "Offres.Offres (nombre)",
+              "nativeQueryRef": "Offres (nombre)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Couverture du statut"
+                }
+              },
+              "queryRef": "Offres.Couverture du statut",
+              "nativeQueryRef": "Couverture du statut"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Couverture géographique"
+                }
+              },
+              "queryRef": "Offres.Couverture géographique",
+              "nativeQueryRef": "Couverture géographique"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Couverture du contrat"
+                }
+              },
+              "queryRef": "Offres.Couverture du contrat",
+              "nativeQueryRef": "Couverture du contrat"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Couverture des compétences"
+                }
+              },
+              "queryRef": "Offres.Couverture des compétences",
+              "nativeQueryRef": "Couverture des compétences"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Taux de remplissage du métier"
+                }
+              },
+              "queryRef": "Offres.Taux de remplissage du métier",
+              "nativeQueryRef": "Taux de remplissage du métier"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Taux de remplissage de la ville"
+                }
+              },
+              "queryRef": "Offres.Taux de remplissage de la ville",
+              "nativeQueryRef": "Taux de remplissage de la ville"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Taux de remplissage de l'employeur"
+                }
+              },
+              "queryRef": "Offres.Taux de remplissage de l'employeur",
+              "nativeQueryRef": "Taux de remplissage de l'employeur"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Taux de couverture par source'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "77b5fe59bde94d928601",
+  "position": {
+    "x": 230,
+    "y": 490,
+    "z": 8,
+    "width": 200,
+    "height": 205.65008426440295,
+    "tabOrder": 8
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres datées après la collecte"
+                }
+              },
+              "queryRef": "Offres.Offres datées après la collecte",
+              "nativeQueryRef": "Offres datées après la collecte"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Datées après la collecte (hors courbe)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
