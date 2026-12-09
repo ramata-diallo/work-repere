@@ -24,7 +24,7 @@ La section « Non publié » décrit l'état actuel.
 - Adaptateurs par source (`src/adaptateurs.py`), appliqués avant le renommage des colonnes ; premier adaptateur pour les offres de la Région Île-de-France.
 - Signalement des offres datées dans le futur lors du nettoyage.
 - Règle de contrat « stagiaire » → Stage.
-- Tests de l'adaptateur Région Île-de-France, de la lecture des dates, des villes, des doublons entre sources, de la complétude collectée et déduite, des signalements d'encodage et de dates, des rapports d'exploration et de nettoyage, de la lecture unique des fichiers, de la source Choisir le Service Public, de la lecture par morceaux, du chargement par lots, des requêtes paginées de l'interface, de la source La Bonne Alternance et du script de collecte (sans réseau) : la suite compte 122 tests.
+- Tests de l'adaptateur Région Île-de-France, de la lecture des dates, des villes, des doublons entre sources, de la complétude collectée et déduite, des signalements d'encodage et de dates, des rapports d'exploration et de nettoyage, de la lecture unique des fichiers, de la source Choisir le Service Public, de la lecture par morceaux, du chargement par lots, des requêtes paginées de l'interface, de la source La Bonne Alternance et du script de collecte (sans réseau), du décodage des entités HTML, de la qualification des dates, du contrôle de concordance, du filtre de chemin Power BI, du moteur de recommandation, de l'API et des noms, références et règles du projet Power BI (partition des statuts, parts, couverture de la table de contrôle) ; refus du filtre de chemin en cas de forme non reconnue : la suite compte 220 tests.
 - Banc de mesure navigateur de l'interface versionné dans `notebooks/banc_streamlit_chrome.py`, avec ses dépendances propres (`notebooks/requirements-audit.txt`).
 - Source La Bonne Alternance : lecture en flux de l'export JSON (`src/la_bonne_alternance.py`), offres seules (recruteurs potentiels conservés dans le fichier brut, objets ambigus tracés), champs `sous_source`, `id_partenaire`, `contrat_detail`, `statut_offre`, `code_rome`, `niveau_diplome`, `url_offre`, `nb_coordonnees_masquees` ; statut à la date du fichier calculé sur `lastUpdate` du manifeste.
 - Découverte des exports collectés par API dans un sous-dossier daté avec manifeste, et contrôle de leur empreinte SHA-256.
@@ -49,6 +49,21 @@ La section « Non publié » décrit l'état actuel.
 - Dossier `notebooks/` : scripts de profilage, de contrôle d'exactitude et de comparaison avant / après, avec la référence de la démonstration ; copie anonymisée de la sortie de référence (`anonymiser_sortie.py`).
 - `pytest.ini` : les tests sont collectés uniquement dans `tests/`, pour qu'aucun script de vérification des API ne soit exécuté par les tests.
 - `.gitignore` : exclusion de toutes les variantes de `.env` (sauf `.env.example`), des documents de cadrage internes et des preuves contenant des informations personnelles.
+- Qualification des dates de publication par rapport à la date de collecte du fichier source : `date_reference_collecte`, `qualite_date_publication` (renseignée, absente, postérieure à la collecte) et `periode_incomplete` (mois de la collecte ou postérieur), comptés dans le rapport de nettoyage. Les dates de la source ne sont pas modifiées.
+- Projet Power BI au format PBIP (modèle en TMDL) : table de faits, dimensions, table de liaison offre–compétence, relations, mesures documentées (numérateur, dénominateur), table `Controle` et pages du rapport.
+- `powerbi/neutraliser_chemin.py` et `.gitattributes` : le chemin local du paramètre Power Query `DossierDonnees` est remplacé par une valeur d'exemple à l'indexation.
+- `powerbi/installer_filtre_git.py` (filtre inscrit dans la configuration Git locale, interpréteur désigné par son chemin complet) et `powerbi/verifier_chemin_indexe.py` (contrôle du contenu réellement indexé, dans un index temporaire).
+- Convention documentée pour le libellé métier source « Non renseigné » (16 offres CSP, compté comme un libellé métier).
+- `notebooks/sauvegarder_etat.py` : sauvegarde vérifiée des exports et de la collection MongoDB (empreintes, dbHash, procédure de restauration) avant une opération qui modifie les données.
+- `notebooks/exporter_controle_powerbi.ps1` : export en lecture seule de la table `Controle` du modèle Power BI ouvert.
+- `.gitignore` : fichiers Power BI contenant des données ou des réglages locaux, sauvegardes, journaux et fichiers temporaires.
+- Moteur de recommandation explicable (`src/matching.py`, `docs/matching.md`) : score pondéré (métier, compétences, localisation, contrat), couverture des critères évaluables, score ajusté, filtres éliminatoires, offres expirées exclues, présélection MongoDB bornée et explication de chaque résultat.
+- API FastAPI en lecture seule (`api/`, `lancer_api.ps1`, `docs/api.md`) : recherche paginée (50 résultats au plus), fiche d'offre, indicateurs, référentiels et recommandation Top 5 ; paramètres en liste blanche, profils non enregistrés, erreurs sans détail technique, écoute sur 127.0.0.1.
+- Index MongoDB `(region, date_publication, id_offre)` et `(competences, date_publication, id_offre)` pour la recherche filtrée.
+- Catalogue des indicateurs (`docs/indicateurs.md`) et registre des anomalies de données (`docs/registre_anomalies.md`).
+- Scripts de mesure `notebooks/mesurer_matching.py` et `notebooks/mesurer_api.py`.
+- Dépendances `fastapi`, `uvicorn` et `httpx` dans `requirements.txt`.
+- Validation du projet Power BI hors ligne : `powerbi/valider_tmdl.ps1` (parseur TMDL livré avec Power BI Desktop) et `powerbi/verifier_references.py` (noms TMDL, références DAX et PBIR, littéraux texte) ; générateur des mesures `notebooks/bloc3_tmdl.py`.
 
 ### Modifié
 - Indicateurs Streamlit calculés par agrégation MongoDB, liste paginée et compétences relues depuis les offres préparées.
@@ -71,6 +86,7 @@ La section « Non publié » décrit l'état actuel.
 - Fins de publication lues au format ISO 8601 pour les sources autres que Choisir le Service Public.
 
 ### Corrigé
+- Filtre de neutralisation du chemin Power BI : échec explicite (indexation refusée) si le paramètre `DossierDonnees` a une forme non reconnue ou si un chemin du poste subsiste, au lieu d'un passage silencieux ; plus de dépendance au lanceur `py`.
 - Le filtre Métier et les KPI Streamlit utilisent `metier`. Le champ `titre` est recherché en texte littéral.
 - Les fins de publication CSP absentes, illisibles et incohérentes sont distinguées. Le statut à la date du fichier utilise la première publication, le début par défaut lorsqu'il est renseigné et la fin par défaut.
 - CSP : lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées sous `fragment_csp_identique`. Toute référence répétée dont les champs retenus divergent arrête le nettoyage.
@@ -80,6 +96,16 @@ La section « Non publié » décrit l'état actuel.
 - Deux offres distinctes d'une même source (références différentes) pouvaient être fusionnées comme doublons.
 - Rapport d'exploration écrasé : la démonstration et les données réelles écrivaient le même `docs/exploration.md`. Il est désormais écrit dans le dossier des données traitées (`data/processed/exploration.md`, `data/processed/sample/exploration.md`).
 - Indicateur de doublons de l'exploration (titre + entreprise + ville) qui ne correspondait à aucune règle appliquée.
+- La Bonne Alternance : entités HTML non décodées dans 125 titres et 10 noms d'employeur (« &amp;amp; » au lieu de « & ») ; décodées une seule fois, identifiants inchangés.
+- `run_pipeline.py` s'arrêtait avant la première étape quand sa sortie était redirigée vers un fichier (encodage de la console Windows).
+- Power BI : les offres au statut inconnu étaient comptées aussi comme expirées (comparaison `= FALSE ()`, vraie pour une valeur vide en DAX) ; les trois catégories de statut sont désormais exclusives et conservent les sélections des segments.
+- Power BI : « Offres expirées » devient « Offres hors période à la date de référence » (la catégorie comprend aussi 37 publications pas encore commencées).
+- Power BI : les parts régionales, de contrat et de métier ROME rapportaient toutes les offres aux seules offres où l'information est connue (total de 101,36 % pour les régions) ; numérateur et dénominateur portent désormais sur le même périmètre.
+- Power BI : le taux de remplissage de la ville comptait les chaînes vides comme renseignées.
+- Validation dans Power BI Desktop : 926 indicateurs de la table de contrôle identiques au Parquet et à MongoDB.
+- Table de contrôle Power BI complétée (40 indicateurs, dont 2 gardes d'écart qui n'exportent aucune ligne quand la partition est juste : partition des statuts par source, par segment, par région et par mois, parts régionales, cartes de dates, compétences, taux) et script de concordance étendu en conséquence ; une valeur vide est signalée comme telle.
+- Projet Power BI refusé à l'ouverture (TMDL Format Error, InvalidLineType) : les noms de mesure contenant une apostrophe (« Taux d'offres actives », « Taux de remplissage de l'employeur ») n'avaient pas l'apostrophe doublée exigée par TMDL. Le générateur écrit désormais tous les noms par `powerbi/tmdl_noms.py` ; mesures, visuels et calculs inchangés.
+- Contrôle de concordance Power BI : un export incomplet était déclaré concordant (indicateurs absents seulement affichés). Il est désormais refusé, ainsi qu'un export mal formé (colonnes, valeurs non entières, doublons, indicateurs inconnus).
 
 ### Supprimé
 - Script `src/test_connexion_api.py` (vérification de l'API Offres d'emploi de France Travail) : l'accès à cette API n'est pas ouvert à l'application ; les accès utilisés sont vérifiés par `src/test_apis.py`.

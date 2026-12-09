@@ -23,7 +23,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | Accès aux API France Travail (ROME 4.0), La Bonne Alternance, Adzuna | Vérifiés par un appel unique (`src/test_apis.py`) ; collecte à écrire |
 | La Bonne Alternance (export du 26/11/2026) | Intégrée dans la base principale `work_repere` après vérification en environnement isolé : 395 006 objets → 12 767 offres (382 239 recruteurs potentiels non chargés, 0 objet ambigu) ; 340 311 offres au total, identifiants uniques ; base principale identique document par document à l'environnement isolé validé et exports identiques ; contrôle indépendant brut / propres / MongoDB sans écart sur les champs collectés ; idempotence vérifiée (0 insertion, 0 modification, même empreinte) ; sources précédentes inchangées (327 544 offres, aucune valeur différente) ; démonstration intacte. Sauvegarde préalable de la collection et des exports, vérifiée par effectif et empreinte. |
 | Choisir le Service Public (fichier de 145 Mo) | Vérifié sur 330 820 lignes → 327 400 offres. Ont été comptées 3 420 lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées. |
-| Tableau de bord Power BI | À construire |
+| Tableau de bord Power BI | Projet PBIP/TMDL validé le 08/12/2026 : parseur Microsoft, ouverture et actualisation dans Power BI Desktop, concordance de 926 indicateurs avec le Parquet et MongoDB (0 écart), contre-vérification indépendante. Vérification visuelle et fonctionnelle le 09/12/2026 : 5 pages accessibles, cartes de dates affichées, filtres combinés opérationnels ; améliorations de présentation reportées (`powerbi/README.md`). |
 
 ## Limites connues
 
@@ -68,6 +68,7 @@ différents et ne doivent pas être comparés entre eux.
 - La source Région Île-de-France compte 144 offres d'un seul employeur, surtout des postes techniques en lycée : elle ne représente pas le marché de l'emploi.
 - Région Île-de-France : aucun salaire, contrat renseigné pour 3,5 % des offres, ville pour 61,8 %, aucune URL d'annonce ; 7 offres ont une date de mise en ligne postérieure au jour du traitement (signalées, conservées).
 - Région Île-de-France : la référence d'offre contient parfois un commentaire saisi à la main (ex. « 26-15712, création de poste, fin DSP. ») ; les références restent uniques.
+- Choisir le Service Public : 16 offres portent le libellé métier littéral « Non renseigné », conservé et compté comme un libellé métier source (convention dans `docs/indicateurs.md`).
 - Le fichier CSP est un instantané historique. Sur 327 400 offres, 32 700 ont un intervalle de publication qui couvre la date du fichier et 17 241 ont un statut indisponible. Le fichier ne fournit ni salaire, ni URL d'annonce, ni code ROME. Il contient 60 caractères « � » à la lecture, déjà présents dans la source.
 - La région est déduite pour 322 894 des 327 400 offres CSP. Les offres sans code extrait ou sans correspondance conservent une région vide : aucune région n'est attribuée par défaut ni par approximation.
   Répartition des 4 506 offres sans région, comptée par offre dans `work_repere.offres` le 27/11/2026 :
@@ -88,6 +89,16 @@ différents et ne doivent pas être comparés entre eux.
 - La Bonne Alternance : 97 % des objets de l'export sont des recruteurs potentiels, sans offre publiée ; ils restent
   dans le fichier brut. L'export du 26/11/2026 ne contient que des offres au statut « Active ».
 - La Bonne Alternance : aucun salaire ni date de modification ; création absente pour 54 offres (une sous-source).
+- Dates de publication et courbes temporelles : les dates de la source ne sont jamais modifiées. Chaque offre porte
+  la date de collecte de son fichier (`date_reference_collecte` : CSP 22/11/2026, Région Île-de-France 24/11/2026,
+  La Bonne Alternance 27/11/2026) et une qualité de date : 340 250 renseignées, 54 absentes (La Bonne Alternance),
+  7 postérieures à la collecte (Région Île-de-France, du 01/12 au 11/12/2026). Règles d'affichage : une courbe
+  mensuelle n'utilise que les mois complets (`periode_incomplete` faux) et les dates renseignées ; les offres
+  exclues (25 328 des mois incomplets, 7 datées après la collecte, 54 sans date) sont affichées à côté, jamais
+  supprimées. Novembre 2026 est incomplet pour les trois sources.
+- Le signalement « offres datées dans le futur » du rapport de nettoyage compare à la date du jour : son résultat
+  change avec la date d'exécution (7 le 27/11/2026, 5 le 08/12/2026). La qualité de date par rapport à la collecte,
+  stable, est celle utilisée par les indicateurs.
   Pour les offres « déléguées » (`is_delegated`), l'adresse peut être celle de l'organisme de formation. Les codes
   postaux 20xxx ne permettent pas de distinguer la Corse-du-Sud de la Haute-Corse.
 - Annonces similaires : une même annonce peut être publiée plusieurs fois avec des identifiants et des liens
@@ -97,7 +108,7 @@ différents et ne doivent pas être comparés entre eux.
   séparateurs inhabituels, format étranger) peut échapper au masquage ; une suite de chiffres au format d'un
   téléphone peut être masquée à tort.
 - Le libellé ROME vient de l'arborescence d'octobre 2026 ; un code d'une autre version du ROME resterait sans
-  libellé. Sa licence reste à relever.
+  libellé. Le référentiel est publié sous Licence Ouverte (France Travail, data.gouv.fr).
 
 ### Traitement
 - Les CSV sont lus avec `encoding_errors="replace"` : un octet illisible est remplacé par « � ». Il est désormais compté et signalé (`diagnostic_encodage`), mais pas corrigé. Un texte mal encodé en amont par la source (par exemple « Ã© » à la place de « é ») reste lisible en UTF-8 et n'est pas détecté.
