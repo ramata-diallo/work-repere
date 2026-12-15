@@ -79,6 +79,34 @@ def depuis_parquet(df: pd.DataFrame) -> dict:
         "ville_renseignee": int(renseigne(df["ville"]).sum()), "employeur_renseigne": int(renseigne(df["entreprise"]).sum()),
     }
     v.update(indicateurs_ajoutes(comptes))
+    natif, enrichi = renseigne(df["code_rome"]), renseigne(df["code_rome_enrichi"])
+    v.update(indicateurs_rome({
+        "natif": int(natif.sum()), "enrichi": int(enrichi.sum()), "global": int((natif | enrichi).sum()),
+        "double": int((natif & enrichi).sum()), "total": len(df),
+        "codes_enrichis": int(df["code_rome_enrichi"].nunique(dropna=True)),
+        "global_par_source": {s: int(n) for s, n in df.loc[natif | enrichi, "source"].value_counts().items()},
+        "enrichi_par_source": {s: int(n) for s, n in df.loc[enrichi, "source"].value_counts().items()},
+        "par_methode": {m: int(n) for m, n in df["methode_rome_enrichi"].dropna().value_counts().items()},
+        "par_confiance": {c: int(n) for c, n in df["confiance_rome_enrichi"].dropna().value_counts().items()},
+        "par_metier": {m: int(n) for m, n in df["metier_rome_enrichi"].dropna().value_counts().items()},
+    }))
+    return v
+
+
+def indicateurs_rome(c: dict) -> dict:
+    """Couverture ROME sans double compte (code natif ou code déduit par la table validée).
+    Les totaux sont toujours fournis, même nuls (CONVERT ( mesure + 0 ) dans Power BI) ; les répartitions n'ont
+    que les effectifs non nuls."""
+    v = {("offres_rome_natif", "total"): c["natif"], ("offres_rome_enrichi", "total"): c["enrichi"],
+         ("offres_rome_global", "total"): c["global"], ("offres_double_code_rome", "total"): c["double"],
+         ("metiers_rome_enrichis_distincts", "total"): c["codes_enrichis"],
+         ("couverture_rome_globale_ppm", "total"): ppm(c["global"], c["total"])}
+    for indicateur, cle in (("offres_rome_global_par_source", "global_par_source"),
+                            ("offres_rome_enrichi_par_source", "enrichi_par_source"),
+                            ("offres_rome_enrichi_par_methode", "par_methode"),
+                            ("offres_rome_enrichi_par_confiance", "par_confiance"),
+                            ("offres_par_metier_rome_enrichi", "par_metier")):
+        v.update({(indicateur, d): n for d, n in c[cle].items() if n})
     return v
 
 
@@ -201,6 +229,17 @@ def depuis_mongo(col) -> dict:
         "employeur_renseigne": compter({"entreprise": {"$nin": [None, ""]}}),
     }
     v.update(indicateurs_ajoutes(comptes))
+    natif, enrichi = {"code_rome": {"$nin": [None, ""]}}, {"code_rome_enrichi": {"$nin": [None, ""]}}
+    par_source = lambda filtre: {r["_id"]: r["n"] for r in col.aggregate(
+        [{"$match": filtre}, {"$group": {"_id": "$source", "n": {"$sum": 1}}}], allowDiskUse=True)}
+    v.update(indicateurs_rome({
+        "natif": compter(natif), "enrichi": compter(enrichi), "global": compter({"$or": [natif, enrichi]}),
+        "double": compter({"$and": [natif, enrichi]}), "total": comptes["total"],
+        "codes_enrichis": len(agreger("code_rome_enrichi")),
+        "global_par_source": par_source({"$or": [natif, enrichi]}), "enrichi_par_source": par_source(enrichi),
+        "par_methode": agreger("methode_rome_enrichi"), "par_confiance": agreger("confiance_rome_enrichi"),
+        "par_metier": agreger("metier_rome_enrichi"),
+    }))
     return v
 
 
@@ -215,6 +254,25 @@ def depuis_kpi(dossier: Path) -> dict:
     v[("offres_region_connue", "total")] = int(comp.loc["region", "nb_offres_renseignees"])
     v[("offres_contrat_connu", "total")] = int(comp.loc["contrat", "nb_offres_renseignees"])
     v[("offres_statut_connu", "total")] = int(comp.loc["offre_active_au_fichier", "nb_offres_renseignees"])
+    rome = dossier / "couverture_rome_par_source.csv"
+    if rome.exists():                        # indicateur ROME (absent des exports antérieurs à l'enrichissement)
+        r = pd.read_csv(rome, encoding="utf-8-sig")
+        for indicateur, colonne in (("offres_rome_natif", "nb_offres_rome_natif"), ("offres_rome_enrichi", "nb_offres_rome_enrichi"),
+                                    ("offres_rome_global", "nb_offres_rome_global")):
+            v[(indicateur, "total")] = int(r[colonne].sum())
+        for ligne in r.itertuples():
+            for indicateur, n in (("offres_rome_global_par_source", ligne.nb_offres_rome_global),
+                                  ("offres_rome_enrichi_par_source", ligne.nb_offres_rome_enrichi)):
+                if n:
+                    v[(indicateur, ligne.source)] = int(n)
+        m = pd.read_csv(dossier / "rome_enrichi_par_methode.csv", encoding="utf-8-sig")
+        for indicateur, colonne in (("offres_rome_enrichi_par_methode", "methode_rome_enrichi"),
+                                    ("offres_rome_enrichi_par_confiance", "confiance_rome_enrichi")):
+            for d, n in m.groupby(colonne)["nb_offres"].sum().items():
+                v[(indicateur, d)] = int(n)
+        top = pd.read_csv(dossier / "offres_par_metier_rome_enrichi.csv", encoding="utf-8-sig")   # 20 premiers seulement
+        for ligne in top.itertuples():
+            v[("offres_par_metier_rome_enrichi", ligne.metier_rome_enrichi)] = int(ligne.nb_offres)
     return v
 
 

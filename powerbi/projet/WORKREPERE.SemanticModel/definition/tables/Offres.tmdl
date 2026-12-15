@@ -212,6 +212,36 @@ table Offres
 		displayFolder: 9. Textes
 		lineageTag: b1f6ccd1-8e99-4267-9de7-736c087c8f8f
 
+	/// Code ROME déduit par la table de correspondances validée (CSP, Région IDF) ; valeur déduite.
+	measure 'Offres au code ROME déduit' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[code_rome_enrichi] ), NOT ISBLANK ( Offres[code_rome_enrichi] ) ) ) )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: fee9e564-c245-4714-95a3-45366c7dee11
+
+	/// Offres avec un code ROME natif ou déduit, chaque offre comptée une fois.
+	measure 'Offres au code ROME (natif ou déduit)' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[code_rome], Offres[code_rome_enrichi] ), NOT ISBLANK ( Offres[code_rome] ) || NOT ISBLANK ( Offres[code_rome_enrichi] ) ) ) )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: b66e6411-b0a3-4080-899c-b9ebc58b60a9
+
+	/// Contrôle : doit rester vide (un code natif n'est jamais complété ni remplacé).
+	measure 'Offres aux deux codes ROME' = CALCULATE ( [Offres (nombre)], KEEPFILTERS ( FILTER ( ALL ( Offres[code_rome], Offres[code_rome_enrichi] ), NOT ISBLANK ( Offres[code_rome] ) && NOT ISBLANK ( Offres[code_rome_enrichi] ) ) ) )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: 9f8ea299-40cd-400f-9764-475d8f678da7
+
+	/// Part des offres avec un code ROME natif ou déduit.
+	measure 'Couverture ROME globale' = DIVIDE ( [Offres au code ROME (natif ou déduit)], [Offres (nombre)] )
+		formatString: 0.0 %
+		displayFolder: 5. Métiers
+		lineageTag: 4c5d4988-c5c2-40af-aa22-433046591b47
+
+	/// Codes ROME déduits distincts.
+	measure 'Métiers ROME déduits distincts' = DISTINCTCOUNTNOBLANK ( Offres[code_rome_enrichi] )
+		formatString: #,0
+		displayFolder: 5. Métiers
+		lineageTag: 0c89ea3a-556a-42d5-a75b-156697aab7f8
+
 	/// Identifiant stable de l'offre (« source:identifiant d'origine ») ; unique, clé de la table de faits.
 	column id_offre
 		dataType: string
@@ -517,12 +547,48 @@ table Offres
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Code ROME déduit du métier de la source par la table de correspondances validée (CSP, Région IDF) ; jamais renseigné quand un code natif existe. Valeur déduite.
+	column code_rome_enrichi
+		dataType: string
+		lineageTag: 0e659983-fb5a-4b1b-bff1-6f26b21eda6a
+		summarizeBy: none
+		sourceColumn: code_rome_enrichi
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Libellé de la fiche ROME du code déduit (référentiel v62). Valeur déduite.
+	column metier_rome_enrichi
+		dataType: string
+		lineageTag: 2035698f-27f0-40a6-8b4a-6cb1cff51c67
+		summarizeBy: none
+		sourceColumn: metier_rome_enrichi
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Méthode de la correspondance : exacte, exacte_et_romeo, romeo_verifiee, verification_manuelle.
+	column methode_rome_enrichi
+		dataType: string
+		lineageTag: 8e129946-4d4a-403f-8bea-1cdffb945f7a
+		summarizeBy: none
+		sourceColumn: methode_rome_enrichi
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Confiance de la correspondance validée : elevee ou moyenne.
+	column confiance_rome_enrichi
+		dataType: string
+		lineageTag: 658a0cb0-4cff-4721-94c3-5cab59f8f1db
+		summarizeBy: none
+		sourceColumn: confiance_rome_enrichi
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Offres = m
 		mode: import
 		source =
 				let
 				    Source = OffresBrutes,
-				    Colonnes = Table.SelectColumns(Source, {"id_offre", "source", "sous_source", "titre", "entreprise", "ville", "departement", "region", "contrat", "contrat_detail", "metier", "code_rome", "metier_rome", "versant", "categorie", "niveau_diplome", "date_publication", "date_fin_publication", "offre_active_au_fichier", "statut_offre", "groupe_similaire", "similarite_description", "url_offre", "date_reference_collecte", "qualite_date_publication", "periode_incomplete", "competences"}),
+				    Colonnes = Table.SelectColumns(Source, {"id_offre", "source", "sous_source", "titre", "entreprise", "ville", "departement", "region", "contrat", "contrat_detail", "metier", "code_rome", "metier_rome", "code_rome_enrichi", "metier_rome_enrichi", "methode_rome_enrichi", "confiance_rome_enrichi", "versant", "categorie", "niveau_diplome", "date_publication", "date_fin_publication", "offre_active_au_fichier", "statut_offre", "groupe_similaire", "similarite_description", "url_offre", "date_reference_collecte", "qualite_date_publication", "periode_incomplete", "competences"}),
 				    AvecDate = Table.AddColumn(Colonnes, "date", each if [date_publication] = null then null else Date.From([date_publication]), type date),
 				    AvecNbComp = Table.AddColumn(AvecDate, "nb_competences", each if [competences] = null then 0 else List.Count([competences]), Int64.Type),
 				    Statut = Table.AddColumn(AvecNbComp, "statut_date_reference", each if [offre_active_au_fichier] = null then "Statut indisponible" else if [offre_active_au_fichier] then "Active à la date de référence" else "Hors période à la date de référence", type text),

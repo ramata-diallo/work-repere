@@ -14,12 +14,13 @@ FILTRES = {
     "contrat": "Type de contrat",
     "metier": "Métier (source)",
     "metier_rome": "Métier ROME",
+    "metier_rome_enrichi": "Métier ROME déduit (libellé validé)",
     "competences": "Compétence",
     "versant": "Versant",
     "offre_active_au_fichier": "Statut à la date du fichier",
 }
 COLONNES_PAGE = [
-    "titre", "metier", "metier_rome", "entreprise", "ville", "contrat", "salaire_min", "salaire_max",
+    "titre", "metier", "metier_rome", "metier_rome_enrichi", "entreprise", "ville", "contrat", "salaire_min", "salaire_max",
     "date_publication", "competences", "source", "sous_source", "region", "departement", "versant",
     "offre_active_au_fichier", "url_offre",
 ]
@@ -97,7 +98,8 @@ def groupes_mongo(champ, limite=None):
 
 
 def indicateurs_mongo(col, filtre):
-    projection = dict.fromkeys([*CHAMPS_COMPLETUDE, "source", "mois", "competences"], 1) | {"_id": 0}
+    # metier_rome_enrichi : champ déduit, hors complétude (les indicateurs historiques restent inchangés)
+    projection = dict.fromkeys([*CHAMPS_COMPLETUDE, "source", "mois", "competences", "metier_rome_enrichi"], 1) | {"_id": 0}
     for champ in ("titre", "description"):
         projection[champ] = {"$cond": [present(champ), True, None]}
     comptes = {"_id": "$source", "total": {"$sum": 1},
@@ -110,6 +112,9 @@ def indicateurs_mongo(col, filtre):
         "top_metiers": groupes_mongo("metier", 10),
         "metiers_rome": groupes_mongo("metier_rome") + [{"$count": "n"}],
         "top_metiers_rome": groupes_mongo("metier_rome", 10),
+        "metiers_rome_enrichis": groupes_mongo("metier_rome_enrichi") + [{"$count": "n"}],
+        "top_metiers_rome_enrichis": groupes_mongo("metier_rome_enrichi", 10),
+        "offres_rome_enrichi": [{"$match": {"metier_rome_enrichi": {"$nin": [None, ""]}}}, {"$count": "n"}],
         "villes": groupes_mongo("ville", 10),
         "mois": groupes_mongo("mois"),
         "competences": [{"$unwind": "$competences"}, *groupes_mongo("competences", 10)],
@@ -158,6 +163,9 @@ def indicateurs_fichier(vue):
         "top_metiers": groupes_fichier(colonne("metier"), 10),
         "metiers_rome": [{"n": len(groupes_fichier(colonne("metier_rome")))}],
         "top_metiers_rome": groupes_fichier(colonne("metier_rome"), 10),
+        "metiers_rome_enrichis": [{"n": len(groupes_fichier(colonne("metier_rome_enrichi")))}],
+        "top_metiers_rome_enrichis": groupes_fichier(colonne("metier_rome_enrichi"), 10),
+        "offres_rome_enrichi": [{"n": int(colonne("metier_rome_enrichi").astype("string").str.strip().fillna("").ne("").sum())}],
         "villes": groupes_fichier(colonne("ville"), 10),
         "mois": groupes_fichier(colonne("mois")),
         "competences": groupes_fichier(colonne("competences").explode(), 10),

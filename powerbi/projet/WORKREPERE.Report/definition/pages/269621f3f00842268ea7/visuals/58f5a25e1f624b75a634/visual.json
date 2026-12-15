@@ -1,0 +1,130 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "58f5a25e1f624b75a634",
+  "position": {
+    "x": 20,
+    "y": 150,
+    "z": 4,
+    "width": 1000,
+    "height": 170,
+    "tabOrder": 4
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Source"
+                    }
+                  },
+                  "Property": "nom_source"
+                }
+              },
+              "queryRef": "Source.nom_source",
+              "nativeQueryRef": "nom_source"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres (nombre)"
+                }
+              },
+              "queryRef": "Offres.Offres (nombre)",
+              "nativeQueryRef": "Offres (nombre)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres au métier ROME connu"
+                }
+              },
+              "queryRef": "Offres.Offres au métier ROME connu",
+              "nativeQueryRef": "Offres au métier ROME connu"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres au code ROME déduit"
+                }
+              },
+              "queryRef": "Offres.Offres au code ROME déduit",
+              "nativeQueryRef": "Offres au code ROME déduit"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres au code ROME (natif ou déduit)"
+                }
+              },
+              "queryRef": "Offres.Offres au code ROME (natif ou déduit)",
+              "nativeQueryRef": "Offres au code ROME (natif ou déduit)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Couverture ROME globale"
+                }
+              },
+              "queryRef": "Offres.Couverture ROME globale",
+              "nativeQueryRef": "Couverture ROME globale"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Couverture ROME par source (natif + déduit, chaque offre comptée une fois)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

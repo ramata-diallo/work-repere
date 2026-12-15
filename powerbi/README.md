@@ -115,6 +115,26 @@ Statuts : « Active », « Hors période » et « Statut indisponible » à la d
 catégories exclusives (somme = total) ; « hors période » regroupe les fins de publication passées et les
 publications pas encore commencées.
 
+### Enrichissement ROME (14/12/2026)
+
+Ajouts écrits par `notebooks/rome_powerbi.py`, Power BI fermé, après sauvegarde du projet
+(`powerbi/sauvegardes/projet_avant_rome_2026-12-14`, copie identique vérifiée) :
+- colonnes `code_rome_enrichi`, `metier_rome_enrichi`, `methode_rome_enrichi`, `confiance_rome_enrichi` (valeurs
+  déduites, séparées du code natif) ;
+- mesures « Offres au code ROME déduit », « Offres au code ROME (natif ou déduit) », « Offres aux deux codes ROME »,
+  « Couverture ROME globale », « Métiers ROME déduits distincts » ;
+- 11 familles dans la table `Controle` (51 indicateurs déclarés) ;
+- page « Métiers ROME » (10 visuels, structure reprise des visuels existants).
+
+Validation hors ligne : parseur TMDL Microsoft (10 tables, 40 mesures, modèle valide) et `verifier_references.py`
+(aucune anomalie). Validation dans Power BI Desktop (14/12/2026) : projet ouvert et actualisé, page « Métiers ROME » affichée ;
+export de la table `Controle` (1 118 indicateurs) identique au Parquet, à MongoDB et aux fichiers KPI (0 écart).
+Après la révision des rattachements ROME (14/12/2026), le modèle est inchangé (aucune modification TMDL) ; seules les
+données changent. Parquet, MongoDB et fichiers KPI concordent sur 1 000 indicateurs (926 historiques et 74 ROME) ;
+après actualisation du modèle (15/12/2026), la table `Controle` de Power BI concorde aussi : 1 000 indicateurs, 0 écart.
+La sécurisation du 15/12/2026 ramène les indicateurs à 976 (33 métiers déduits au lieu de 57) ; après actualisation,
+la table `Controle` concorde avec le Parquet, MongoDB et les fichiers KPI (0 écart). Modèle inchangé.
+
 ### Vérification visuelle et fonctionnelle (09/12/2026)
 
 Les 5 pages sont accessibles, avec leurs tableaux et graphiques. Les deux cartes de dates affichent 25 K et 7 ; la

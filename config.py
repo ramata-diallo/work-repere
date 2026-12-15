@@ -25,6 +25,11 @@ CLEAN_CSV = PROCESSED_DIR / "offres_clean.csv"   # pour Power BI
 KPI_DIR = PROCESSED_DIR / "kpi"
 BMO_FILE = Path(os.getenv("WR_BMO_FILE", Path.home() / "Downloads" / "Base-open-data-BMO-2026.xlsx"))
 ROME_FILE = Path(os.getenv("WR_ROME_FILE", Path.home() / "Downloads" / "261014-rome_arboprincipale-octobre-2026.xlsx"))
+# Référentiel ROME complet (CSV de l'open data France Travail, extrait de RefRomeCsv.zip ; non versionné)
+ROME_CSV_DIR = Path(os.getenv("WR_ROME_CSV_DIR", ROOT / "data" / "referentiels" / "rome_v62_2026-10" / "RefRomeCsv"))
+# Table de correspondance figée « libellé métier de la source -> fiche ROME » (versionnée, sans appel d'API)
+ROME_CORRESPONDANCES = Path(os.getenv("WR_ROME_CORRESPONDANCES", ROOT / "referentiels" / "correspondances_rome.csv"))
+FICHES_ROME_FILE = PROCESSED_DIR / "rome_fiches.parquet"
 # Espace disque libre minimal avant d'écrire les exports (5 Go, seuil validé ; modifiable par WR_ESPACE_LIBRE_MIN)
 ESPACE_LIBRE_MIN = int(os.getenv("WR_ESPACE_LIBRE_MIN", 5_000_000_000))
 
@@ -60,3 +65,4 @@ CONTRAT_MAP = {
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
 MONGO_DB = os.getenv("MONGO_DB", "work_repere")
 MONGO_COLLECTION = os.getenv("MONGO_COLLECTION", "offres")
+MONGO_COLLECTION_FICHES_ROME = os.getenv("MONGO_COLLECTION_FICHES_ROME", "rome_fiches")

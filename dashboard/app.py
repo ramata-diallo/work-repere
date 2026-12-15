@@ -202,6 +202,15 @@ if stats.get("top_metiers_rome"):
                + base_de_calcul(metiers_rome, "offres avec métier ROME")
                + " · nomenclature ROME, distincte des métiers fournis par les sources")
 
+if stats.get("top_metiers_rome_enrichis"):
+    st.subheader("Offres par métier ROME déduit")
+    st.bar_chart(serie_graphique(stats["top_metiers_rome_enrichis"]), horizontal=True)
+    st.caption(f"{stats['metiers_rome_enrichis'][0]['n'] if stats['metiers_rome_enrichis'] else 0} métiers ROME distincts · "
+               + base_de_calcul(stats["offres_rome_enrichi"][0]["n"] if stats.get("offres_rome_enrichi") else 0,
+                                "offres avec métier ROME déduit")
+               + " · déduit du métier fourni par la source grâce à une table de correspondance validée ;"
+               + " jamais appliqué à une offre qui a déjà un code ROME natif")
+
 g3, g4 = st.columns(2)
 with g3:
     st.subheader("Villes")
@@ -256,5 +265,6 @@ if tableau["offre_active_au_fichier"].notna().any():
 tableau = tableau.dropna(axis=1, how="all").rename(columns={"offre_active_au_fichier": "Statut à la date du fichier"})
 st.dataframe(tableau, width="stretch", hide_index=True, column_config={
     "url_offre": st.column_config.LinkColumn("Annonce d'origine", display_text="Voir l'annonce"),
-    "metier": "Métier (source)", "metier_rome": "Métier ROME", "sous_source": "Partenaire",
+    "metier": "Métier (source)", "metier_rome": "Métier ROME",
+    "metier_rome_enrichi": "Métier ROME déduit", "sous_source": "Partenaire",
 })

@@ -6,6 +6,7 @@ Les offres sont envoyées par lots de TAILLE_LOT : seul un lot est converti et e
 """
 from uuid import uuid4
 
+import pandas as pd
 from pymongo import MongoClient, UpdateOne
 
 from common import config, load_clean
@@ -38,6 +39,9 @@ def main():
         col = client[config.MONGO_DB][config.MONGO_COLLECTION]
         charger(df, col)
         indexer_pagination(col)
+        if config.FICHES_ROME_FILE.is_file():
+            charger_fiches_rome(pd.read_parquet(config.FICHES_ROME_FILE),
+                                client[config.MONGO_DB][config.MONGO_COLLECTION_FICHES_ROME])
 
 
 def indexer_pagination(col):
@@ -62,7 +66,7 @@ def charger(df, col):
         mises_a_jour += resultat.modified_count
         nb_lots += 1
 
-    for field in ["titre", "ville", "contrat", "date_publication"]:
+    for field in ["titre", "ville", "contrat", "date_publication", "code_rome", "code_rome_enrichi"]:
         if field in df.columns:
             col.create_index(field)
 
@@ -74,6 +78,26 @@ def charger(df, col):
             {"_id": col.name}, {"$set": {"version": uuid4().hex}}, upsert=True)
     print(f"Total dans {col.full_name} : {total:,}")
     return inserees, mises_a_jour, total
+
+
+def charger_fiches_rome(fiches, col):
+    """Charge le référentiel des fiches ROME (une par code), séparé des offres : les compétences du métier
+    n'y sont jamais recopiées. Remplacement par code, idempotent."""
+    if fiches["code_rome"].isna().any() or not fiches["code_rome"].is_unique:
+        raise ValueError("Fiches ROME : code_rome renseigné et unique exigé.")
+    col.create_index("code_rome", unique=True)
+    inserees = mises_a_jour = 0
+    for tranche in lots(fiches, 500):
+        tranche = tranche.astype(object).where(tranche.notna(), None)
+        ops = [UpdateOne({"code_rome": f["code_rome"]},
+                         [{"$replaceWith": {"$mergeObjects": [{"_id": "$_id"}, {"$literal": {
+                             k: (v.tolist() if hasattr(v, "tolist") else v) for k, v in f.items()}}]}}], upsert=True)
+               for f in tranche.to_dict("records")]
+        r = col.bulk_write(ops, ordered=False)
+        inserees += r.upserted_count
+        mises_a_jour += r.modified_count
+    print(f"Fiches ROME : insérées {inserees:,} · mises à jour {mises_a_jour:,} · total {col.count_documents({}):,}")
+    return inserees, mises_a_jour
 
 
 if __name__ == "__main__":

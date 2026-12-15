@@ -78,7 +78,18 @@ table Controle
 					ROW ( "indicateur", "couverture_competences_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture des compétences] * 1000000, 0 ), INTEGER ) ),
 					ROW ( "indicateur", "taux_metier_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage du métier] * 1000000, 0 ), INTEGER ) ),
 					ROW ( "indicateur", "taux_ville_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage de la ville] * 1000000, 0 ), INTEGER ) ),
-					ROW ( "indicateur", "taux_employeur_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage de l'employeur] * 1000000, 0 ), INTEGER ) )
+					ROW ( "indicateur", "taux_employeur_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Taux de remplissage de l'employeur] * 1000000, 0 ), INTEGER ) ),
+					ROW ( "indicateur", "offres_rome_natif", "dimension", "total", "valeur", CONVERT ( [Offres au métier ROME connu] + 0, INTEGER ) ),
+					ROW ( "indicateur", "offres_rome_enrichi", "dimension", "total", "valeur", CONVERT ( [Offres au code ROME déduit] + 0, INTEGER ) ),
+					ROW ( "indicateur", "offres_rome_global", "dimension", "total", "valeur", CONVERT ( [Offres au code ROME (natif ou déduit)] + 0, INTEGER ) ),
+					ROW ( "indicateur", "offres_double_code_rome", "dimension", "total", "valeur", CONVERT ( [Offres aux deux codes ROME] + 0, INTEGER ) ),
+					ROW ( "indicateur", "metiers_rome_enrichis_distincts", "dimension", "total", "valeur", CONVERT ( [Métiers ROME déduits distincts] + 0, INTEGER ) ),
+					ROW ( "indicateur", "couverture_rome_globale_ppm", "dimension", "total", "valeur", CONVERT ( ROUND ( [Couverture ROME globale] * 1000000, 0 ), INTEGER ) ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", [Offres au code ROME (natif ou déduit)] ), NOT ISBLANK ( Offres[source] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_rome_global_par_source", "dimension", Offres[source], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[source] ), "n", [Offres au code ROME déduit] ), NOT ISBLANK ( Offres[source] ) && NOT ISBLANK ( [n] ) && [n] <> 0 ), "indicateur", "offres_rome_enrichi_par_source", "dimension", Offres[source], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[methode_rome_enrichi] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[methode_rome_enrichi] ) && [n] > 0 ), "indicateur", "offres_rome_enrichi_par_methode", "dimension", Offres[methode_rome_enrichi], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[confiance_rome_enrichi] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[confiance_rome_enrichi] ) && [n] > 0 ), "indicateur", "offres_rome_enrichi_par_confiance", "dimension", Offres[confiance_rome_enrichi], "valeur", [n] ),
+					SELECTCOLUMNS ( FILTER ( ADDCOLUMNS ( VALUES ( Offres[metier_rome_enrichi] ), "n", CALCULATE ( COUNTROWS ( Offres ) ) ), NOT ISBLANK ( Offres[metier_rome_enrichi] ) && [n] > 0 ), "indicateur", "offres_par_metier_rome_enrichi", "dimension", Offres[metier_rome_enrichi], "valeur", [n] )
 				)
 
 	annotation PBI_Id = 199100f996d64527b2130b09c60b5271

@@ -166,6 +166,11 @@ def donnees_synthetiques():
     df["metier_rome"] = pd.array([None, None, None, None, "Secrétaire", None, None], dtype="string")
     df["entreprise"] = pd.array(["Mairie", "Mairie", "Région", None, "SARL", "Région", "Région"], dtype="string")
     df["groupe_similaire"] = pd.array([None] * 7, dtype="string")
+    # Enrichissement ROME : code déduit pour deux offres CSP et une offre IDF, jamais pour l'offre au code natif
+    df["code_rome_enrichi"] = pd.array(["K1206", "K1206", None, None, None, "M1607", None], dtype="string")
+    df["metier_rome_enrichi"] = pd.array(["Animateur", "Animateur", None, None, None, "Secrétaire", None], dtype="string")
+    df["methode_rome_enrichi"] = pd.array(["exacte", "exacte", None, None, None, "romeo_verifiee", None], dtype="string")
+    df["confiance_rome_enrichi"] = pd.array(["elevee", "elevee", None, None, None, "moyenne", None], dtype="string")
     return df
 
 
@@ -176,11 +181,11 @@ def test_controle_et_concordance_produisent_les_memes_familles():
 
 
 def test_seules_les_gardes_d_ecart_sont_absentes_de_la_reference():
-    """40 indicateurs déclarés ; la référence Python n'en produit jamais que 38 : les 2 gardes d'écart de partition
+    """51 indicateurs déclarés (40 + 11 pour l'enrichissement ROME) ; la référence Python en produit 49 : les 2 gardes d'écart de partition
     (par région, par mois) n'ont aucune ligne quand la partition est juste. Toute autre différence serait une anomalie."""
     python = {k for k, _ in concordance.depuis_parquet(donnees_synthetiques())}
     assert indicateurs_controle() - python == {"ecart_partition_par_region", "ecart_partition_par_mois"}
-    assert len(indicateurs_controle()) == 40
+    assert len(indicateurs_controle()) == 51
 
 
 def test_invariants_de_la_reference_sur_donnees_synthetiques():
@@ -200,6 +205,23 @@ def test_invariants_de_la_reference_sur_donnees_synthetiques():
     assert v[("taux_ville_ppm", "total")] == concordance.ppm(4, 7)            # chaîne vide non comptée
     assert v[("offres_mois_complets", "total")] == 3                          # date absente et mois incomplets exclus
     assert v[("offres_date_absente", "total")] == 1 and v[("offres_datees_apres_collecte", "total")] == 1
+
+
+def test_couverture_rome_sans_double_compte():
+    v = concordance.depuis_parquet(donnees_synthetiques())
+    assert v[("offres_rome_natif", "total")] == 1 and v[("offres_rome_enrichi", "total")] == 3
+    assert v[("offres_rome_global", "total")] == 4 and v[("offres_double_code_rome", "total")] == 0
+    assert v[("couverture_rome_globale_ppm", "total")] == concordance.ppm(4, 7)
+    assert v[("offres_rome_global_par_source", "la_bonne_alternance")] == 1
+    assert ("offres_rome_enrichi_par_source", "la_bonne_alternance") not in v
+
+
+def test_double_code_rome_detecte():
+    """Une offre au code natif qui recevrait aussi un code déduit : comptée une seule fois et signalée."""
+    df = donnees_synthetiques()
+    df.loc[4, "code_rome_enrichi"] = "M1607"
+    v = concordance.depuis_parquet(df)
+    assert v[("offres_double_code_rome", "total")] == 1 and v[("offres_rome_global", "total")] == 4
 
 
 def test_ppm_arrondi_comme_dax():

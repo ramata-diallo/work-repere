@@ -4,7 +4,9 @@ Sorties dans data/processed/kpi/ :
 offres_par_metier, offres_par_ville, offres_par_contrat,
 salaire_par_metier, competences_top, offres_par_mois,
 couverture_metier_par_source et completude (taux de remplissage par champ) ;
-si le métier ROME existe : offres_par_metier_rome et couverture_metier_rome_par_source.
+si le métier ROME existe : offres_par_metier_rome et couverture_metier_rome_par_source ;
+si l'enrichissement ROME a eu lieu : couverture_rome_par_source, rome_enrichi_par_methode,
+offres_par_metier_rome_enrichi, correspondances_rome_par_statut, couverture_competences_par_source.
 Les KPI contrat et salaire indiquent aussi sur combien d'offres ils sont calculés
 (nb_offres_renseignees sur nb_offres_total).
 """
@@ -67,6 +69,55 @@ def calculer_kpi(df: pd.DataFrame) -> dict:
         kpi["offres_par_mois"] = df["mois"].value_counts().sort_index().rename_axis("mois").reset_index(name="nb_offres")
 
     kpi["completude"] = taux_de_completude(df)
+    if "code_rome_enrichi" in df:
+        kpi.update(kpi_enrichissement_rome(df, sources))
+    return kpi
+
+
+def kpi_enrichissement_rome(df: pd.DataFrame, sources: pd.Series) -> dict:
+    """Indicateurs ROME SÉPARÉS : natif (collecté), enrichi (déduit, table figée), global sans double comptage.
+
+    Un code natif et un code enrichi ne coexistent jamais sur une même offre (contrôlé à l'enrichissement) :
+    global = natif + enrichi. Les compétences de l'annonce et celles du métier (référentiel ROME) sont deux
+    colonnes distinctes, jamais additionnées.
+    """
+    kpi = {}
+    code_natif = df["code_rome"] if "code_rome" in df else pd.Series(pd.NA, index=df.index, dtype="string")
+    natif = code_natif.notna()
+    enrichi = df["code_rome_enrichi"].notna()
+    if (natif & enrichi).any():
+        raise ValueError("KPI ROME : une offre porte à la fois un code natif et un code enrichi.")
+    cov = pd.DataFrame({"nb_offres_total": natif.groupby(sources, dropna=False).size(),
+                        "nb_offres_rome_natif": natif.groupby(sources, dropna=False).sum(),
+                        "nb_offres_rome_enrichi": enrichi.groupby(sources, dropna=False).sum()})
+    cov["nb_offres_rome_global"] = cov["nb_offres_rome_natif"] + cov["nb_offres_rome_enrichi"]
+    cov["nb_offres_sans_rome"] = cov["nb_offres_total"] - cov["nb_offres_rome_global"]
+    for c in ("natif", "enrichi", "global"):
+        cov[f"taux_{c}_pct"] = (100 * cov[f"nb_offres_rome_{c}"] / cov["nb_offres_total"]).round(3)
+    kpi["couverture_rome_par_source"] = cov.rename_axis("source").reset_index()
+    kpi["rome_enrichi_par_methode"] = (df[enrichi].groupby(["source", "methode_rome_enrichi", "confiance_rome_enrichi"])
+                                       .size().rename("nb_offres").reset_index())
+    lib = df["metier_rome_enrichi"].astype("string")
+    kpi["offres_par_metier_rome_enrichi"] = (lib.value_counts().head(20).rename_axis("metier_rome_enrichi")
+                                             .reset_index(name="nb_offres")
+                                             .assign(nb_offres_renseignees=int(enrichi.sum()), nb_offres_total=len(df)))
+    if config.ROME_CORRESPONDANCES.is_file():
+        table = pd.read_csv(config.ROME_CORRESPONDANCES, dtype={"nb_offres": "Int64"}, keep_default_na=False)
+        kpi["correspondances_rome_par_statut"] = (table.groupby(["source", "statut_validation"])
+                                                  .agg(nb_libelles=("libelle_source", "size"),
+                                                       nb_offres=("nb_offres", "sum")).reset_index())
+    code_effectif = code_natif.where(natif & ~code_natif.fillna("").str.contains(";"),
+                                          df["code_rome_enrichi"])
+    avec_fiche = pd.Series(False, index=df.index)
+    if config.FICHES_ROME_FILE.is_file():
+        fiches = pd.read_parquet(config.FICHES_ROME_FILE, columns=["code_rome", "savoir_faire"])
+        codes_avec = set(fiches.loc[fiches["savoir_faire"].map(len) > 0, "code_rome"])
+        avec_fiche = code_effectif.isin(codes_avec)
+    annonce = df["competences"].map(lambda v: v is not None and len(v) > 0) if "competences" in df         else pd.Series(False, index=df.index)
+    comp = pd.DataFrame({"nb_offres_total": annonce.groupby(sources, dropna=False).size(),
+                         "nb_offres_competences_annonce": annonce.groupby(sources, dropna=False).sum(),
+                         "nb_offres_competences_metier_rome": avec_fiche.groupby(sources, dropna=False).sum()})
+    kpi["couverture_competences_par_source"] = comp.rename_axis("source").reset_index()
     return kpi
 
 

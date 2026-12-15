@@ -169,6 +169,10 @@ def metiers_rome(path: Path) -> pd.Series:
     « Définition », sinon le référentiel est refusé. Codes et libellés de fiche doivent être uniques.
     """
     import re as _re
+    import warnings
+    # Le classeur officiel n'a pas de style par défaut : avertissement d'openpyxl sans effet sur les valeurs lues
+    warnings.filterwarnings("ignore", message="Workbook contains no default style", category=UserWarning,
+                            module="openpyxl")
     feuilles = pd.ExcelFile(path).sheet_names
     arbo = [f for f in feuilles if f.lower().startswith("arbo")]
     if len(arbo) != 1 or "Définition" not in feuilles:

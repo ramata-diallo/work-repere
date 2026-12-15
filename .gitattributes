@@ -1,3 +1,7 @@
 # Projet Power BI : le chemin local du paramètre DossierDonnees est remplacé par une valeur d'exemple
 # au moment de l'indexation (filtre défini dans powerbi/neutraliser_chemin.py, à activer après chaque clone).
 powerbi/projet/**/expressions.tmdl filter=dossier_donnees
+
+# Table de correspondances ROME figée : conservée octet pour octet (son empreinte SHA-256 sert au contrôle de
+# reproductibilité ; aucune conversion des fins de ligne).
+referentiels/*.csv -text

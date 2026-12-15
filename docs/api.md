@@ -22,9 +22,10 @@ Toutes les routes sont en lecture seule. `POST /api/matching` calcule un classem
 | --- | --- | --- |
 | GET | `/api/sante` | Vérifie la connexion à MongoDB ; nombre d'offres |
 | GET | `/api/offres` | Recherche paginée et filtrée |
-| GET | `/api/offres/{id_offre}` | Fiche détaillée (description, lien d'origine, métier ROME, qualité de la date) |
+| GET | `/api/offres/{id_offre}` | Fiche détaillée (description, lien d'origine, métier ROME natif, métier ROME déduit avec méthode et confiance, qualité de la date) |
 | POST | `/api/matching` | Top 5 des offres pour un profil, avec explication |
 | GET | `/api/indicateurs` | Indicateurs agrégés (sources, statuts, régions, contrats, compétences), avec dénominateurs et limites |
+| GET | `/api/metiers-rome/{code_rome}` | Fiche ROME (référentiel v62) : définition, accès, savoir-faire, savoirs, savoir-être, contextes de travail, mobilités. Avertissement joint : compétences associées au métier, pas exigences de l'employeur. Code au format `[A-N]` + 4 chiffres (sinon 422) ; fiche absente : 404 |
 | GET | `/api/referentiels` | Valeurs autorisées : sources, régions, contrats, compétences, statuts, métiers ROME |
 
 ### `GET /api/offres` — paramètres
@@ -38,6 +39,7 @@ Toutes les routes sont en lecture seule. `POST /api/matching` calcule un classem
 | `contrat` | valeur de `/api/referentiels` |
 | `statut` | `active`, `expiree`, `inconnu` (à la date de référence de la source) |
 | `competence` | valeur du dictionnaire de compétences |
+| `code_rome` | `[A-N]` + 4 chiffres ; retient les offres dont le code natif **ou** le code déduit est égal |
 | `page` | 1 à 500 (au-delà, affiner la recherche) |
 | `taille` | 1 à 50, 20 par défaut |
 
@@ -106,3 +108,16 @@ couverture 80 %, localisation non évaluable pour cette offre.
 
 Index ajoutés (`src/03_chargement.py`) : `(region, date_publication, id_offre)` et `(competences, date_publication, id_offre)`.
 Limite connue : la recherche libre utilise une expression régulière non ancrée, qui ne profite d'aucun index.
+
+## Feuille de route pour le site (non implémentée)
+
+Fonctionnalités retenues le 15/12/2026 pour le site ; l'API actuelle ne les propose pas.
+
+| Fonctionnalité | Données disponibles | Remarque |
+| --- | --- | --- |
+| Filtre par métier source CSP | champ `metier` (743 libellés, offres CSP) | classification d'origine, indépendante du ROME ; index à prévoir |
+| Filtre par versant | champ `versant` (territoriale, État, hospitalière) | offres CSP seulement ; à exposer aussi dans le résumé ou le détail de l'offre |
+| Filtre par catégorie de la fonction publique | champs `categorie` (A+, A, B, C) et `categorie_source` | offres CSP seulement |
+| Recherche de métiers par appellation ROME | 14 330 appellations du ROME v62 (listes par fiche dans `rome_fiches`) | retrouver une fiche à partir d'un intitulé d'emploi ; consultation du référentiel, sans attribuer de code aux offres |
+
+Les valeurs de ces filtres devront être validées par une liste fermée, comme les autres paramètres.

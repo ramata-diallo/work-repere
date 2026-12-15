@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "23727d22d62649f38117",
+  "position": {
+    "x": 660,
+    "y": 340,
+    "z": 6,
+    "width": 360,
+    "height": 360,
+    "tabOrder": 6
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "methode_rome_enrichi"
+                }
+              },
+              "queryRef": "Offres.methode_rome_enrichi",
+              "nativeQueryRef": "methode_rome_enrichi"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "confiance_rome_enrichi"
+                }
+              },
+              "queryRef": "Offres.confiance_rome_enrichi",
+              "nativeQueryRef": "confiance_rome_enrichi"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Offres"
+                    }
+                  },
+                  "Property": "Offres au code ROME déduit"
+                }
+              },
+              "queryRef": "Offres.Offres au code ROME déduit",
+              "nativeQueryRef": "Offres au code ROME déduit"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Offres au code déduit par méthode et confiance'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

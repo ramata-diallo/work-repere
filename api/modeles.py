@@ -40,6 +40,30 @@ class OffreDetail(OffreResume):
     niveau_diplome: str | None = None
     date_reference_collecte: datetime | None = None
     qualite_date_publication: str | None = None
+    # Enrichissement ROME : valeurs DÉDUITES (table de correspondance validée), séparées du code natif
+    code_rome_enrichi: str | None = Field(None, description="Code de fiche ROME déduit du libellé métier de la source")
+    metier_rome_enrichi: str | None = None
+    appellation_rome_enrichie: str | None = None
+    methode_rome_enrichi: str | None = None
+    confiance_rome_enrichi: str | None = None
+
+
+class FicheRome(BaseModel):
+    """Description GÉNÉRALE d'un métier selon le référentiel ROME : ce ne sont pas les exigences d'une offre."""
+    code_rome: str
+    libelle_rome: str
+    domaine_professionnel: str | None = None
+    definition: str | None = None
+    acces_metier: str | None = None
+    savoir_faire: list[str] = []
+    savoir_faire_coeur_metier: list[str] = []
+    savoirs: list[str] = []
+    savoir_etre: list[str] = []
+    contexte_travail: list[str] = []
+    mobilites: list[str] = []
+    version_rome: str
+    avertissement: str = ("Compétences et activités habituellement associées à ce métier dans le référentiel ROME "
+                          "(France Travail) ; elles ne sont pas des exigences formulées par l'employeur.")
 
 
 class PageOffres(BaseModel):

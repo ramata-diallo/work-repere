@@ -18,6 +18,7 @@ import pandas as pd
 from common import config, read_raw, save_clean
 from adaptateurs import lire_date_csp
 from competences import competences_offre
+from enrichissement_rome import enrichir_offres, ecrire_enrichissement_rome
 
 FRAGMENTS_CSP = "fragment_csp_identique"
 LIBELLE_FRAGMENTS = "lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées"
@@ -469,7 +470,9 @@ def main():
     print("Lecture des sources…")
     brut = read_raw()
     df, supprimees = nettoyer(brut, avec_rapport=True)
+    df, bilan_rome, referentiel_rome = enrichir_offres(df)      # colonnes séparées ; codes natifs inchangés
     save_clean(df)
+    ecrire_enrichissement_rome(bilan_rome, referentiel_rome)
     supprimees.to_csv(config.PROCESSED_DIR / "doublons_supprimes.csv", index=False, encoding="utf-8-sig")
     print(f"{len(brut):,} lignes brutes -> {len(df):,} offres propres")
     if len(supprimees):

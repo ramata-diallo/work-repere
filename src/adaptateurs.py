@@ -135,6 +135,16 @@ LECTURE_PAR_MORCEAUX = {
 # source -> {champ: {"provenance": ..., "regle": ...}}
 CHAMPS_DEDUITS = {
     "region_idf": {
+        "code_rome_enrichi": {
+            "provenance": "referentiels/correspondances_rome.csv (table figée) et ROME 4.0 version 62 (France Travail)",
+            "regle": "code de fiche ROME attribué au libellé titre (champ titre ; la source n'a pas de champ métier) de la source lorsque la correspondance est au statut "
+                     "« validee » (méthode et confiance dans methode_rome_enrichi, confiance_rome_enrichi) ; vide si "
+                     "libellé générique, ambigu, rejeté ou non résolu. Le code natif code_rome n'est jamais modifié",
+        },
+        "metier_rome_enrichi": {
+            "provenance": "261014-rome_arboprincipale-octobre-2026.xlsx (arborescence principale du ROME)",
+            "regle": "libellé officiel de la fiche dont le code est code_rome_enrichi ; vide sinon",
+        },
         "region": {
             "provenance": "adaptateur region_idf (src/adaptateurs.py)",
             "regle": "valeur fixe « Île-de-France » attribuée à toutes les offres de la source : "
@@ -143,6 +153,16 @@ CHAMPS_DEDUITS = {
         },
     },
     "choisir_service_public": {
+        "code_rome_enrichi": {
+            "provenance": "referentiels/correspondances_rome.csv (table figée) et ROME 4.0 version 62 (France Travail)",
+            "regle": "code de fiche ROME attribué au libellé métier (champ metier) de la source lorsque la correspondance est au statut "
+                     "« validee » (méthode et confiance dans methode_rome_enrichi, confiance_rome_enrichi) ; vide si "
+                     "libellé générique, ambigu, rejeté ou non résolu. Le code natif code_rome n'est jamais modifié",
+        },
+        "metier_rome_enrichi": {
+            "provenance": "261014-rome_arboprincipale-octobre-2026.xlsx (arborescence principale du ROME)",
+            "regle": "libellé officiel de la fiche dont le code est code_rome_enrichi ; vide sinon",
+        },
         "region": {
             "provenance": "Base-open-data-BMO-2026.xlsx, feuille BMO_2026_open_data (France Travail)",
             "regle": "correspondance unique Dept → NOM_REG sur le code extrait de Localisation du poste ; "

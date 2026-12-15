@@ -22,6 +22,9 @@ sans afficher sa couverture.
 | 4. Contrats | Couverture du contrat | offres au contrat connu | toutes les offres | | |
 | 5. Métiers | Offres au métier source connu, métiers source distincts | | | métier de la nomenclature CSP | absent pour LBA et Région IDF ; 16 offres CSP portent le libellé « Non renseigné », compté comme un métier |
 | 5. Métiers | Offres au métier ROME connu, métiers ROME distincts, part du métier ROME | part : offres au métier ROME connu du contexte | offres au métier ROME connu | code ROME fourni par la source | présent pour LBA seulement (12 767 offres) |
+| 5. Métiers | Offres au code ROME déduit, métiers ROME déduits distincts | offres dont `code_rome_enrichi` est renseigné | — | code déduit du libellé métier de la source par la table de correspondances validée (CSP, Région IDF) ; valeur déduite | 16 834 offres (41 772 après la révision du 14/12/2026, 123 068 avant) ; jamais renseigné quand un code natif existe |
+| 5. Métiers | Offres au code ROME (natif ou déduit), couverture ROME globale | offres avec un code natif **ou** déduit, chacune comptée une fois | couverture : toutes les offres | page « Métiers ROME » | 29 601 offres (8,7 %) ; 94,9 % des offres CSP restent sans code |
+| 5. Métiers | Offres aux deux codes ROME | offres avec un code natif et un code déduit | — | contrôle : doit rester vide | 0 |
 | 6. Compétences | Offres avec compétence détectée | offres avec au moins une compétence | — | dictionnaire fermé de 22 compétences | 12 282 offres sur 340 311 |
 | 6. Compétences | Offres citant la compétence | offres distinctes citant la compétence | — | table de liaison `OffreCompetence` | |
 | 6. Compétences | Part des offres citant la compétence | offres citant la compétence | offres avec compétence détectée, filtre compétence retiré | une offre peut citer plusieurs compétences : les parts ne somment pas à 100 % | |
@@ -57,11 +60,11 @@ Power BI et la concordance.
 
 ## Concordance
 
-La table calculée `Controle` déclare 40 indicateurs (44 blocs DAX réunis par `UNION` : un indicateur évalué pour
+La table calculée `Controle` déclare 51 indicateurs : 40 indicateurs historiques (44 blocs DAX réunis par `UNION` : un indicateur évalué pour
 plusieurs mesures, comme la répartition par source des trois statuts, compte un bloc par mesure). Chaque ligne exportée
 est un triplet indicateur ; dimension ; valeur entière. Deux indicateurs sont des gardes sans ligne attendue
 (`ecart_partition_par_region`, `ecart_partition_par_mois`) : seuls les écarts non nuls sont exportés, donc un export
-correct contient 38 indicateurs distincts, et toute ligne de garde fait échouer la concordance. Le script
+correct contient 49 indicateurs distincts (38 historiques + 11 pour l'enrichissement ROME), et toute ligne de garde fait échouer la concordance. Le script
 `notebooks/controle_concordance_powerbi.py` recalcule indépendamment chaque valeur sur le Parquet (pandas) et dans
 MongoDB (requêtes), puis exige l'égalité de tous les systèmes et refuse un export incomplet, une valeur vide (BLANK)
 ou un indicateur inattendu. Les familles couvrent toutes les mesures des visuels, notamment :
@@ -72,7 +75,25 @@ ou un indicateur inattendu. Les familles couvrent toutes les mesures des visuels
 - les régions : effectif par libellé d'affichage (dont « Non renseignée »), offres sans région, somme des parts
   régionales en parties par million (attendu : 1 000 000, découlant de la définition de la part) ;
 - les cartes et courbes de dates, les compétences (offres distinctes par compétence, occurrences), les métiers ROME ;
-- les taux de couverture et de remplissage, en parties par million.
+- les taux de couverture et de remplissage, en parties par million ;
+- l'enrichissement ROME : offres au code natif, déduit, global, aux deux codes (attendu : 0), codes déduits
+  distincts, couverture globale en parties par million, répartitions par source, par méthode, par confiance et par
+  métier ROME déduit. Les fichiers `couverture_rome_par_source.csv`, `rome_enrichi_par_methode.csv` et
+  `offres_par_metier_rome_enrichi.csv` (20 premiers) sont aussi comparés.
+
+Concordance du 14/12/2026 après l'intégration ROME, Power BI actualisé : 1 118 indicateurs (926 historiques et
+192 ROME) identiques dans le Parquet, MongoDB et la table `Controle` de Power BI ; 88 valeurs des fichiers KPI
+identiques ; 0 écart.
+
+Après la révision des rattachements (14/12/2026) : 1 000 indicateurs (926 historiques et 74 ROME) identiques dans le
+Parquet et MongoDB ; 88 valeurs des fichiers KPI identiques ; 0 écart. Le nombre d'indicateurs ROME suit le nombre de
+métiers déduits retenus (57 au lieu de 175). Après actualisation du modèle (15/12/2026), la table `Controle` de Power BI
+concorde aussi : 1 000 indicateurs, 0 manquant, 0 écart.
+
+Après la sécurisation du 15/12/2026 (essai isolé, puis base principale) : 976 indicateurs (926 historiques et 50 ROME) identiques dans le
+Parquet et MongoDB ; 88 valeurs des fichiers KPI identiques ; 0 écart. La famille « offres par métier ROME déduit »
+compte une ligne par métier retenu : 175, puis 57, puis 33. Après actualisation du modèle, la table `Controle` de
+Power BI concorde aussi : 976 indicateurs, 0 manquant, 0 inconnu, 0 doublon, 0 écart.
 
 Le 08/12/2026 : 926 indicateurs, Parquet = MongoDB = fichiers KPI (54 valeurs communes), 0 écart. Le même jour, après
 actualisation dans Power BI Desktop, export de la table `Controle` (`notebooks/exporter_controle_powerbi.ps1`) :

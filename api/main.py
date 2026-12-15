@@ -28,7 +28,7 @@ import config  # noqa: E402
 from competences import COMPETENCES  # noqa: E402
 from matching import CONTRATS, Profil, ProfilInvalide, explication, recommander, statut_offre  # noqa: E402
 
-from api.modeles import (OffreDetail, OffreResume, PageOffres, ProfilCandidat, Recommandation,  # noqa: E402
+from api.modeles import (FicheRome, OffreDetail, OffreResume, PageOffres, ProfilCandidat, Recommandation,  # noqa: E402
                          ReponseMatching, Source, Statut)
 
 journal = logging.getLogger("workrepere.api")
@@ -39,7 +39,10 @@ STATUTS = {"active": True, "expiree": False, "inconnu": None}
 CHAMPS_RESUME = {"_id": 0, "id_offre": 1, "titre": 1, "entreprise": 1, "ville": 1, "departement": 1, "region": 1,
                  "contrat": 1, "source": 1, "date_publication": 1, "offre_active_au_fichier": 1, "competences": 1}
 CHAMPS_DETAIL = {**CHAMPS_RESUME, "metier": 1, "code_rome": 1, "metier_rome": 1, "description": 1, "url_offre": 1,
-                 "niveau_diplome": 1, "date_reference_collecte": 1, "qualite_date_publication": 1}
+                 "niveau_diplome": 1, "date_reference_collecte": 1, "qualite_date_publication": 1,
+                 "code_rome_enrichi": 1, "metier_rome_enrichi": 1, "appellation_rome_enrichie": 1,
+                 "methode_rome_enrichi": 1, "confiance_rome_enrichi": 1}
+CODE_ROME = r"^[A-N]\d{4}$"
 
 
 @asynccontextmanager
@@ -104,7 +107,7 @@ def sante(col=Depends(collection)):
 
 @app.get("/api/offres", response_model=PageOffres, tags=["Offres"],
          dependencies=[parametres_autorises("q", "source", "region", "departement", "contrat", "statut", "competence",
-                                            "page", "taille")])
+                                            "code_rome", "page", "taille")])
 def rechercher(col=Depends(collection),
                q: str | None = Query(None, min_length=2, max_length=100, description="Texte cherché dans l'intitulé"),
                source: Source | None = None,
@@ -113,6 +116,8 @@ def rechercher(col=Depends(collection),
                contrat: str | None = Query(None, max_length=30),
                statut: Statut | None = None,
                competence: str | None = Query(None, max_length=40),
+               code_rome: str | None = Query(None, pattern=CODE_ROME,
+                                             description="Code de fiche ROME, natif ou enrichi validé"),
                page: int = Query(1, ge=1, le=PAGE_MAX),
                taille: int = Query(20, ge=1, le=TAILLE_MAX)):
     if contrat is not None and contrat not in CONTRATS:
@@ -128,6 +133,8 @@ def rechercher(col=Depends(collection),
             filtre[champ] = valeur                      # égalité stricte sur une chaîne : aucun opérateur possible
     if statut is not None:
         filtre["offre_active_au_fichier"] = STATUTS[statut]
+    if code_rome is not None:                           # natif OU enrichi : jamais les deux sur une offre
+        filtre["$or"] = [{"code_rome": code_rome}, {"code_rome_enrichi": code_rome}]
     total = col.count_documents(filtre, maxTimeMS=DUREE_MAX_MS) if filtre else col.estimated_document_count()
     docs = (col.find(filtre, CHAMPS_RESUME).sort([("date_publication", -1), ("id_offre", 1)])
             .skip((page - 1) * taille).limit(taille).max_time_ms(DUREE_MAX_MS))
@@ -202,6 +209,17 @@ def _indicateurs(col):
             "denominateurs": {"competences": "part = offres citant la compétence / offres avec au moins une compétence",
                               "contrat": "renseigné pour une minorité d'offres CSP : ne pas calculer de part globale"},
             "limites": "Corpus non représentatif (96 % fonction publique). Statuts observés à la date de référence de chaque source."}
+
+
+@app.get("/api/metiers-rome/{code_rome}", response_model=FicheRome, tags=["Référentiels"],
+         dependencies=[parametres_autorises()])
+def fiche_rome(code_rome: str, col=Depends(collection)):
+    if not re.fullmatch(CODE_ROME, code_rome):
+        raise HTTPException(422, "Code ROME invalide.")
+    doc = col.database[config.MONGO_COLLECTION_FICHES_ROME].find_one({"code_rome": code_rome}, {"_id": 0})
+    if doc is None:
+        raise HTTPException(404, "Fiche ROME introuvable.")
+    return FicheRome(**{k: v for k, v in doc.items() if k in FicheRome.model_fields})
 
 
 @app.get("/api/referentiels", tags=["Référentiels"], dependencies=[parametres_autorises()])

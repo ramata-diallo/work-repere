@@ -32,6 +32,7 @@ sauvegardes_mongodb/
 # Données : jamais publiées (licences des sources, volume)
 data/raw/*
 data/processed/*
+data/referentiels/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 

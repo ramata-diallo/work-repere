@@ -59,6 +59,22 @@ def test_nom_special_sans_apostrophes_refuse():
     assert erreurs
 
 
+def charger_generateur_rome():
+    spec = importlib.util.spec_from_file_location("rome_powerbi", RACINE / "notebooks" / "rome_powerbi.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)          # aucune lecture ni écriture : tout est dans main()
+    return module
+
+
+def test_generateur_rome_ecrit_des_noms_valides_pour_ses_5_mesures():
+    gen = charger_generateur_rome()
+    assert len(gen.MESURES) == 5
+    for nom, expr, fmt, desc in gen.MESURES:
+        declarations, erreurs = controler_document("table Offres\n" + gen.declaration_mesure(nom, expr, fmt, desc))
+        assert not erreurs, (nom, erreurs)
+        assert declarations[-1][1:] == ("measure", nom)
+
+
 def test_generateur_ecrit_des_noms_valides_pour_les_35_mesures():
     gen = charger_generateur()
     assert len(gen.MESURES) == 35
@@ -82,16 +98,19 @@ def test_mesures_du_projet_identiques_au_generateur():
     from verifier_references import expressions_calculees, lire_modele
     modele, _ = lire_modele(DEFINITION)
     projet = {nom: expr.strip() for nom, expr in modele["Offres"]["mesures"].items()}
-    gen = charger_generateur()
-    assert projet == {m[1]: m[2] for m in gen.MESURES}
+    gen, rome = charger_generateur(), charger_generateur_rome()
+    assert projet == {m[1]: m[2] for m in gen.MESURES} | {m[0]: m[1] for m in rome.MESURES}   # bloc 3 + ROME
     controle = dict(expressions_calculees(DEFINITION))["Controle.tmdl"]
-    assert controle.split() == gen.source.split()           # table Controle identique au générateur
+    base = gen.source.rstrip()
+    assert base.endswith(")")
+    attendu = base[:-1].rstrip() + ",\n" + ",\n".join(rome.CONTROLE) + "\n)"   # lignes ROME ajoutées en fin d'UNION
+    assert controle.split() == attendu.split()              # table Controle identique aux générateurs
 
 
 def test_references_dax_et_pbir_resolues():
     bilan, anomalies = verifier(PROJET)
     assert anomalies == []
-    assert bilan["mesures"] == 35 and bilan["champs_pbir"] > 0 and bilan["litteraux_pbir"] > 0
+    assert bilan["mesures"] == 40 and bilan["champs_pbir"] > 0 and bilan["litteraux_pbir"] > 0
 
 
 @pytest.fixture
@@ -148,4 +167,4 @@ def test_parseur_tmdl_microsoft():
         pytest.skip("Power BI Desktop (parseur TMDL) non installé")
     sortie = r.stdout.decode("utf-8", "replace") + r.stderr.decode("utf-8", "replace")
     assert r.returncode == 0, sortie
-    assert "35 mesures" in sortie
+    assert "40 mesures" in sortie

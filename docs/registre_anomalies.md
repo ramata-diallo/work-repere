@@ -20,6 +20,17 @@ corrigée en silence : chaque traitement est compté dans le rapport de nettoyag
 | Lien d'origine absent | CSP (toutes), Région IDF (toutes), LBA | 327 400 + 144 + 2 | conservé vide | la fiche n'affiche pas de lien |
 | Description absente | CSP | 320 338 | conservée vide | la fiche n'affiche pas de description |
 
+## Enrichissement ROME (14/12/2026)
+
+| Anomalie | Source(s) | Volume | Traitement | Conséquence pour l'affichage et le calcul |
+| --- | --- | --- | --- | --- |
+| Libellé métier générique ou composé, sans métier ROME unique | CSP, Région IDF | 364 libellés « ambigus » à la première validation | aucun code déduit | offre comptée « sans ROME » ; couverture ROME affichée par source |
+| Libellé rattaché à une fiche, mais offres hétérogènes (niveau ou domaine différents de la fiche) | CSP | 146 libellés validés le 12/12 puis retirés le 14/12 (84 468 offres) : « Responsable sectorielle / sectoriel » à la relecture des intitulés, puis 145 après relecture indépendante et mesure sur toutes les offres | passés en « ambigus », aucun code déduit (509 ambigus au total) | idem ; la version précédente de la table est archivée |
+| Rattachement gardé au seul seuil lexical, mais métier non établi (spécialité classée ailleurs par le ROME, autre métier, intitulés non descriptifs) | CSP | 25 libellés retirés le 15/12 (24 938 offres) après contre-vérification indépendante (9 rejetés) et analyse métier de tous les intitulés (16 douteux) | passés en « ambigus », aucun code déduit (534 ambigus au total) ; aucun code de remplacement | règle de prudence documentée (`docs/regles_nettoyage.md`) ; décisions archivées par date |
+| Libellé sans fiche ROME correspondante, ou propre à un autre secteur que celui des employeurs | CSP, Région IDF | 253 libellés « rejetés » | aucun code déduit | idem |
+| Libellé « Non renseigné » | CSP | 1 libellé, 16 offres | « non résolu » | idem |
+| Code natif et code déduit sur une même offre | — | 0 | contrôle bloquant (pipeline et non-régression) | couverture globale sans double compte |
+
 ## Anomalies hors données
 
 | Anomalie | État |

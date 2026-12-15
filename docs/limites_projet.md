@@ -23,6 +23,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | Accès aux API France Travail (ROME 4.0), La Bonne Alternance, Adzuna | Vérifiés par un appel unique (`src/test_apis.py`) ; collecte à écrire |
 | La Bonne Alternance (export du 26/11/2026) | Intégrée dans la base principale `work_repere` après vérification en environnement isolé : 395 006 objets → 12 767 offres (382 239 recruteurs potentiels non chargés, 0 objet ambigu) ; 340 311 offres au total, identifiants uniques ; base principale identique document par document à l'environnement isolé validé et exports identiques ; contrôle indépendant brut / propres / MongoDB sans écart sur les champs collectés ; idempotence vérifiée (0 insertion, 0 modification, même empreinte) ; sources précédentes inchangées (327 544 offres, aucune valeur différente) ; démonstration intacte. Sauvegarde préalable de la collection et des exports, vérifiée par effectif et empreinte. |
 | Choisir le Service Public (fichier de 145 Mo) | Vérifié sur 330 820 lignes → 327 400 offres. Ont été comptées 3 420 lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées. |
+| Enrichissement ROME | Intégré dans la base principale `work_repere` et les exports, révisé le 14/12/2026 après une relecture indépendante, puis sécurisé le 15/12/2026 après une contre-vérification : 16 834 offres reçoivent un code ROME déduit (CSP 16 828, Région IDF 6), contre 41 772 après la révision et 123 068 au départ ; les 12 767 codes natifs de La Bonne Alternance sont inchangés ; 0 offre avec les deux codes. Contrôles de la révision : essai isolé, toutes les colonnes historiques identiques par identifiant (export et MongoDB, `_id` compris), seules les offres des libellés retirés ou abaissés modifiées, moteur de recommandation identique, relance sans effet. Sauvegardes de l'état d'avant ROME et de l'état avant révision, vérifiées par empreinte ; procédure de restauration documentée. |
 | Tableau de bord Power BI | Projet PBIP/TMDL validé le 08/12/2026 : parseur Microsoft, ouverture et actualisation dans Power BI Desktop, concordance de 926 indicateurs avec le Parquet et MongoDB (0 écart), contre-vérification indépendante. Vérification visuelle et fonctionnelle le 09/12/2026 : 5 pages accessibles, cartes de dates affichées, filtres combinés opérationnels ; améliorations de présentation reportées (`powerbi/README.md`). |
 
 ## Limites connues
@@ -118,15 +119,69 @@ différents et ne doivent pas être comparés entre eux.
 - Les KPI exportés et Streamlit utilisent `metier` (743 valeurs, 327 398 offres renseignées sur 327 400 pour CSP et 0 sur 144 pour Région Île-de-France).
 - La lecture des dates françaises passe, si pandas ne reconnaît pas le format, par une analyse valeur par valeur (avertissement « Could not infer format ») : le résultat peut varier selon l'écriture de chaque date.
 - La région de la source Région Île-de-France est une valeur déduite (registre `CHAMPS_DEDUITS`) : elle s'applique à toute la source, sans relire l'employeur offre par offre. La complétude la compte à part (taux collecté : 0 %).
-- Aucun référentiel officiel (COG, ROME) n'est encore utilisé pour vérifier les villes et les métiers.
+- Aucun référentiel officiel (COG) n'est encore utilisé pour vérifier les villes. Le ROME sert au rattachement des métiers (voir « Enrichissement ROME »).
 - Les tests automatisés de l'adaptateur Région Île-de-France utilisent des offres au format réel, mais aux valeurs inventées ; la vérification sur le fichier réel est faite par exécution et contrôle (`notebooks/audit_region_idf.py`).
 - Une même offre republiée par une autre source avec une description reformulée est conservée deux fois : la règle de doublon privilégie la prudence (voir `docs/regles_nettoyage.md`).
-- Le rattachement au code ROME reste à développer pour rapprocher les métiers de nomenclatures différentes.
 - L'extraction des compétences repose sur une liste fermée : une compétence absente du dictionnaire n'est pas détectée.
 - La suppression des mentions de genre dans les titres (`clean_titre`) ne traite que « H/F » et « F/H » : des
   variantes comme « (H/F/D) » ou « (H/F/X) » laissent un résidu (« /D) »). Une détection approximative en trouve
   218 titres CSP et 20 titres La Bonne Alternance (27/11/2026). Corriger la règle modifierait des titres CSP déjà
   validés : correction à valider séparément.
+
+### Enrichissement ROME
+- La table de correspondances est décidée par libellé distinct, pas par offre : toutes les offres d'un libellé validé
+  reçoivent le même code. Le champ métier de CSP est choisi par l'employeur ; un même libellé réunit parfois des postes
+  de niveaux ou de domaines différents. La première validation (12/12/2026) comparait le libellé à la fiche, sans
+  mesurer l'homogénéité des offres : une relecture indépendante, puis une mesure sur toutes les offres, ont conduit à
+  retirer 146 des 206 rattachements validés (84 468 offres) le 14/12, puis 25 autres (24 938 offres) le 15/12 après une
+  contre-vérification et une analyse métier des libellés gardés au seul seuil de 90 % de concordance lexicale. Ce seuil
+  ne borne pas le taux d'erreur : la proximité lexicale n'est pas une preuve d'exactitude (un intitulé peut partager
+  un mot avec la fiche et relever d'un autre métier), et le taux réel d'offres mal rattachées n'est pas mesuré. La
+  validation repose sur des relectures, une mesure lexicale et une analyse par marqueurs explicites, pas sur un examen
+  de chaque offre.
+- La mesure lexicale ne reconnaît pas les synonymes et exclut les mots génériques (« directeur », « responsable ») : les
+  libellés de direction ne peuvent presque pas atteindre le seuil et ont été retirés par prudence, faute de preuve.
+- Les offres des libellés retirés (109 406 au total) ne sont pas des erreurs démontrées une à une : le rattachement
+  de leur groupe n'était pas prouvé. Inversement, les 35 libellés conservés ne sont pas garantis exacts : leur
+  précision n'est pas mesurée offre par offre. CSP-0200 (auxiliaire de puériculture), confirmé par la
+  contre-vérification, est conservé bien que 86,5 % seulement de ses intitulés nomment explicitement le métier ; 7,8 %
+  de ses intitulés désignent d'autres métiers, une part comparable à celle de libellés retirés (voir
+  `docs/regles_nettoyage.md`). Le critère de 95 % n'a été appliqué qu'aux libellés douteux.
+- Couverture partielle assumée : 94,9 % des offres CSP et 95,8 % des offres Région IDF restent sans code ; couverture
+  ROME globale 8,7 % (natif et déduit). Les libellés génériques, composés, hétérogènes ou propres à un autre secteur
+  ne reçoivent aucun code plutôt qu'un code approximatif (534 libellés ambigus, 253 rejetés, 1 non résolu).
+- Perspectives après le MVP : classification offre par offre (intitulé et descriptif) plutôt que par libellé ; mesure
+  de la précision sur un échantillon tiré au hasard et relu à l'aveugle ; relecture par un professionnel des
+  ressources humaines publiques ; rattachement des spécialités (psychologie du travail, santé au travail) à leurs
+  fiches propres. Aucune n'est engagée.
+- Les intitulés Région IDF (titres d'offres, pas libellés métier) sont rarement rattachables : 6 offres sur 144.
+- ROMEO est un outil de proposition : sur un pilote de 200 offres La Bonne Alternance au code connu, son premier
+  rang concordait dans 42,5 % des cas, et le bon code figurait parmi ses cinq propositions dans 58 % des cas. Ses scores ne sont pas des
+  probabilités de justesse : chaque proposition retenue a été validée à la lecture de la fiche officielle, y compris
+  aux scores élevés.
+- La validation sémantique repose sur un jugement documenté ligne par ligne (justification dans la table), sur une
+  relecture indépendante de 162 libellés distincts (10 intitulés chacun) et sur la mesure d'homogénéité ; elle n'a pas été
+  contre-validée par un professionnel des ressources humaines publiques. Confiance « moyenne » : 17 libellés, 8 847 offres.
+- Les compétences de la fiche ROME décrivent le métier en général : elles ne sont pas des exigences de l'employeur
+  et ne sont pas utilisées par le score de recommandation.
+- Référentiel ROME version 62 : une nouvelle version (annoncée pour mars 2027) imposera de revoir la table, puisque des codes
+  peuvent être fusionnés ou scindés.
+
+### Champs CSP non intégrés (perspectives d'enrichissement)
+Le fichier Choisir le Service Public compte 30 colonnes ; plusieurs ne sont pas reprises dans les offres depuis la
+première version du pipeline. Elles restent intactes dans le fichier brut. Taux de remplissage mesurés sur les
+330 820 lignes brutes (avant suppression des doublons) :
+
+| Colonne source | Remplissage | Intérêt possible |
+| --- | ---: | --- |
+| Management | 51,2 % | niveau de responsabilité ; aide à contrôler un rattachement ROME (encadrement ou non) |
+| Niveau d'expérience min. requis | 33,8 % | filtre pour le candidat |
+| Niveau d'études | 13,6 % | filtre et matching |
+| Langues | 5,9 % | filtre |
+| Spécialisation | 4,0 % | précision du métier |
+| Compétences attendues | 2,4 % | compétences exprimées par l'employeur, distinctes de celles du ROME |
+
+Leur intégration demandera une règle de lecture, des tests et une nouvelle non-régression ; elle n'est pas engagée.
 
 ### Interface
 
