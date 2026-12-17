@@ -32,6 +32,12 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 
 - Le site est une démonstration locale : pas d'authentification, pas de comptes, pas de candidatures réelles ; l'espace
   employeur affiche des données fictives étiquetées.
+- Espace candidat de démonstration : les 4 profils sont des personnes fictives (CV de `docs/demo/v7`) ; profil,
+  favoris et candidatures simulées sont conservés dans le stockage local du navigateur (perdus si l'utilisateur vide ses
+  données de navigation ; non partagés entre navigateurs). Un favori garde les informations de l'offre au moment de
+  l'ajout. Les compétences d'un profil viennent de l'extraction V7 du CV : propositions, avec les limites de rappel
+  décrites plus bas (CV02 : métier non reconnu par l'extraction, le métier du profil est celui écrit sur le CV). Le
+  moteur V7 doit être prêt pour la première analyse d'un profil.
 - Le statut d'une offre est observé à la date de référence de chaque source : « Active à la date source » ne signifie
   pas disponible aujourd'hui. « Hors période » regroupe les publications terminées et les 37 publications non encore
   commencées à cette date.

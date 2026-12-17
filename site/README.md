@@ -53,6 +53,8 @@ Pour un test sans ouverture de navigateur, lancez `WORKREPERE.bat -SansNavigateu
 | `static/js/carte-regions.js` | Contours officiels des 18 régions, générés par `notebooks/generer_carte_regions.py` |
 | `static/fonts/` | Polices Inter et Manrope (WOFF2 variables) et leurs licences |
 | `static/js/app.js` | Routeur (adresses en `#/…`) |
+| `static/js/demo.js` | Espace candidat de démonstration : 4 profils fictifs tirés des CV fictifs, stockage local (seul module qui utilise `localStorage`), favoris, candidatures simulées, dernières recommandations |
+| `static/js/actions-offre.js` | Boutons « favori » et « suivre ma candidature » partagés par la recherche, la fiche offre et le matching |
 | `static/js/pages/*.js` | Un module par écran |
 | `static/illustrations/*.svg` | Illustrations historiques de l'accueil (conservées, plus utilisées par la page) |
 | `static/photos/*.webp` | Photographies de l'accueil (licence Unsplash ; crédits et sources dans `static/photos/CREDITS.md`) |
@@ -94,6 +96,13 @@ Pour un test sans ouverture de navigateur, lancez `WORKREPERE.bat -SansNavigateu
 - **Encore non servis par l'API** et affichés comme indisponibles : filtres des offres par métier source, versant,
   catégorie et période ; filtres Métier et Période de l'observatoire ; compétences détectées par fiche ROME en un appel
   (calculées à la demande par comptages).
+- **Espace candidat de démonstration** (`#/candidat`, `#/candidat/profil`, `/cv`, `/favoris`, `/candidatures`, `/aide`) :
+  profil choisi parmi les 4 CV fictifs de `docs/demo/v7` (identité, formation et expériences recopiées, sans
+  coordonnées ; compétences issues de l'extraction V7 réelle du CV), modifiable ; favoris et suivi de candidature
+  simulé (envoyée, en attente, entretien, refusée, acceptée) par profil ; dernières recommandations résumées telles que
+  renvoyées par l'API. Tout est conservé dans le stockage local du navigateur, sur l'appareil seulement ; aucun compte,
+  aucune candidature transmise ; réinitialisation dans « Paramètres et aide ». Le matching reprend le profil actif
+  (`#/matching?lancer=1` lance directement le calcul) et peut y enregistrer la sélection.
 - **Espace employeur** : démonstration ; les chiffres sont fictifs et signalés comme tels à chaque bloc.
 - **Accessibilité** : navigation au clavier, focus visible, alternatives textuelles aux graphiques et à la carte.
   Aucune conformité complète au RGAA ou aux WCAG n'est déclarée.

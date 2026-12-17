@@ -48,7 +48,7 @@ function services() {
       ${ligne("Mon matching", "Jusqu'à 5 offres classées par compatibilité avec vos critères, avec l'explication du score.", "#/matching")}
       ${ligne("Métiers & compétences", "Fiches du référentiel ROME : définition, accès, compétences génériques, mobilités.", "#/metiers")}
       ${ligne("Observatoire", "Volumes par région et par source, qualité des champs, carte utilisable au clavier.", "#/observatoire")}
-      ${ligne("Favoris et suivi des candidatures", "Prévu, non développé.", null, "bientot")}
+      ${ligne("Espace candidat de démonstration", "Profil fictif tiré de 4 CV, CV analysé par l'extraction V7, favoris et suivi de candidatures simulé, enregistrés sur l'appareil.", "#/candidat", "demo")}
     </ul>
     <h2>Espace employeur</h2>
     <ul class="grille-3" style="list-style:none;padding:0">

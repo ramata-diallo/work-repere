@@ -6,7 +6,8 @@ import { api } from "../api.js";
 import { gabaritAppli } from "../layout.js";
 import { carteOffre, zoneChargement, messageErreurApi, message, pagination, mentionSource, badgeStatut, badgeSource,
   badgeContrat, badgeRome, origineRome, icone } from "../composants.js";
-import { SOURCES, STATUTS } from "../libelles.js";
+import { SOURCES, STATUTS, MENTION_DISPONIBILITE } from "../libelles.js";
+import { boutonFavori } from "../actions-offre.js";
 import { lienOriginal } from "./offre.js";
 
 const CHAMPS = ["q", "region", "departement", "contrat", "source", "statut", "competence", "code_rome"];
@@ -139,7 +140,7 @@ async function chargerResultats(ctx, crit, page) {
     <div class="ligne-entre">${titre}<span class="petit texte-2">Page ${page} sur ${nombre(pages)} · tri : plus récentes</span></div>
     ${filtres.length ? html`<p class="petit texte-2">Filtres : ${filtres.map(([k, v]) => `${k === "q" ? "texte" : k} = ${k === "statut" && STATUTS[v] ? STATUTS[v].libelle : v}`).join(" · ")}</p>` : ""}
     ${r.total > PAGE_MAX * TAILLE ? html`<p class="petit texte-2">Seules les ${nombre(PAGE_MAX * TAILLE)} premières annonces sont consultables page par page : affinez la recherche pour voir les autres.</p>` : ""}
-    <div class="liste-offres">${r.offres.map((o) => carteOffre(o, { lienFiche: `#/offres/${encodeURIComponent(o.id_offre)}`, apercu: true }))}</div>
+    <div class="liste-offres">${r.offres.map((o) => carteOffre(o, { lienFiche: `#/offres/${encodeURIComponent(o.id_offre)}`, apercu: true, actions: boutonFavori(o, { compact: true }) }))}</div>
     ${pagination({ page, pages, lien: (p) => lienPage(crit, p) })}
     ${mentionSource({ source: "GET /api/offres", perimetre: "annonces recensées, filtres appliqués par le serveur" })}`);
   annoncer(`${nombre(r.total)} annonces trouvées, page ${page}.`);
@@ -162,7 +163,8 @@ async function afficherApercu(ctx, id, bouton) {
     <div class="ligne">${badgeContrat(o.contrat)}${badgeStatut(o.statut)}</div>
     <h2 id="apercu-titre" tabindex="-1">${o.titre || "Intitulé non renseigné"}</h2>
     <p class="texte-2">${o.entreprise || "Employeur non renseigné"}${lieu || o.region ? html` · ${[lieu, o.region].filter(Boolean).join(", ")}` : ""}</p>
-    <div class="ligne"><a class="bouton bouton-primaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Ouvrir la fiche complète</a>${original}</div>
+    <div class="ligne"><a class="bouton bouton-primaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Ouvrir la fiche complète</a>${original}${boutonFavori(o)}</div>
+    <p class="petit texte-2">${MENTION_DISPONIBILITE}</p>
     <dl class="liste-def">
       <div><dt>Source</dt><dd>${badgeSource(o.source)}</dd></div>
       <div><dt>Contrat</dt><dd>${o.contrat || html`<span class="texte-2">Non renseigné</span>`}</dd></div>

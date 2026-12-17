@@ -19,6 +19,7 @@ const ICONES = {
   externe: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
   retour: '<path d="M15 18l-6-6 6-6"/>',
   fleche: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  document: '<path d="M6 3h8l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M8 12h8M8 16h6"/>',
 };
 export const icone = (nom, taille = 18) => constant(
   `<svg width="${taille}" height="${taille}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICONES[nom] || ""}</svg>`);
@@ -134,7 +135,7 @@ export function pagination({ page, pages, lien, libelle = "Pagination des résul
 }
 
 // ── Carte offre (liste de recherche) ──
-export function carteOffre(o, { lienFiche, apercu = false, selectionnee = false } = {}) {
+export function carteOffre(o, { lienFiche, apercu = false, selectionnee = false, actions = "" } = {}) {
   const lieu = [o.ville, o.departement ? `(${o.departement})` : null].filter(Boolean).join(" ");
   const n = (o.competences || []).length;
   return html`<article class="carte-offre${selectionnee ? " selectionnee" : ""}" aria-labelledby="t-${o.id_offre}">
@@ -142,7 +143,7 @@ export function carteOffre(o, { lienFiche, apercu = false, selectionnee = false 
     <h3 id="t-${o.id_offre}"><a href="${lienFiche}">${o.titre || "Intitulé non renseigné"}</a></h3>
     <p class="texte-2 petit">${o.entreprise || "Employeur non renseigné"}${lieu || o.region ? html` · ${[lieu, o.region].filter(Boolean).join(", ")}` : ""}</p>
     <div class="ligne-entre"><span class="petit texte-2">${n ? `${n} compétence${n > 1 ? "s" : ""} détectée${n > 1 ? "s" : ""}` : "Aucune compétence détectée"}</span>
-      ${apercu ? html`<button type="button" class="bouton bouton-discret" data-apercu="${o.id_offre}" aria-pressed="${selectionnee ? "true" : "false"}">Aperçu<span class="visuellement-cache"> de ${o.titre || "l'offre"}</span></button>` : ""}</div>
+      <span class="ligne">${actions}${apercu ? html`<button type="button" class="bouton bouton-discret" data-apercu="${o.id_offre}" aria-pressed="${selectionnee ? "true" : "false"}">Aperçu<span class="visuellement-cache"> de ${o.titre || "l'offre"}</span></button>` : ""}</span></div>
   </article>`;
 }
 

@@ -21,16 +21,9 @@ export async function afficher(ctx) {
   return ctx.chemin === "/employeur/candidatures" ? candidatures(ctx) : tableauDeBord(ctx);
 }
 
-function bandeau() {
-  return html`<div class="bandeau-demo">${message({ type: "demo", titre: "Mode démonstration · vision cible", role: "note",
-    texte: "Les chiffres de recrutement, offres et profils de cette page sont fictifs. Ils montrent l'espace employeur prévu, qui demandera des comptes et un nouveau socle technique. Aucun profil n'est réel.",
-    actions: html`<a class="bouton bouton-secondaire" href="#/employeur/marche">Voir les données réelles du marché</a>` })}</div>`;
-}
-
 function tableauDeBord(ctx) {
   const max = DEMO.entonnoir[0][1];
   monter(ctx.app, gabaritAppli({ espace: "employeur", actif: "#/employeur", fil: [["Employeur", null], ["Tableau de bord"]] }, html`
-    ${bandeau()}
     <header><span class="surtitre">Espace employeur · Mon recrutement</span><h1>Pilotez vos <span class="accent">recrutements</span>.</h1>
       <p class="intro">Vos offres, vos candidatures et leurs performances, au même endroit : maquette de démonstration.</p>
       <div class="ligne"><button type="button" class="bouton bouton-primaire" disabled>+ Publier une offre</button>${badgeFonction("bientot")}
@@ -58,7 +51,6 @@ function tableauDeBord(ctx) {
 function candidatures(ctx) {
   const etapes = [["Reçues", "Nouvelles candidatures à lire"], ["Présélection", "Profils retenus pour un échange"], ["Entretien", "Rendez-vous planifiés"], ["Retenues", "Décision positive"]];
   monter(ctx.app, gabaritAppli({ espace: "employeur", actif: "#/employeur/candidatures", fil: [["Employeur", "#/employeur"], ["Candidatures reçues"]] }, html`
-    ${bandeau()}
     <header><span class="surtitre">Candidatures reçues</span><h1>Suivez chaque <span class="accent">recrutement</span>.</h1>
       <p class="intro">Le parcours recruteur prévu, étape par étape. Cette page n'est pas connectée : aucune candidature n'est reçue ni transmise.</p></header>
     <section class="carte pile" aria-labelledby="t-pipe"><div class="carte-entete ligne-entre"><div><h2 id="t-pipe">Pipeline de recrutement</h2><p>Vue prévue : une colonne par étape</p></div>${badgeFonction("bientot")}</div>

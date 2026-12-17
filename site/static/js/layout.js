@@ -1,6 +1,7 @@
 // WORKREPÈRE — gabarits (lot 3) : site public, barre latérale candidat/explorer et employeur, en-tête, onglets mobiles.
 import { html } from "./dom.js";
 import { icone, badgeFonction } from "./composants.js";
+import { profil, compteurs, initiales, nomAffiche } from "./demo.js";
 
 const NAV_PUBLIQUE = [
   ["#/", "Accueil"], ["#/offres?statut=active", "Offres d'emploi"], ["#/metiers", "Explorer"],
@@ -41,14 +42,15 @@ const MENU_CANDIDAT = [
   ["lien", "#/candidat", "Tableau de bord", "Accueil", "accueil"],
   ["lien", "#/offres?statut=active", "Rechercher un emploi", "Offres", "recherche"],
   ["lien", "#/matching", "Mon matching", "Matching", "cible"],
-  ["bientot", null, "Mes favoris", "Favoris", "coeur"],
-  ["bientot", null, "Mes candidatures", "Suivi", "dossier"],
+  ["lien", "#/candidat/favoris", "Mes favoris", "Favoris", "coeur", null, "favoris"],
+  ["lien", "#/candidat/candidatures", "Mes candidatures", "Suivi", "dossier", null, "candidatures"],
   ["rubrique", "Explorer"],
   ["lien", "#/metiers", "Métiers & compétences", "Métiers", "metier"],
   ["lien", "#/observatoire", "Observatoire", "Marché", "carte"],
-  ["rubrique", "Compte"],
-  ["bientot", null, "Mon profil", "Profil", "personne"],
-  ["bientot", null, "Paramètres · Aide", "Aide", "reglages"],
+  ["rubrique", "Mon espace"],
+  ["lien", "#/candidat/profil", "Mon profil", "Profil", "personne"],
+  ["lien", "#/candidat/cv", "Mon CV", "CV", "document"],
+  ["lien", "#/candidat/aide", "Paramètres et aide", "Aide", "reglages"],
 ];
 const MENU_EMPLOYEUR = [
   ["rubrique", "Mon recrutement"],
@@ -80,6 +82,10 @@ export function gabaritAppli({ espace = "candidat", actif, fil = [], actionsEnte
   const complet = (espace === "employeur" ? MENU_EMPLOYEUR : MENU_CANDIDAT).filter((m) => m[0] !== "bientot");
   const menu = complet.filter((m, i) => m[0] !== "rubrique" || (complet[i + 1] && complet[i + 1][0] === "lien"));
   const libelleMenu = espace === "employeur" ? "Menu de l'espace employeur" : "Menu de l'espace candidat";
+  const n = espace === "candidat" ? compteurs() : {};
+  const compteur = (cle) => (cle ? html`<span class="compteur-menu" data-compteur="${cle}" ${n[cle] ? "" : html`hidden`}>${n[cle] || ""}</span>` : "");
+  const p = espace === "candidat" ? profil() : null;
+  const profilEntete = p ? html`<a class="profil-entete" href="#/candidat/profil" title="Profil de démonstration : changer ou modifier"><span class="avatar" aria-hidden="true">${initiales(p)}</span><span class="profil-entete-texte"><strong>${nomAffiche(p)}</strong><span>Profil de démonstration</span></span></a>` : "";
   const autre = espace === "employeur" ? html`<a class="bouton bouton-secondaire" href="#/candidat">Espace candidat</a>` : html`<a class="bouton bouton-secondaire" href="#/employeur">Espace employeur</a>`;
   return html`
   <div class="appli">
@@ -89,7 +95,7 @@ export function gabaritAppli({ espace = "candidat", actif, fil = [], actionsEnte
         ${menu.map((m) => {
           if (m[0] === "rubrique") return html`<span class="rubrique">${m[1]}</span>`;
           if (m[0] === "bientot") return html`<span class="bientot" aria-disabled="true">${icone(m[4])}<span class="libelle-long">${m[2]}</span><span class="libelle-court">${m[3]}</span><span class="visuellement-cache"> : bientôt disponible</span>${badgeFonction("bientot")}</span>`;
-          return html`<a href="${m[1]}" ${memeRoute(m[1], actif) ? html`aria-current="page"` : ""}>${icone(m[4])}<span class="libelle-long">${m[2]}</span><span class="libelle-court">${m[3]}</span>${m[5] === "demo" ? html`<span class="visuellement-cache"> (démonstration)</span>` : ""}</a>`;
+          return html`<a href="${m[1]}" ${memeRoute(m[1], actif) ? html`aria-current="page"` : ""}>${icone(m[4])}<span class="libelle-long">${m[2]}</span><span class="libelle-court">${m[3]}</span>${m[5] === "demo" ? html`<span class="visuellement-cache"> (démonstration)</span>` : ""}${compteur(m[6])}</a>`;
         })}
       </nav>
     </aside>
@@ -100,7 +106,7 @@ export function gabaritAppli({ espace = "candidat", actif, fil = [], actionsEnte
           <li><a href="#/">WORKREPÈRE</a></li>
           ${fil.map(([libelle, href], i) => i === fil.length - 1 ? html`<li><span aria-current="page">${libelle}</span></li>` : html`<li>${href ? html`<a href="${href}">${libelle}</a>` : libelle}</li>`)}
         </ol></nav>
-        <div class="actions">${actionsEntete || ""}${autre}
+        <div class="actions">${actionsEntete || ""}${profilEntete}${autre}
           <div class="menu-plus">
             <button type="button" class="bouton bouton-secondaire" aria-expanded="false" aria-controls="panneau-plus" data-action="menu-plus">${icone("plus")}<span>Plus</span></button>
             <div class="panneau" id="panneau-plus" hidden>

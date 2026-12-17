@@ -4,8 +4,9 @@ import { html, monter, dateCourte, urlSure } from "../dom.js";
 import { api } from "../api.js";
 import { gabaritAppli } from "../layout.js";
 import { zoneChargement, messageErreurApi, message, badgeStatut, badgeSource, badgeContrat, badgeRome, origineRome,
-  puces, icone, badgeFonction } from "../composants.js";
-import { nomSource, STATUTS, codeStatut, METHODES_ROME, CONFIANCES_ROME } from "../libelles.js";
+  puces, icone } from "../composants.js";
+import { nomSource, STATUTS, codeStatut, METHODES_ROME, CONFIANCES_ROME, MENTION_DISPONIBILITE } from "../libelles.js";
+import { boutonFavori, boutonSuivi } from "../actions-offre.js";
 
 /** Lien « Postuler » vers l'annonce d'origine : nouvel onglet annoncé, http/https seulement. */
 export function lienOriginal(o, { principal = false } = {}) {
@@ -77,8 +78,10 @@ export async function afficher(ctx) {
             <div><dt>Salaire</dt><dd><span class="texte-2">Non renseigné par la source</span></dd></div>
           </dl>
           <div class="pile-s">${lienOriginal(o, { principal: true })}
+            <p class="petit texte-2 mention-disponibilite">${MENTION_DISPONIBILITE}</p>
             <p class="petit texte-2">La candidature se fait sur le site d'origine. WORKREPÈRE ne transmet rien.</p>
-            <span class="ligne"><button type="button" class="bouton bouton-discret" disabled>Ajouter aux favoris</button>${badgeFonction("bientot")}</span></div>
+            <div class="ligne">${boutonFavori(o)}${boutonSuivi(o)}</div>
+            <p class="petit texte-2">Favoris et suivi : profil de démonstration, enregistrés sur cet appareil seulement.</p></div>
         </section>
         <section class="carte pile-s" aria-labelledby="t-source"><h2 id="t-source">Source et données</h2>
           <dl class="liste-def">

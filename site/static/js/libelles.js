@@ -40,4 +40,7 @@ export const METHODES_ROME = {
 };
 export const CONFIANCES_ROME = { elevee: "élevée", moyenne: "moyenne", faible: "faible" };
 
+// Près de chaque bouton de candidature : le statut vient de la source à sa date de référence, pas d'une vérification en direct.
+export const MENTION_DISPONIBILITE = "La disponibilité de cette annonce est à confirmer sur le site du recruteur.";
+
 export const MENTION_CORPUS = "Corpus non représentatif du marché national : il vient surtout de la fonction publique.";

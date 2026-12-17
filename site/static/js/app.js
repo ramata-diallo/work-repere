@@ -6,6 +6,7 @@ const ROUTES = [
   [/^\/$/, "accueil"],
   [/^\/(a-propos|services|donnees|methodologie)$/, "public"],
   [/^\/candidat$/, "candidat"],
+  [/^\/candidat\/(profil|cv|favoris|candidatures|aide)$/, "espace"],
   [/^\/offres$/, "recherche"],
   [/^\/offres\/(.+)$/, "offre"],
   [/^\/matching$/, "matching"],

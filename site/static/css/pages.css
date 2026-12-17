@@ -267,3 +267,61 @@ details.criteres-mobile > summary { display: none; }
   .hero-photo .flottante.actives { display: inline-flex; }
   .chiffres-cles strong { font-size: 1.75rem; }
 }
+
+/* ── Espace candidat de démonstration : profil, CV, favoris, candidatures, aide ── */
+.avatar { display: inline-grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--wr-foret); color: var(--wr-carte); font-family: var(--wr-font-titre); font-weight: 800; font-size: 0.95rem; letter-spacing: .02em; }
+.avatar-grand { width: 72px; height: 72px; font-size: 1.5rem; }
+.profil-entete { display: inline-flex; align-items: center; gap: var(--wr-2); padding: 2px var(--wr-3) 2px 2px; border: 1px solid var(--wr-bordure); border-radius: var(--wr-radius-pill); background: var(--wr-carte); color: var(--wr-texte); text-decoration: none; min-height: var(--wr-cible); }
+.profil-entete:hover { border-color: var(--wr-bordure-forte); }
+.profil-entete .avatar { width: 36px; height: 36px; font-size: 0.85rem; }
+.profil-entete-texte { display: grid; line-height: 1.15; }
+.profil-entete-texte span { font-size: var(--wr-taille-legende); color: var(--wr-action); font-weight: 600; }
+.compteur-menu { margin-left: auto; min-width: 24px; height: 22px; padding: 0 6px; border-radius: var(--wr-radius-pill); background: var(--wr-abricot); color: var(--wr-action-hover); font-size: var(--wr-taille-legende); font-weight: 700; display: inline-grid; place-items: center; }
+.compteur-menu[hidden] { display: none; }
+.compteur-titre { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: var(--wr-radius-pill); background: var(--wr-succes-fond); color: var(--wr-succes-texte); font-weight: 800; }
+.carte-profil, .profil-matching { display: flex; align-items: center; gap: var(--wr-5); flex-wrap: wrap; }
+.carte-profil > .pile-s, .profil-matching > .pile-s:first-of-type { flex: 1 1 220px; }
+.profil-nom { font-size: 1.35rem; margin: 0; }
+.profil-matching { margin-bottom: var(--wr-5); }
+.profil-matching .profil-cv { flex: 1 1 200px; padding-left: var(--wr-5); border-left: 1px solid var(--wr-bordure); }
+.choix-profils { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--wr-3); }
+.choix-profil { display: flex; gap: var(--wr-3); align-items: center; text-align: left; cursor: pointer; font: inherit; color: inherit; border: 1.5px solid var(--wr-bordure); }
+.choix-profil:hover { border-color: var(--wr-bordure-forte); }
+.choix-profil[aria-pressed="true"] { border-color: var(--wr-foret); box-shadow: inset 0 0 0 1px var(--wr-foret); background: var(--wr-succes-fond); }
+.grille-2.serre { gap: var(--wr-3); }
+.profil-mise { align-items: start; }
+textarea { font: inherit; padding: var(--wr-2) var(--wr-3); border: 1px solid var(--wr-bordure-forte); border-radius: var(--wr-radius-s); resize: vertical; width: 100%; }
+.bouton-favori svg { transition: fill .15s; }
+.bouton-favori[aria-pressed="true"] { color: var(--wr-action); border-color: var(--wr-action); }
+.bouton-favori[aria-pressed="true"] svg { fill: currentColor; }
+.bouton-icone { min-width: var(--wr-cible); min-height: var(--wr-cible); padding: 0; justify-content: center; border: 1px solid var(--wr-bordure); background: var(--wr-carte); border-radius: 50%; color: var(--wr-texte-2); }
+.bouton-danger { background: var(--wr-erreur); border-color: var(--wr-erreur); color: #fff; }
+.bouton-danger-contour { border-color: var(--wr-erreur); color: var(--wr-erreur); }
+.mention-disponibilite { border-left: 3px solid var(--wr-pastel); padding-left: var(--wr-2); }
+.liste-suivi { list-style: none; padding: 0; margin: 0; }
+.ligne-suivi { display: grid; grid-template-columns: 1fr auto; gap: var(--wr-4); align-items: center; }
+.ligne-suivi .suivi-edition { min-width: 260px; }
+.titre-suivi { font-size: 1.1rem; margin: 0; }
+.statut-suivi { background: var(--wr-neutre-fond); color: var(--wr-texte); }
+.statut-envoyee { background: var(--wr-info-fond); color: var(--wr-info); }
+.statut-attente { background: var(--wr-attention-fond); color: var(--wr-attention-texte); }
+.statut-entretien { background: var(--wr-abricot); color: var(--wr-action-hover); }
+.statut-refusee { background: var(--wr-erreur-fond); color: var(--wr-erreur); }
+.statut-acceptee { background: var(--wr-succes-fond); color: var(--wr-succes-texte); }
+.statuts-suivi { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wr-2); }
+.statuts-suivi li { display: flex; justify-content: space-between; align-items: center; }
+.liste-courte { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--wr-2); }
+.liste-courte li { display: grid; grid-template-columns: 1fr auto; column-gap: var(--wr-3); padding-bottom: var(--wr-2); border-bottom: 1px solid var(--wr-bordure); }
+.liste-courte li > span { grid-column: 1; }
+.liste-courte .score-court { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-family: var(--wr-font-titre); font-size: 1.25rem; color: var(--wr-foret); }
+.tableau-bord { align-items: start; }
+.selection-bloc { padding-top: var(--wr-3); border-top: 1px solid var(--wr-bordure); }
+.demo-profils-details > summary { cursor: pointer; padding: var(--wr-2) 0; }
+@media (max-width: 760px) {
+  .ligne-suivi { grid-template-columns: 1fr; }
+  .ligne-suivi .suivi-edition { min-width: 0; }
+  .profil-matching .profil-cv { padding-left: 0; border-left: 0; }
+  .profil-entete-texte { display: none; }
+  .profil-entete { padding: 2px; }
+}
+.carte-profil .badge, .profil-matching .badge { align-self: flex-start; }

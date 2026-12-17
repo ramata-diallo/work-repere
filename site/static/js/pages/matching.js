@@ -1,12 +1,16 @@
 // Écran 04 — Mon matching (#/matching). Moteur enrichi V7.3.1 (POST /api/matching/v7) sélectionné par défaut,
 // moteur standard V6 historique (POST /api/matching) au choix. Aucun poids, aucune formule ni règle de classement n'est recalculée
 // ici : le front affiche seulement ce que l'API renvoie.
-// Le profil reste dans la mémoire de l'onglet (aucun stockage, aucun envoi ailleurs qu'à l'API locale).
+// Le formulaire part du profil de démonstration actif (demo.js : identité et compétences issues de l'extraction V7 du
+// CV fictif) ; la sélection peut être enregistrée dans ce profil, stocké sur cet appareil seulement (aucun envoi ailleurs
+// qu'à l'API locale).
 import { html, monter, idUnique, annoncer, nombre } from "../dom.js";
 import { api } from "../api.js";
 import { gabaritAppli } from "../layout.js";
 import { zoneChargement, messageErreurApi, message, puces, badgeStatut, badgeSource, badgeContrat } from "../composants.js";
 import { CRITERES } from "../libelles.js";
+import { profil as profilDemoActif, assurerCompetences, definirCompetences, enregistrerRecommandations, initiales, nomAffiche } from "../demo.js";
+import { boutonFavori } from "../actions-offre.js";
 
 let profilMemoire = null;      // critères conservés pendant la navigation dans l'onglet
 let resultatMemoire = null;
@@ -15,16 +19,49 @@ const competencesV7 = new Map(); // compétences V7 validées par le candidat : 
 let secteurMemoire = "data";     // secteur affiché dans le catalogue V7 (regroupement ergonomique)
 let catalogueV7 = null;          // GET /api/v7/catalogue-competences (chargé une fois)
 let profilsDemo = [];            // GET /api/v7/profils-demo : les 10 profils fictifs du banc de comparaison
+let chargeDepuis = null;
+let invaliderCourant = () => {}; // fonction d'invalidation du formulaire affiché         // « code:révision » du profil de démonstration repris dans le formulaire
+
+// Reprend le profil de démonstration actif (métier, région, contrat, compétences) quand il a changé depuis la
+// dernière reprise ; une saisie en cours sur le même profil n'est jamais écrasée.
+function reprendreProfil() {
+  const pa = profilDemoActif();
+  const cle = `${pa.code}:${pa.rev}`;
+  if (chargeDepuis === cle) return false;
+  chargeDepuis = cle;
+  profilMemoire = { metier: pa.metier || "", region: pa.region || "", contrat: pa.contrat || "", competences: [] };
+  resultatMemoire = null;
+  competencesV7.clear();
+  for (const [sid, lib] of pa.competences) competencesV7.set(sid, lib);
+  secteurMemoire = pa.secteur || secteurMemoire;
+  moteurMemoire = "v7";
+  return true;
+}
+
+function blocProfil() {
+  const pa = profilDemoActif();
+  const etatCv = pa.competences_source === "cv" ? "CV analysé par l'extraction V7" : pa.competences_source === "modifiee" ? "Compétences modifiées par vous" : "Analyse du CV en cours…";
+  return html`<section class="carte profil-matching" aria-labelledby="t-profil-m">
+    <span class="avatar avatar-grand" aria-hidden="true">${initiales(pa)}</span>
+    <div class="pile-s"><h2 id="t-profil-m" class="profil-nom">${nomAffiche(pa)}</h2><p class="texte-2">${[pa.titre, pa.ville || pa.region].filter(Boolean).join(" · ")}</p>
+      <span class="badge badge-sans-point badge-demo">Profil de démonstration</span></div>
+    <div class="pile-s profil-cv"><span>${pa.fichier}</span><span class="petit" id="m-profil-etat">${etatCv} · ${pa.competences.length} compétence${pa.competences.length > 1 ? "s" : ""}</span></div>
+    <div class="ligne"><button type="button" class="bouton bouton-secondaire" id="m-enregistrer-profil">Enregistrer ma sélection dans mon profil</button>
+      <a class="bouton bouton-secondaire" href="#/candidat/profil">Changer de profil</a></div>
+  </section>`;
+}
 
 export async function afficher(ctx) {
   const metier = ctx.query.get("metier")?.slice(0, 100);
+  reprendreProfil();
   if (metier && metier !== profilMemoire?.metier) {
     profilMemoire = { ...profilMemoire, metier };
     resultatMemoire = null;
   }
   monter(ctx.app, gabaritAppli({ espace: "candidat", actif: "#/matching", fil: [["Candidat", "#/candidat"], ["Mon matching"]] }, html`
     <header><span class="surtitre">Mon matching</span><h1>Quelles offres vous <span class="accent">correspondent</span> ?</h1>
-      <p class="intro">Indiquez le métier souhaité, vos compétences et vos préférences. Cochez les conditions indispensables. Moteur enrichi V7.3.1 par défaut ; le moteur standard V6 reste disponible.</p></header>
+      <p class="intro">Ajustez vos compétences pour trouver les offres qui vous correspondent. Le formulaire part de votre profil ; cochez les conditions indispensables. Moteur enrichi V7.3.1 par défaut ; le moteur standard V6 reste disponible.</p></header>
+    <div id="zone-profil">${blocProfil()}</div>
     <div class="matching-mise">
       <section class="carte" aria-labelledby="t-criteres"><h2 id="t-criteres">Mes critères</h2><div id="zone-form">${zoneChargement("Chargement du formulaire…", "liste", 6)}</div></section>
       <section aria-labelledby="t-reco" class="pile"><h2 id="t-reco">Mes recommandations</h2>
@@ -33,6 +70,8 @@ export async function afficher(ctx) {
     </div>`));
   await formulaire(ctx);
   if (resultatMemoire && ctx.actuelle()) afficherResultats(resultatMemoire);
+  completerProfil(ctx);
+  if (ctx.query.get("lancer") === "1" && ctx.actuelle()) lancerDepuisProfil(ctx);
   return "Mon matching";
 }
 
@@ -52,6 +91,7 @@ async function formulaire(ctx) {
   const coche = (b) => (b ? html`checked` : "");
   const idErr = idUnique("err");
   monter(zone, html`<form id="form-matching" class="pile" novalidate aria-describedby="${idErr}">
+    <details class="demo-profils-details"><summary class="petit"><strong>Autres profils fictifs du banc d'essai</strong> (10 profils, 4 CV)</summary>
     <fieldset class="pile-s demo-profils"><legend>Tester avec un profil fictif</legend>
       <p class="aide">Profils et CV fictifs du banc de comparaison et de l'évaluation : aucune personne réelle. Ils utilisent le moteur enrichi V7.3.1.</p>
       <div class="champ"><label for="m-demo-profil">Profil saisi · 10 secteurs</label>
@@ -62,7 +102,7 @@ async function formulaire(ctx) {
         <div class="ligne ligne-demo"><select id="m-demo-cv" aria-describedby="m-demo-cv-aide"><option value="">Choisir un CV…</option></select>
           <button type="button" class="bouton bouton-secondaire" id="m-demo-analyser">Analyser</button></div>
         <span class="aide" id="m-demo-cv-aide">Lecture réelle du fichier par l'extraction V7 : propositions à vérifier, comme pour votre CV.</span></div>
-      <p class="petit" id="m-demo-etat" role="status" aria-live="polite"></p></fieldset>
+      <p class="petit" id="m-demo-etat" role="status" aria-live="polite"></p></fieldset></details>
     <fieldset class="pile-s cv-import"><legend>Partir de mon CV <span class="petit texte-2">(facultatif)</span></legend>
       <p class="aide" id="${id("cv")}-aide">PDF texte, DOCX ou TXT, 2 Mo au plus. Le fichier est lu en mémoire par le serveur WORKREPÈRE de cet ordinateur : ni envoyé ailleurs, ni conservé. Vous vérifiez chaque proposition avant le calcul.</p>
       <div class="ligne"><input type="file" id="${id("cv")}" name="cv" accept=".pdf,.docx,.txt" aria-describedby="${id("cv")}-aide">
@@ -77,18 +117,20 @@ async function formulaire(ctx) {
       <span class="aide" id="${id("metier")}-aide">Comparé aux mots de l'intitulé et du métier de l'annonce.</span></div>
     <fieldset class="pile-s comp-v7" id="m-comp-v7" ${moteurMemoire === "v7" ? "" : html`hidden`}><legend>Mes compétences <span class="petit texte-2">(référentiel enrichi)</span></legend>
       <p class="petit" id="m-v7-etat" role="status" aria-live="polite"></p>
-      <div class="ligne-entre"><p class="petit" id="m-v7-compteur" aria-live="polite"><strong>0 compétence sélectionnée</strong></p>
-        <button type="button" class="bouton bouton-discret petit" id="m-v7-vider">Réinitialiser la sélection</button></div>
-      <div id="m-v7-choisies"></div>
+      <div class="champ"><label for="m-v7-secteurs">Secteur professionnel</label>
+        <select id="m-v7-secteurs" aria-describedby="m-v7-secteurs-aide"><option value="">Chargement des secteurs…</option></select>
+        <span class="aide" id="m-v7-secteurs-aide">Les suggestions changent avec le secteur. Une compétence compte dans le matching quel que soit son secteur.</span></div>
       <div class="champ"><label for="${id("q7")}">Rechercher une compétence</label>
         <input id="${id("q7")}" name="q7" autocomplete="off" maxlength="60" placeholder="ex. comptabilité, Python, perfusion" role="combobox" aria-autocomplete="list" aria-controls="m-q7-res" aria-expanded="false" aria-describedby="${id("q7")}-aide">
         <span class="aide" id="${id("q7")}-aide">Dans tout le référentiel du moteur (savoirs et savoir-faire ROME, compétences des annonces).</span></div>
       <div id="m-q7-res" aria-live="polite"></div>
-      <div class="pile-s"><p class="petit"><strong>Parcourir par secteur</strong></p>
-        <div class="puces" id="m-v7-secteurs" role="group" aria-label="Secteur affiché"></div>
+      <div class="pile-s"><p class="petit"><strong>Suggestions du secteur</strong></p>
         <div id="m-v7-secteur"></div></div>
       <div class="pile-s"><p class="petit"><strong>Savoir-être</strong> <span class="texte-2">· comptent pour moitié dans le critère compétences</span></p>
         <div id="m-v7-se"></div></div>
+      <div class="pile-s selection-bloc"><div class="ligne-entre"><p class="petit" id="m-v7-compteur" aria-live="polite"><strong>Ma sélection · 0 compétence</strong></p>
+        <button type="button" class="bouton bouton-discret petit" id="m-v7-vider">Réinitialiser</button></div>
+        <div id="m-v7-choisies"></div></div>
       <details class="petit texte-2"><summary>Comment les secteurs sont-ils construits ?</summary><p id="m-v7-methode"></p></details></fieldset>
     <fieldset class="pile-s" id="m-comp-v6" ${moteurMemoire === "v7" ? html`hidden` : ""}><legend>Mes compétences <span class="petit texte-2">(moteur standard V6)</span></legend>
       <p class="aide">Les 22 compétences historiques que le moteur standard sait détecter dans les annonces. Le référentiel complet, par secteur, est celui du moteur enrichi V7.3.1.</p>
@@ -121,7 +163,8 @@ async function formulaire(ctx) {
     monter(document.getElementById("zone-resultats"),
       message({ type: "vide", titre: "Critères modifiés", texte: "Relancez la recherche pour obtenir vos recommandations." }));
   }
-  form.addEventListener("input", (e) => { if (e.target.name !== "q7" && !e.target.id.startsWith("m-demo")) invalider(); });
+  invaliderCourant = invalider;
+  form.addEventListener("input", (e) => { if (e.target.name !== "q7" && !e.target.id.startsWith("m-demo") && e.target.id !== "m-v7-secteurs") invalider(); });
   for (const r of form.querySelectorAll("input[name='moteur']")) r.addEventListener("change", () => {
     appliquerMoteur(r.value, invalider);
     monter(document.getElementById("zone-cv"), "");
@@ -161,6 +204,45 @@ async function formulaire(ctx) {
   document.getElementById("m-cv").addEventListener("click", () => (moteurMemoire === "v7" ? lireCvV7(ctx, form, invalider) : lireCv(ctx, form)));
 }
 
+// Compétences du profil pas encore extraites (premier usage du profil) : extraction V7 réelle du CV fictif, puis reprise.
+async function completerProfil(ctx) {
+  const pa = profilDemoActif();
+  const bouton = document.getElementById("m-enregistrer-profil");
+  if (bouton) bouton.addEventListener("click", () => {
+    definirCompetences([...competencesV7], "modifiee");
+    const form = document.getElementById("form-matching");
+    chargeDepuis = `${profilDemoActif().code}:${profilDemoActif().rev}`;
+    if (form) profilMemoire = { ...profilMemoire, metier: form.elements.metier.value.trim() };
+    monter(document.getElementById("zone-profil"), blocProfil());
+    completerProfil(ctx);
+    annoncer("Sélection enregistrée dans le profil de démonstration.");
+  });
+  if (pa.competences_source) return;
+  try { await assurerCompetences(pa.code); } catch (e) {
+    const z = document.getElementById("m-profil-etat");
+    if (z && ctx.actuelle()) z.textContent = `CV non analysé : ${e.message} Les compétences restent à saisir.`;
+    return;
+  }
+  if (!ctx.actuelle() || !document.getElementById("form-matching")) return;
+  if (competencesV7.size === 0 && chargeDepuis === `${pa.code}:${pa.rev}`) {
+    chargeDepuis = null;
+    reprendreProfil();
+    afficherChoisiesV7(invaliderCourant);
+  }
+  monter(document.getElementById("zone-profil"), blocProfil());
+  completerProfil(ctx);
+}
+
+// « Lancer mes recommandations » (tableau de bord, profil) : calcul direct avec le profil repris.
+async function lancerDepuisProfil(ctx) {
+  const pa = profilDemoActif();
+  if (!pa.competences_source) { try { await assurerCompetences(pa.code); } catch { /* le message reste affiché */ } }
+  if (!ctx.actuelle()) return;
+  if (competencesV7.size === 0) { chargeDepuis = null; reprendreProfil(); afficherChoisiesV7(invaliderCourant); }
+  const form = document.getElementById("form-matching");
+  if (form) form.requestSubmit();
+}
+
 function appliquerMoteur(valeur, invalider) {
   moteurMemoire = valeur;
   const radio = document.querySelector(`input[name='moteur'][value='${valeur}']`);
@@ -186,13 +268,11 @@ async function chargerCatalogueV7(invalider) {
   if (aide) aide.textContent = `Dans tout le référentiel du moteur : ${nombre(catalogueV7.competences_recherchables)} compétences détectables (savoirs et savoir-faire ROME, compétences des annonces).`;
   document.getElementById("m-v7-methode").textContent = `Secteurs : regroupements ergonomiques, pas une nomenclature ; une compétence compte dans le matching quel que soit son secteur. ${catalogueV7.methode}`;
   const secteurs = document.getElementById("m-v7-secteurs");
-  monter(secteurs, html`${catalogueV7.secteurs.map((s) => html`<button type="button" class="chip" data-secteur="${s.code}" aria-pressed="${String(s.code === secteurMemoire)}">${s.libelle}</button>`)}`);
-  secteurs.onclick = (ev) => {
-    const b = ev.target.closest("[data-secteur]");
-    if (!b) return;
-    secteurMemoire = b.dataset.secteur;
-    for (const x of secteurs.querySelectorAll("[data-secteur]")) x.setAttribute("aria-pressed", String(x === b));
+  monter(secteurs, html`${catalogueV7.secteurs.map((s) => html`<option value="${s.code}" ${s.code === secteurMemoire ? html`selected` : ""}>${s.libelle}${s.peu_represente ? " (peu représenté)" : ""}</option>`)}`);
+  secteurs.onchange = () => {
+    secteurMemoire = secteurs.value;
     afficherSecteurV7(invalider);
+    annoncer("Suggestions mises à jour pour le secteur choisi.");
   };
   afficherSecteurV7(invalider);
 }
@@ -336,7 +416,7 @@ function afficherChoisiesV7(invalider) {
   if (!zone) return;
   const n = competencesV7.size;
   const compteur = document.getElementById("m-v7-compteur");
-  if (compteur) monter(compteur, html`<strong>${n} compétence${n > 1 ? "s" : ""} sélectionnée${n > 1 ? "s" : ""}</strong>`);
+  if (compteur) monter(compteur, html`<strong>Ma sélection · ${n} compétence${n > 1 ? "s" : ""}</strong>`);
   const vider = document.getElementById("m-v7-vider");
   if (vider) vider.disabled = !n;
   monter(zone, n ? html`<div class="puces selection-v7">${[...competencesV7].map(([sid, lib]) => html`<button type="button" class="puce puce-acquise puce-retirable" data-retirer="${sid}" aria-label="Retirer ${lib}">${lib}<span aria-hidden="true">×</span></button>`)}</div>`
@@ -481,6 +561,7 @@ async function calculer(ctx, form, idErr) {
   }
   if (!ctx.actuelle() || profilMemoire !== profil) return;
   resultatMemoire = { ...r, v7 };
+  enregistrerRecommandations(r, v7 ? "Enrichi V7.3.1" : "Standard V6");
   afficherResultats(resultatMemoire);
   annoncer(`${r.recommandations.length} recommandation(s) calculée(s).`);
 }
@@ -524,7 +605,7 @@ function carteRecommandation(rec) {
         <p class="petit texte-2">Compatibilité sur les critères connus · ${String(rec.compatibilite).replace(".", ",")}/100. Couverture · ${rec.couverture} %. Score de classement (${String(rec.score_ajuste).replace(".", ",")}/100) = compatibilité × (0,5 + 0,5 × couverture exprimée entre 0 et 1).</p>
       </details>
       ${rec.criteres_non_evaluables.length ? html`<p class="petit texte-2">Non évaluable faute d'information dans l'annonce : ${rec.criteres_non_evaluables.map((c) => CRITERES[c] || c).join(", ")}.</p>` : ""}
-      <div class="ligne"><a class="bouton bouton-secondaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Voir l'offre<span class="visuellement-cache"> ${o.titre || ""}</span></a></div>
+      <div class="ligne"><a class="bouton bouton-secondaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Voir l'offre<span class="visuellement-cache"> ${o.titre || ""}</span></a>${boutonFavori(o)}</div>
     </div>
     <div class="score-bloc">
       ${limite ? html`<strong>Informations limitées</strong>` : html`
@@ -598,7 +679,7 @@ function carteRecommandationV7(rec) {
         <p class="petit">${rec.explication}</p>
         <p class="petit texte-2">Compatibilité sur les critères connus · ${String(rec.compatibilite).replace(".", ",")}/100. Couverture · ${rec.couverture} %. Score de classement · ${String(rec.score_ajuste).replace(".", ",")}/100 (des compétences non vérifiables comptent pour une valeur neutre de 50/100).</p>
       </details>
-      <div class="ligne"><a class="bouton bouton-secondaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Voir l'offre<span class="visuellement-cache"> ${o.titre || ""}</span></a></div>
+      <div class="ligne"><a class="bouton bouton-secondaire" href="#/offres/${encodeURIComponent(o.id_offre)}">Voir l'offre<span class="visuellement-cache"> ${o.titre || ""}</span></a>${boutonFavori(o)}</div>
     </div>
     <div class="score-bloc">
       <span class="petit texte-2">Score de classement</span>

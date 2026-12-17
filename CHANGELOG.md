@@ -26,6 +26,11 @@ La section « Non publié » décrit l'état actuel.
   - interface du moteur enrichi : compétences par secteur (10 regroupements, 185 compétences proposées, secteurs peu représentés signalés), recherche dans les 29 244 compétences détectables, savoir-être, profils et CV fictifs de démonstration (`/api/v7/catalogue-competences`, `/api/v7/profils-demo`, `/api/v7/cv-demo`) ;
   - compétences citées par l'annonce et absentes du profil (`competences_offre_non_declarees`), par modalité, avec compteur concordant avec l'API et indices nominaux séparés, sans effet sur le score ;
   - page d'accueil : photographies en WebP local (licence Unsplash, photographie d'équipe du hero fournie par l'autrice ; crédits dans `site/static/photos/CREDITS.md`), bandeau de chiffres clés alimenté par l'API (annonces du corpus distinctes des annonces actives).
+- Espace candidat de démonstration (site) : tableau de bord personnalisé, Mon profil (4 profils fictifs tirés des CV
+  fictifs, modifiables), Mon CV (consultation et analyse par l'extraction V7), Mes favoris, Mes candidatures (suivi
+  simulé, cinq statuts), Paramètres et aide (fonctionnement, limites, réinitialisation) ; stockage local du navigateur
+  pour ces seules données fictives ; matching repris du profil, sélecteur de secteur en liste déroulante ; mention de
+  disponibilité à confirmer près des boutons de candidature ; rubriques « Bientôt » de l'espace candidat retirées.
 - Évaluation : quatre CV fictifs avec vérités de référence figées, dont un test inédit ; comparaison des moteurs sur 13 profils ; grille d'annotation anonymisée ; analyse de sensibilité du score ; échantillons de contrôle à graine fixe (`docs/preuves_v7/`).
 - Diagnostic de mise en page du rapport Power BI en lecture seule et procédure de finitions (`docs/powerbi_diagnostic_mise_en_page.md`, `docs/powerbi_procedure_finitions.md`).
 - Mise en page du rapport Power BI par script reproductible et idempotent (`powerbi/mise_en_page.py`, option `--verifier`) : grille commune, en-tête par page, thème WORKREPÈRE, titres et sous-titres de méthode, libellés et largeurs de colonnes, filtres « non vide » sur deux visuels ; modèle sémantique inchangé ; test dédié (`tests/test_powerbi_mise_en_page.py`).
