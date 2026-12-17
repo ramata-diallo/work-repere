@@ -31,6 +31,20 @@ Le fichier contrôlé occupe 3 755 481 octets. Son SHA-256 est
 `735d0443b799b4c18c145055f87244a355a48b6286ee98ddbab272491d9792e0`.
 Les modalités d'installation sont décrites dans le [README](../README.md#installer-le-référentiel-bmo-2026).
 
+## Ressources du site web (16/12/2026)
+
+Téléchargées une seule fois depuis les sources officielles, servies localement par le site (aucun appel externe à
+l'utilisation). Empreintes SHA-256 dans `site/README.md`.
+
+| Ressource | Producteur | Source officielle | Licence | Version | Emplacement |
+| --- | --- | --- | --- | --- | --- |
+| Police Inter, `InterVariable.woff2` | The Inter Project Authors | dépôt `rsms/inter`, étiquette `v4.1` | SIL Open Font License 1.1 (`site/static/fonts/LICENCE-Inter.txt`) | 4.1 | `site/static/fonts/` |
+| Police Manrope, `Manrope[wght].woff2` (renommée `Manrope-variable.woff2`) | The Manrope Project Authors | dépôt `googlefonts/manrope`, commit `468c0dbe38efa331b80bfe9448256abe27be44c3` (dépôt d'origine indiqué par Google Fonts) | SIL Open Font License 1.1 (`site/static/fonts/LICENCE-Manrope.txt`) | police variable 200–800 | `site/static/fonts/` |
+| Contours administratifs des régions, `regions-1000m.geojson` | Etalab (contours issus de l'IGN) | etalab-datasets.geo.data.gouv.fr, « contours-administratifs », édition 2025 | Licence Ouverte 2.0 | 2025, simplification 1 000 m | copie non versionnée `data/referentiels/contours/` ; tracés dérivés versionnés dans `site/static/js/carte-regions.js` |
+
+Les 18 régions de la carte correspondent exactement aux valeurs `region` des offres. Les collectivités d'outre-mer et la
+Nouvelle-Calédonie (codes 975, 977, 978, 986, 987, 988 dans le corpus) ne sont pas des régions et ne sont pas tracées.
+
 ## Référentiels métiers : inventaire et exploitation (14/12/2026)
 
 ### Intégrité
@@ -52,7 +66,7 @@ Les deux versions du ROME ne se contredisent pas : le classeur et l'archive déc
 | Information (archive v62) | Volume | Collection `rome_fiches` | API | Streamlit | Power BI |
 | --- | ---: | --- | --- | --- | --- |
 | Fiches : code, libellé, domaine professionnel | 1 923 | oui | oui (`/api/metiers-rome/{code}`) | libellé seulement | code et libellé (`MetierROME`, offres) |
-| Appellations | 14 330 | libellés par fiche (doublons de libellé fusionnés : 14 325) | non | non | non |
+| Appellations | 14 330 | libellés par fiche (doublons de libellé fusionnés : 14 325) | oui (`/api/metiers-rome/{code}/appellations`, recherche `/api/metiers-rome?q=`) | non | non |
 | Définition, accès au métier | 1 923 | oui | oui | non | non |
 | Savoir-faire (dont cœur de métier), savoirs, savoir-être | 60 517 / 40 715 / 6 343 rattachements | oui | oui | non | non |
 | Contextes de travail | 17 335 rattachements | oui | oui | non | non |
@@ -68,6 +82,22 @@ l'employeur, et il est consultable par code de fiche sans qu'aucune offre ne por
 `data/sample/offres_sample.csv` et `data/sample/site_partenaire_demo.csv` sont générés par
 `data/sample/generer_echantillon.py` (voir `data/sample/README.md`). Ils ne proviennent d'aucune source externe
 et ne servent à aucun résultat d'analyse.
+
+## Sources étudiées et sources du corpus final
+
+Cinq fournisseurs d'offres ont été étudiés ; trois alimentent le corpus MongoDB final (`offres`, 340 311 offres).
+Aucune donnée n'a été modifiée pour rapprocher ces deux périmètres.
+
+| Source étudiée | Dans le corpus final | Offres | Rôle réel dans le projet |
+| --- | --- | ---: | --- |
+| Choisir le Service Public (fichier data.gouv.fr) | oui | 327 400 | offres de la fonction publique |
+| La Bonne Alternance (export) | oui | 12 767 | offres d'alternance, code ROME natif |
+| Région Île-de-France (fichier open data) | oui | 144 | offres régionales |
+| France Travail | non, pour les offres | 0 | l'API Offres d'emploi v2 n'est pas ouverte à l'application (`invalid_scope`) ; France Travail fournit en revanche les référentiels (ROME v62, BMO 2026) et les prédictions ROMEO utilisées pour l'enrichissement ROME |
+| Adzuna | non | 0 | accès vérifié par un seul appel ; aucune collecte (quota limité, conditions d'affichage à respecter) |
+
+Formulation à retenir : « cinq sources étudiées, trois sources d'offres dans le corpus final, France Travail utilisée
+pour ses référentiels ».
 
 ## API
 

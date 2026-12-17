@@ -5,6 +5,14 @@ Accessible à tous les candidats (étudiants, débutants, personnes en reconvers
 
 Projet de fin d'études — Mastère Data Engineer, Digital School of Paris — Ramata Diallo, 2026.
 
+## Démarrer le site sous Windows
+
+Double-cliquez sur **WORKREPÈRE** sur le Bureau ou sur **WORKREPERE.bat** à la racine du projet. MongoDB doit être démarré et les offres déjà chargées. Le navigateur s’ouvre sur [WORKREPÈRE](http://127.0.0.1:8080) après vérification de l’API et du site.
+
+Gardez la fenêtre du lanceur ouverte. Pour arrêter le site et l’API, revenez dans cette fenêtre et appuyez sur **Entrée**. Un deuxième double-clic rouvre le site sans démarrer de serveurs supplémentaires.
+
+Consultez le [guide du site](site/README.md#lancement-local) pour les prérequis, les conflits de ports et la création du raccourci sur un autre ordinateur.
+
 ## Architecture
 
 ```
@@ -68,6 +76,13 @@ python run_pipeline.py --from kpi      # reprendre à une étape
 python run_pipeline.py --sample --skip-load   # démo sur l'échantillon fictif
 ```
 
+4. Construire l'index du matching V7 expérimental (fichier dérivé, environ 4 min, reproductible ; voir
+   `docs/matching_v7.md`). Sans cet index, la V7 répond 503 et la V6 reste utilisable :
+
+```bash
+python construire_index_v7.py              # écrit data/processed/v7 et son manifeste
+```
+
 ### Installer le référentiel BMO 2026
 
 Pour reproduire la déduction des régions de Choisir le Service Public, récupérer séparément
@@ -93,6 +108,18 @@ principale du ROME de France Travail (**261014-rome_arboprincipale-octobre-2026.
 `Downloads` ou désignée par `WR_ROME_FILE`. Le classeur reste hors de `data/raw`. Sans lui, le pipeline le
 signale et laisse `metier_rome` vide ; un classeur dont la structure ne correspond pas à sa feuille
 « Définition » arrête le traitement.
+
+L'enrichissement ROME et l'index V7 lisent aussi l'archive CSV complète du ROME 4.0 (**RefRomeCsv.zip**, version 62,
+France Travail, Licence Ouverte), non versionnée : l'extraire dans `data/referentiels/rome_v62_2026-10/RefRomeCsv/`
+(le fichier `version.txt` de l'archive doit être présent) ou désigner le dossier par `WR_ROME_CSV_DIR`. Provenance et
+empreintes : `docs/sources_donnees.md`.
+
+### Données non versionnées et reconstruction
+
+Le dépôt ne contient ni les données brutes (`data/raw/`), ni les données produites (`data/processed/`, dont l'index
+V7), ni les référentiels téléchargés (`data/referentiels/`). Pour reconstruire : déposer les sources (voir
+`docs/sources_donnees.md`), lancer `python run_pipeline.py` (MongoDB démarré, `.env` renseigné), puis
+`python construire_index_v7.py`. Les tests n'ont besoin d'aucune de ces données.
 
 ### Collecter l'export La Bonne Alternance
 
@@ -145,7 +172,11 @@ Si MongoDB est indisponible ou vide, l'interface indique qu'elle utilise l'expor
 python -m pytest
 ```
 
-Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, source Choisir le Service Public (dates, référentiel département–région BMO, catégories, offres fragmentées), lecture par morceaux, chargement par lots, requêtes, indicateurs et pagination de l'interface, source La Bonne Alternance (lecture en flux, classement des objets, adresses, statut à la date du fichier, masquage des coordonnées, liens, annonces similaires, référentiel ROME), collecte sans réseau, complétude des champs sans objet, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme. La suite compte 122 tests.
+Les tests couvrent : lecture de plusieurs sources, adaptateurs par source, règles de nettoyage (salaires, contrats, titres, villes, dates), identifiant stable, doublons entre sources, complétude des indicateurs (valeurs collectées et déduites), signalement des octets illisibles et des dates illisibles, rapport d'exploration, extraction des compétences, source Choisir le Service Public (dates, référentiel département–région BMO, catégories, offres fragmentées), lecture par morceaux, chargement par lots, requêtes, indicateurs et pagination de l'interface, source La Bonne Alternance (lecture en flux, classement des objets, adresses, statut à la date du fichier, masquage des coordonnées, liens, annonces similaires, référentiel ROME), collecte sans réseau, complétude des champs sans objet, pipeline de bout en bout sur `data/sample` et lecture de secours de la plateforme, ainsi que le matching V6 et V7,
+la lecture des CV, l'API et le projet Power BI. Résultats : 392 tests réussis sur le poste de développement ;
+391 réussis et 1 ignoré dans un environnement sans parseur Microsoft TMDL (Power BI Desktop absent). Sur un clone
+neuf, deux tests de non-régression Power BI sont ignorés car ils comparent à une sauvegarde locale non versionnée
+(`powerbi/sauvegardes/`).
 
 Les règles de nettoyage sont détaillées dans `docs/regles_nettoyage.md`.
 

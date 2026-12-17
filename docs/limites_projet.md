@@ -7,7 +7,7 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 
 | Élément | État |
 | --- | --- |
-| Tests automatisés | 122 tests réussis sous Windows avec Python 3.14 (27/11/2026). |
+| Tests automatisés | Résultat historique du 27/11/2026 : 122 tests réussis sous Windows avec Python 3.14. 392 tests réussis sur le poste de développement (17/12/2026). 391 tests réussis et un test ignoré dans l'environnement isolé de l'audit indépendant, en raison de l'indisponibilité du parseur Microsoft TMDL. |
 | Rapports d'exploration séparés (démonstration / réel) | Vérifié : `data/processed/sample/exploration.md` et `data/processed/exploration.md` régénérés sans s'écraser |
 | Nettoyage exécuté une seule fois par lancement | Vérifié : l'exploration n'appelle plus le nettoyage (test) ; offres propres, doublons et KPI identiques à ceux d'avant la modification (démonstration et réel) |
 | Signalement des octets illisibles et des dates illisibles | Vérifié par tests ; sur les fichiers actuels : 0 octet illisible, 0 date illisible |
@@ -24,9 +24,32 @@ Il est mis à jour à chaque version (voir `CHANGELOG.md`).
 | La Bonne Alternance (export du 26/11/2026) | Intégrée dans la base principale `work_repere` après vérification en environnement isolé : 395 006 objets → 12 767 offres (382 239 recruteurs potentiels non chargés, 0 objet ambigu) ; 340 311 offres au total, identifiants uniques ; base principale identique document par document à l'environnement isolé validé et exports identiques ; contrôle indépendant brut / propres / MongoDB sans écart sur les champs collectés ; idempotence vérifiée (0 insertion, 0 modification, même empreinte) ; sources précédentes inchangées (327 544 offres, aucune valeur différente) ; démonstration intacte. Sauvegarde préalable de la collection et des exports, vérifiée par effectif et empreinte. |
 | Choisir le Service Public (fichier de 145 Mo) | Vérifié sur 330 820 lignes → 327 400 offres. Ont été comptées 3 420 lignes d'offres fragmentées, identiques sur les champs retenus, retirées et tracées. |
 | Enrichissement ROME | Intégré dans la base principale `work_repere` et les exports, révisé le 14/12/2026 après une relecture indépendante, puis sécurisé le 15/12/2026 après une contre-vérification : 16 834 offres reçoivent un code ROME déduit (CSP 16 828, Région IDF 6), contre 41 772 après la révision et 123 068 au départ ; les 12 767 codes natifs de La Bonne Alternance sont inchangés ; 0 offre avec les deux codes. Contrôles de la révision : essai isolé, toutes les colonnes historiques identiques par identifiant (export et MongoDB, `_id` compris), seules les offres des libellés retirés ou abaissés modifiées, moteur de recommandation identique, relance sans effet. Sauvegardes de l'état d'avant ROME et de l'état avant révision, vérifiées par empreinte ; procédure de restauration documentée. |
-| Tableau de bord Power BI | Projet PBIP/TMDL validé le 08/12/2026 : parseur Microsoft, ouverture et actualisation dans Power BI Desktop, concordance de 926 indicateurs avec le Parquet et MongoDB (0 écart), contre-vérification indépendante. Vérification visuelle et fonctionnelle le 09/12/2026 : 5 pages accessibles, cartes de dates affichées, filtres combinés opérationnels ; améliorations de présentation reportées (`powerbi/README.md`). |
+| Tableau de bord Power BI | Projet PBIP/TMDL validé le 08/12/2026 : parseur Microsoft, ouverture et actualisation dans Power BI Desktop, concordance de 926 indicateurs avec le Parquet et MongoDB (0 écart), contre-vérification indépendante. Vérification visuelle et fonctionnelle le 09/12/2026 : 5 pages accessibles, cartes de dates affichées, filtres combinés opérationnels. Finitions de présentation appliquées par script (`powerbi/mise_en_page.py`) et vérifiées à l'écran sur les 6 pages : 0 chevauchement, titres et sous-titres de méthode, thème WORKREPÈRE ; restent facultatifs l'axe de la courbe mensuelle (défilement), le segment « Statut » tronqué et le texte de remplacement des visuels (`docs/powerbi_procedure_finitions.md`). Les compétences du rapport viennent du dictionnaire historique de 22 compétences, pas du moteur V7. Accessibilité améliorée, sans conformité complète revendiquée. |
 
 ## Limites connues
+
+### Site web
+
+- Le site est une démonstration locale : pas d'authentification, pas de comptes, pas de candidatures réelles ; l'espace
+  employeur affiche des données fictives étiquetées.
+- Le statut d'une offre est observé à la date de référence de chaque source : « Active à la date source » ne signifie
+  pas disponible aujourd'hui. « Hors période » regroupe les publications terminées et les 37 publications non encore
+  commencées à cette date.
+- Couverture du contrat : 11,3 % des offres ; la répartition des contrats est calculée parmi les offres au contrat connu
+  seulement, jamais sur tout le corpus.
+- La carte ne montre pas les offres sans région (4 555), dont 486 offres de collectivités d'outre-mer, qui ne sont pas
+  des régions. Les cartouches d'outre-mer sont à des échelles différentes de la métropole.
+- Les départements sont affichés par code : aucun référentiel local ne fournit leurs noms.
+- Les captures de recette et la comparaison aux maquettes ne valent pas audit d'accessibilité : aucune conformité
+  RGAA ou WCAG n'est déclarée.
+- Lecture du CV : PDF texte à polices standard, DOCX et TXT seulement ; un PDF scanné, protégé ou à polices composites
+  (fréquent pour les CV exportés par certains traitements de texte) est refusé et la saisie manuelle est proposée. Le
+  métier n'est proposé que s'il correspond exactement à une appellation ROME. Formation et expérience sont affichées
+  pour contrôle mais ne sont pas des critères du moteur. Évaluation : un seul CV fictif (12 compétences sur 12) et des
+  cas de robustesse synthétiques ; aucune mesure sur de vrais CV.
+- Matching : les compétences comparées restent les 22 du dictionnaire des annonces ; le lexique de 73 notions n'est
+  pas utilisé dans le score (il faudrait recalculer les compétences des offres). Aucune vérité terrain : la comparaison
+  des variantes repose sur un repère lexical automatique, pas sur une Precision@5.
 
 ### Mesures de performance
 
@@ -205,3 +228,104 @@ Leur intégration demandera une règle de lecture, des tests et une nouvelle non
 - Les graphiques en barres sont triés par ordre alphabétique et non par valeur décroissante.
 - La traduction automatique du navigateur peut modifier les libellés (ex. « TRAVAILREPÈRE ») : à désactiver pour la page.
 - Au lancement, Streamlit affiche un avertissement de compatibilité entre les bibliothèques uvicorn et websockets ; il ne concerne qu'un usage derrière un serveur intermédiaire et n'a pas d'effet en local.
+
+### Matching V7 (expérimental)
+
+- La V7 est sélectionnée par défaut dans l'interface, la V6 restant disponible. Aucune évaluation humaine indépendante de la pertinence de ses recommandations
+  n'a été faite : les indicateurs automatiques (critères respectés, correspondance lexicale, compétences observées) ne
+  mesurent pas la pertinence. La grille anonymisée `docs/preuves_v7/grille_annotation.csv` attend une annotation.
+- Secteur Enseignement peu représenté : 20 annonces seulement portent des compétences observées (codes ROME K21),
+  contre 113 à 2 079 pour les autres regroupements. L'interface le signale ; ses compétences proposées viennent des
+  fiches ROME du secteur, sans classement par usage. Aucune donnée ni règle n'a été ajoutée pour l'enrichir, et
+  quelques propositions issues des fiches restent génériques (par exemple « Enrichir une base de données »).
+- Catalogue par secteur : quelques propositions incongrues restent visibles, par exemple « Démarche de Soins Infirmiers
+  (DSI) » dans le secteur Data (sigle ambigu reconnu par l'extraction). Elles ne sont pas corrigées : le référentiel
+  et les règles d'extraction sont figés.
+- Le script `notebooks/v7/comparer_variantes.py` importe un laboratoire de l'audit indépendant (`notebooks/matching_lab/`)
+  conservé hors du dépôt : la grille d'annotation publiée n'est pas régénérable depuis le seul dépôt ; les tests n'en
+  dépendent pas.
+- L'extraction est à base de règles :
+  - elle ne reconnaît que les formulations prévues : rappel de 0,375 sur le CV inédit (chauffeur livreur),
+    0,76 sur les trois CV ayant servi au réglage ;
+  - l'évaluation porte sur quatre CV fictifs : aucune généralisation statistique n'est possible.
+- Les négations sont traitées dans la proposition, avec une portée limitée. Sur le corpus, 23 occurrences sont jugées
+  non exigées ; leur relecture est assistée et non indépendante. Des formulations rares peuvent échapper aux règles.
+- Les formes nominales des savoir-faire (« prélèvement sanguin ») sont des indices et non des mentions explicites :
+  crédit partiel, jamais lues dans un intitulé de poste.
+- Une compétence de la fiche ROME décrit le métier, pas l'exigence de l'employeur : crédit partiel, affichée séparément.
+- Sans métier, la présélection est limitée à 20 000 offres avant filtres.
+- **Anomalie connue, non corrigée** (le moteur n'est pas modifié pendant la contre-expertise) : sans métier, la liste
+  des offres trouvées par les compétences est coupée à 20 000 identifiants (`ids[:LIMITE_V7]`, `src/v7/moteur.py`) après
+  un tri **alphabétique** des identifiants, sans signalement à l'utilisateur. Les identifiants commencent par le nom de
+  la source (`choisir_service_public:` avant `la_bonne_alternance:` et `region_idf:`) : quand plus de 20 000 offres
+  correspondent, celles de La Bonne Alternance et de la Région Île-de-France peuvent être exclues. Le second plafond
+  (requête triée par date) est, lui, signalé (« présélection plafonnée »).
+- Annonces similaires : 4 981 offres de La Bonne Alternance (39,0 % de la source) appartiennent à 1 367 groupes d'annonces similaires ; le regroupement analytique réduit le décompte de 3 614 unités (28,3 % des offres de la source).
+  Les doublons exacts sont supprimés dans le pipeline ; les annonces similaires sont conservées (traçabilité) et
+  seulement regroupées dans les indicateurs. Le matching ne les regroupe pas : plusieurs offres d'un même groupe
+  peuvent apparaître dans un même top 5.
+- Évaluation de l'extraction sur CV : les compétences « neutres » (plausibles mais absentes de la vérité de référence)
+  sont exclues des métriques ; certaines règles de neutralisation sont larges (« conduite » neutralise « Conduite poids
+  lourd » pour le CV 04). Les CV 01 à 03 ont servi au réglage des règles ; le CV 04 a été évalué avec une vérité figée
+  avant exécution (empreintes dans `docs/preuves_v7/cv04_fige_avant_evaluation.sha256`). Quatre CV fictifs ne
+  permettent aucune généralisation statistique.
+- Une compétence citée comme souhaitée ou facultative reçoit un crédit complet dans la part du profil : la composante
+  compétences peut être surévaluée. La pertinence des recommandations n'a pas été validée par une annotation humaine
+  indépendante.
+- Les pondérations (35/35/20/10) et le maximum entre part du profil et part de l'annonce sont des choix heuristiques,
+  non appris et non validés par une annotation humaine.
+- L'index V7 se charge en mémoire (environ 10 s au démarrage, préchargé par le lanceur). Il doit être reconstruit après
+  toute modification des offres préparées (`py construire_index_v7.py`, environ 4 min) ; un index obsolète est refusé.
+  L'audit indépendant a observé une fois un chargement de 19,82 s sous charge : ce n'est ni un maximum garanti ni une
+  médiane.
+
+### Réserves précisées par l'audit indépendant (17/12/2026)
+
+**Données**
+- Corpus historique (instantanés de novembre 2026), non représentatif du marché national : 96,2 % des offres viennent
+  de Choisir le Service Public.
+- 19 973 offres ont une description ; 320 338 n'en ont pas (dont 303 688 sans description ni code ROME).
+- Aucune valeur salariale positive exploitable.
+- Statut à la date de référence de chaque source : 45 413 offres actives, 277 459 hors période à la date de référence,
+  17 439 au statut inconnu. Aucune disponibilité actuelle n'en est déduite.
+- Sur les 4 981 annonces similaires, 3 369 ont une description identique et 1 612 appartiennent à des groupes aux
+  descriptions différentes.
+
+**NLP et référentiel**
+- Volumes distincts : 35 239 notions canoniques, 29 244 détectables, 41 820 alias (dont 14 775 formes nominales),
+  3 329 notions réellement observées dans le corpus (120 330 couples offre-notion).
+- Couverture n'est pas précision : 18 028 descriptions sur 19 973 contiennent au moins une détection V7 (12 282 en V6) ;
+  aucune précision n'est mesurée sur le corpus. 33 850 des 51 878 offres enrichies le sont par leur seul intitulé.
+- Savoir-être : les 6 343 relations sources renvoient à 16 macro-compétences exclues ; le moteur ne compte que
+  4 notions de savoir-être (détail : `docs/matching_v7.md`).
+- Formulations encore mal traitées : « Python exclu » reste positif ; « travail en equipe » sans accent et « C++ » isolé
+  ne sont pas reconnus ; « R » isolé est ambigu ; synonymes absents (ETL, Airflow, PostgreSQL dans les CV de test).
+  Le métier infirmier n'est pas reconnu automatiquement dans le CV 02.
+- Le F1 dépend de la convention d'évaluation : 85,4 % et 52,2 % (convention du projet) contre 72,9 % et 32,0 %
+  (protocole indépendant initial) sur les CV 01 à 03 et le CV 04 (détail : `docs/matching_v7.md`).
+
+**Matching et scoring**
+- Le maximum entre part du profil et part de l'annonce et le crédit complet des compétences facultatives peuvent
+  surestimer le score : une compétence obligatoire manquante peut coexister avec un score de 100/100 (Python seul
+  face à une annonce exigeant Python et SQL). Le score est un indicateur heuristique de compatibilité, pas une
+  probabilité de recrutement.
+- Interface V7 : les compétences demandées par l'annonce et absentes du profil ne sont pas listées (la réponse V7
+  ne contient pas ce champ) ; seule la V6 les affiche. Perspective : les ajouter à la réponse et à l'écran.
+
+- **Présélection et troncature (mesures de l'audit indépendant)** — deux mécanismes distincts :
+1. *Récupération incomplète* : la requête de présélection ne récupère pas toutes les offres que le classement
+   accepterait (par exemple une offre rattachée seulement par sa fiche ROME). Sur 32 scénarios (16 par moteur) comparés
+   à une recherche exhaustive, 29 listes sont identiques, dont 2 listes vides dans les deux configurations ; les
+   3 listes différentes concernent des scénarios **sans** troncature signalée, avec des offres admissibles non
+   récupérées. Les 3 scénarios V6 qui atteignent le plafond de 5 000 offres gardent un top 5 identique.
+2. *Troncature par le plafond* : test de stress réalisé après le gel du protocole, sur les 40 compétences spécifiques les
+   plus fréquentes (24 419 identifiants candidats). La coupe à 20 000 conserve 15 022 offres de Choisir le Service
+   Public, 4 978 de La Bonne Alternance et aucune de la Région Île-de-France. Sans la coupe : 2 recommandations sur 5
+   remplacées sans contrainte, 3 sur 5 avec l'alternance obligatoire ; meilleur score 100 avant et après ; aucune alerte.
+   Ce test démontre un biais possible, sans en estimer la fréquence en conditions réelles.
+
+Formulation à employer : « les cinq meilleures recommandations parmi les offres examinées », jamais « les cinq
+meilleures offres du corpus ».
+- Perspectives (non réalisées) : appliquer les contraintes obligatoires avant la limitation ; supprimer ou réviser
+  le plafond silencieux ; récupérer par lots ; signaler les résultats potentiellement incomplets ; évaluer la
+  pertinence métier par une annotation humaine indépendante.

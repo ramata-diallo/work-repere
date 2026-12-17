@@ -17,6 +17,25 @@ La section « Non publié » décrit l'état actuel.
 ## [Non publié]
 
 ### Ajouté
+- Matching V7 expérimental (`src/v7/`, `construire_index_v7.py`, `docs/matching_v7.md`) :
+  - référentiel canonique de 35 239 notions (22 compétences historiques, 51 règles du lexique, savoirs et compétences ROME v62) ;
+  - extraction à base de règles commune aux offres et aux CV (alias, contexte, modalités exigée, souhaitée, facultative, non exigée) ;
+  - index Parquet dérivé et reproductible avec manifeste ;
+  - routes `/api/matching/v7`, `/api/profil/cv/v7`, `/api/v7/competences`, `/api/v7/etat` ;
+  - choix du moteur sur la page de matching : moteur enrichi V7.3.1 par défaut, moteur standard V6 (historique) disponible ;
+  - interface du moteur enrichi : compétences par secteur (10 regroupements, 185 compétences proposées, secteurs peu représentés signalés), recherche dans les 29 244 compétences détectables, savoir-être, profils et CV fictifs de démonstration (`/api/v7/catalogue-competences`, `/api/v7/profils-demo`, `/api/v7/cv-demo`) ;
+  - compétences citées par l'annonce et absentes du profil (`competences_offre_non_declarees`), par modalité, avec compteur concordant avec l'API et indices nominaux séparés, sans effet sur le score ;
+  - page d'accueil : photographies en WebP local (licence Unsplash, photographie d'équipe du hero fournie par l'autrice ; crédits dans `site/static/photos/CREDITS.md`), bandeau de chiffres clés alimenté par l'API (annonces du corpus distinctes des annonces actives).
+- Évaluation : quatre CV fictifs avec vérités de référence figées, dont un test inédit ; comparaison des moteurs sur 13 profils ; grille d'annotation anonymisée ; analyse de sensibilité du score ; échantillons de contrôle à graine fixe (`docs/preuves_v7/`).
+- Diagnostic de mise en page du rapport Power BI en lecture seule et procédure de finitions (`docs/powerbi_diagnostic_mise_en_page.md`, `docs/powerbi_procedure_finitions.md`).
+- Mise en page du rapport Power BI par script reproductible et idempotent (`powerbi/mise_en_page.py`, option `--verifier`) : grille commune, en-tête par page, thème WORKREPÈRE, titres et sous-titres de méthode, libellés et largeurs de colonnes, filtres « non vide » sur deux visuels ; modèle sémantique inchangé ; test dédié (`tests/test_powerbi_mise_en_page.py`).
+- Site web (`site/`, HTML, CSS et JavaScript sans construction) branché sur l'API en lecture seule, et script `lancer_site.ps1` (vérification des ports et de MongoDB, contrôle de disponibilité, arrêt des seuls processus lancés).
+- API, routes en lecture seule pour le site : catalogue paginé des 1 923 fiches ROME avec recherche par code, intitulé ou appellation (`/api/metiers-rome`), domaines, appellations d'une fiche, couverture ROME (natif, déduit, global), agrégats par département, par mois complet, par métier (trois nomenclatures séparées) et qualité des champs par source ; tests dédiés (`tests/test_api_extensions.py`) et contrôle de concordance avec les indicateurs validés (`notebooks/controle_api_extensions.py`).
+- Polices Inter et Manrope servies localement (licence SIL OFL) et carte des 18 régions à partir des contours administratifs officiels (`notebooks/generer_carte_regions.py`).
+- Lecture locale d'un CV (PDF texte, DOCX, TXT) et propositions de profil à valider (`POST /api/profil/cv`, `src/cv.py`), sans bibliothèque ni service externe, ni conservation ; bloc « Partir de mon CV » dans la page de matching ; CV fictif et corrigé dans `docs/demo/`.
+- Lexique multisectoriel expérimental de 73 notions (`src/lexique_metiers.py`), utilisé seulement pour proposer des compétences ; laboratoire de comparaison des variantes de classement (`notebooks/matching_lab/`).
+- Lanceur local en double-clic (`WORKREPERE.bat`, `lanceur_local.py`) ; `lancer_site.ps1` l'appelle.
+- Document de preuves et de démonstrations (`docs/preuves_soutenance.md`) ; inventaire des sources étudiées et des sources du corpus final.
 - Filtres Streamlit par source, région, département, versant, compétence et statut à la date du fichier.
 - Script `lancer_demo.ps1` : tests, pipeline de démonstration et interface en une seule commande.
 - Variables `FT_CLIENT_ID`, `FT_CLIENT_SECRET`, `LBA_API_KEY`, `ADZUNA_APP_ID` et `ADZUNA_APP_KEY` dans `.env.example`.
@@ -99,6 +118,18 @@ La section « Non publié » décrit l'état actuel.
 - Contrôle de concordance Power BI étendu à l'enrichissement ROME : 51 indicateurs déclarés dans la table de contrôle (49 produits par la référence Python, hors 2 gardes d'écart) ; fichiers KPI ROME comparés.
 
 ### Corrigé
+- Power BI : six chevauchements de visuels supprimés ; valeurs des cartes affichées en effectifs exacts ; lignes vides (« (Vide) ») retirées du graphique des métiers déduits et du tableau des métiers natifs ; vérificateur de références capable de résoudre les alias de table des filtres de visuel.
+- Site : bouton à libellé long et champ de fichier qui élargissaient la page (fiche métier à 768 px, formulaire de matching à 320 et 390 px) ; puces des extraits d'annonce sorties de la carte de recommandation.
+- Matching V7 (version 7.3.1) :
+  - négations et caractère facultatif pris en compte, y compris pour les règles historiques, avec une portée limitée à la proposition ;
+  - quotités « 0,50 ETP » non lues comme une compétence ;
+  - formes nominales non lues dans les intitulés de poste ;
+  - fiche ROME muette traitée comme une information absente, non comme une incompatibilité ;
+  - compétences répétées comptées une fois (score borné à 100).
+- Lecture des CV : la réponse ne contient plus de texte libre du CV (preuve réduite au terme reconnu ; formations et expériences comptées). Réinitialisation de la page de matching étendue aux propositions du CV et aux réponses tardives.
+- Matching : présélection sur le contrat quand il est le seul critère (21 offres examinées au lieu de 770 pour un CDI), plus de recommandation à score nul, préfixes notés en proportion, région et département contradictoires refusés, collectivités d'outre-mer acceptées, compétences transversales seules insuffisantes sans métier, pluriel et féminin du métier reconnus.
+- Page de matching : résultats invalidés à chaque modification des critères, réponses obsolètes ignorées, bouton Effacer complet.
+- Site : entrées de navigation non disponibles retirées ; champ « Où ? » de l'accueil élargi (texte tronqué).
 - Filtre de neutralisation du chemin Power BI : échec explicite (indexation refusée) si le paramètre `DossierDonnees` a une forme non reconnue ou si un chemin du poste subsiste, au lieu d'un passage silencieux ; plus de dépendance au lanceur `py`.
 - Le filtre Métier et les KPI Streamlit utilisent `metier`. Le champ `titre` est recherché en texte littéral.
 - Les fins de publication CSP absentes, illisibles et incohérentes sont distinguées. Le statut à la date du fichier utilise la première publication, le début par défaut lorsqu'il est renseigné et la fin par défaut.
