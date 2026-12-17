@@ -197,7 +197,7 @@ def test_aucune_route_d_ecriture():
     methodes = {m for route in app.routes for m in getattr(route, "methods", set())}
     assert methodes <= {"GET", "POST", "HEAD"}
     ecritures = [r.path for r in app.routes if "POST" in getattr(r, "methods", set())]
-    assert ecritures == ["/api/matching"]                 # POST = calcul, aucune écriture en base
+    assert sorted(ecritures) == ["/api/matching", "/api/matching/v7", "/api/profil/cv", "/api/profil/cv/v7"]   # POST = calcul en mémoire, aucune écriture en base
 
 
 def test_code_de_l_api_sans_operation_d_ecriture():
