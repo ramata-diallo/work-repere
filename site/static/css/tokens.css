@@ -1,0 +1,68 @@
+/* WORKREPÈRE — design tokens (lot 1). Valeurs de la documentation UX/UI V6, qui fait foi sur Figma.
+   Importé en premier : aucune couleur, police ou rayon ne doit être écrit en dur ailleurs. */
+/* Polices servies localement (aucun appel à un service de polices). Fichiers et licences : static/fonts/ (SIL OFL 1.1).
+   Inter 4.1 (rsms/inter) et Manrope (googlefonts/manrope), en WOFF2 variable ; voir site/README.md pour la provenance. */
+@font-face { font-family: 'Inter'; font-style: normal; font-weight: 100 900; font-display: swap; src: url('../fonts/InterVariable.woff2') format('woff2'); }
+@font-face { font-family: 'Manrope'; font-style: normal; font-weight: 200 800; font-display: swap; src: url('../fonts/Manrope-variable.woff2') format('woff2'); }
+:root {
+  /* Couleurs de marque */
+  --wr-action: #B84920;        /* orange cuivré : actions, liens ; texte blanc 5,2:1 */
+  --wr-action-hover: #813215;
+  --wr-chart: #E97832;         /* mandarine : graphiques, jamais sous du texte blanc (2,9:1) */
+  --wr-pastel: #F4B88C;        /* accent sur fond sombre, barres secondaires, anneau de focus */
+  --wr-abricot: #FBE2D2;       /* sélections, soulignement d'accent */
+  --wr-foret: #142D32;         /* menu, titres, texte principal */
+  --wr-petrole: #0F5C63;       /* données, source CSP, ROME */
+  --wr-petrole-clair: #DCEBEA; /* fond des badges ROME (6,27:1) */
+  --wr-violet-idf: #6D5A8F;    /* source Région Île-de-France uniquement */
+  /* Fonds */
+  --wr-creme: #F5F2EB;         /* site public */
+  --wr-app: #F7F8FA;           /* espaces candidat, explorer, employeur */
+  --wr-carte: #FFFFFF;
+  --wr-bordure: #ECE7DF;
+  --wr-bordure-forte: #CFC8BC;
+  /* Texte */
+  --wr-texte: #142D32;
+  --wr-texte-2: #5B6B70;       /* minimum pour le texte secondaire (5,55:1 sur blanc) */
+  --wr-texte-intro: #3D4F53;
+  /* Menu sombre (contrastes de l'audit) */
+  --wr-menu-rubrique: #7F9894; /* 4,70:1 sur forêt */
+  --wr-menu-lien: #C9D6D3;     /* 9,68:1 */
+  --wr-menu-bientot: #8FA5A2;  /* 5,56:1 */
+  /* Statuts */
+  --wr-succes: #267A63; --wr-succes-texte: #1F6B55; --wr-succes-fond: #E3F1EC;
+  --wr-attention: #AD6800; --wr-attention-texte: #8A5300; --wr-attention-fond: #FBEEDC;
+  --wr-erreur: #B93838; --wr-erreur-fond: #FBEAEA;
+  --wr-info: #326E9D; --wr-info-fond: #E7F0F7;
+  --wr-neutre-fond: #EFEBE4; --wr-desactive-texte: #9AA5A7;
+  /* Échelle de la carte */
+  --wr-map-1: #FFF1E7; --wr-map-2: #FBE2D2; --wr-map-3: #F4B88C; --wr-map-4: #E97832;
+  --wr-map-5: #B84920; --wr-map-6: #813215; --wr-map-na: #E6E2DA;
+  /* Sources : couleurs fixes, réservées à la comparaison des sources */
+  --wr-source-csp: var(--wr-petrole);
+  --wr-source-lba: var(--wr-chart);
+  --wr-source-idf: var(--wr-violet-idf);
+  /* Typographie : Manrope et Inter ne sont pas installées localement ; aucune police n'est téléchargée.
+     Les polices système servent de substitution tant que les fichiers ne sont pas fournis (voir README du site). */
+  --wr-font-titre: 'Manrope', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --wr-font-ui: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  --wr-taille-display: clamp(2.6rem, 6vw, 5.25rem);
+  --wr-taille-h1: clamp(1.9rem, 3.2vw, 2.5rem);
+  --wr-taille-h2: clamp(1.15rem, 1.8vw, 1.5rem);
+  --wr-taille-kpi: 2rem;
+  --wr-taille-corps: 1rem;       /* 16 px */
+  --wr-taille-petit: 0.875rem;   /* 14 px */
+  --wr-taille-legende: 0.75rem;  /* 12 px : jamais en dessous */
+  /* Espacements : grille de 8 px */
+  --wr-1: 4px; --wr-2: 8px; --wr-3: 12px; --wr-4: 16px; --wr-5: 24px; --wr-6: 32px; --wr-7: 48px; --wr-8: 64px;
+  /* Formes */
+  --wr-radius-s: 10px; --wr-radius-m: 14px; --wr-radius-l: 16px; --wr-radius-pill: 999px;
+  --wr-ombre: 0 1px 2px rgba(20,45,50,.04), 0 8px 24px rgba(20,45,50,.05);
+  --wr-ombre-forte: 0 18px 40px rgba(20,45,50,.14);
+  --wr-focus: 0 0 0 3px var(--wr-pastel);
+  --wr-cible: 44px;              /* cible tactile minimale */
+  --wr-largeur-contenu: 1180px;
+  --wr-largeur-menu: 248px;
+  --wr-largeur-rail: 84px;
+  --wr-accent-trait: linear-gradient(transparent 64%, var(--wr-abricot) 64%, var(--wr-abricot) 92%, transparent 92%);
+}

@@ -1,0 +1,183 @@
+/* WORKREPÈRE — composants de base (lot 2). Styles seulement ; le comportement est dans static/js/composants.js. */
+
+/* ── Boutons : un seul primaire par écran ; vrai <button> ou <a href> ; 44 px minimum ── */
+.bouton {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--wr-2);
+  min-height: var(--wr-cible); padding: 0 var(--wr-5); border-radius: var(--wr-radius-s);
+  border: 1.5px solid transparent; font-weight: 700; font-size: 0.9375rem; line-height: 1.2;
+  text-decoration: none; cursor: pointer; white-space: nowrap; max-width: 100%;
+}
+/* Un libellé long passe à la ligne plutôt que de déborder de sa colonne (ex. fiche métier à 768 px). */
+@media (max-width: 1023px) { .bouton { white-space: normal; text-align: center; padding-block: var(--wr-2); } }
+/* Champ fichier natif : sa largeur intrinsèque (~380 px dans Chromium) élargissait la page à 320-390 px. */
+input[type="file"] { max-width: 100%; min-width: 0; }
+.bouton-primaire { background: var(--wr-action); color: #FFFFFF; box-shadow: 0 8px 20px rgba(184,73,32,.25); }
+.bouton-primaire:hover { background: var(--wr-action-hover); color: #FFFFFF; }
+.bouton-secondaire { background: var(--wr-carte); color: var(--wr-foret); border-color: var(--wr-foret); }
+.bouton-secondaire:hover { background: var(--wr-abricot); color: var(--wr-foret); }
+.bouton-discret { background: transparent; color: var(--wr-action); padding: 0 var(--wr-3); }
+.bouton-discret:hover { background: var(--wr-abricot); color: var(--wr-action-hover); }
+.bouton-sombre { background: var(--wr-foret); color: #FFFFFF; }
+.bouton-sombre:hover { background: #0B1D20; color: #FFFFFF; }
+.bouton[disabled], .bouton[aria-disabled="true"] {
+  background: var(--wr-neutre-fond); color: var(--wr-desactive-texte); border-color: transparent; box-shadow: none; cursor: not-allowed;
+}
+.bouton-grand { min-height: 56px; padding: 0 var(--wr-6); font-size: 1rem; }
+
+/* ── Champs : libellé visible, erreur écrite sous le champ ── */
+.champ { display: flex; flex-direction: column; gap: var(--wr-1); min-width: 0; }
+.champ > label, .champ > .libelle, fieldset > legend {
+  font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.02em; color: var(--wr-texte-2);
+}
+.champ input, .champ select, .champ textarea {
+  min-height: var(--wr-cible); padding: 0 var(--wr-3); border: 1.5px solid var(--wr-bordure-forte);
+  border-radius: var(--wr-radius-s); background: var(--wr-carte); color: var(--wr-texte); width: 100%;
+}
+.champ input:hover, .champ select:hover { border-color: var(--wr-texte-2); }
+.champ input:focus-visible, .champ select:focus-visible { border-color: var(--wr-foret); }
+.champ [aria-invalid="true"] { border-color: var(--wr-erreur); }
+.champ .aide { font-size: var(--wr-taille-legende); color: var(--wr-texte-2); }
+.champ .erreur { font-size: 0.8125rem; color: var(--wr-erreur); font-weight: 600; }
+.champ-case { display: flex; align-items: center; gap: var(--wr-2); min-height: var(--wr-cible); font-size: 0.9375rem; cursor: pointer; }
+.champ-case input { width: 20px; height: 20px; accent-color: var(--wr-action); margin: 0; flex: none; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* ── Filtre (chip) : inactif, actif, sans donnée ── */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--wr-1); min-height: 36px; padding: 0 var(--wr-3);
+  border-radius: var(--wr-radius-pill); border: 1.5px solid var(--wr-bordure-forte); background: var(--wr-carte);
+  font-size: var(--wr-taille-petit); font-weight: 600; color: var(--wr-foret); text-decoration: none; cursor: pointer;
+}
+.chip[aria-pressed="true"], .chip.chip-actif { background: var(--wr-abricot); border-color: var(--wr-action); color: var(--wr-action-hover); }
+.chip.chip-sans-donnee { background: var(--wr-neutre-fond); border-style: dashed; color: var(--wr-texte-2); cursor: default; }
+.chip button { border: 0; background: none; padding: 0 var(--wr-1); min-width: 28px; min-height: 28px; cursor: pointer; color: inherit; border-radius: var(--wr-radius-pill); }
+
+/* ── Badges : toujours un mot, jamais la couleur seule ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--wr-radius-pill);
+  font-size: var(--wr-taille-legende); font-weight: 700; line-height: 1.4; white-space: nowrap; border: 1.5px solid transparent;
+}
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
+.badge-sans-point::before { display: none; }
+.badge-active { background: var(--wr-succes-fond); color: var(--wr-succes-texte); }
+.badge-hors-periode { background: var(--wr-attention-fond); color: var(--wr-attention-texte); }
+.badge-inconnu { background: var(--wr-neutre-fond); color: var(--wr-texte-2); }
+.badge-inconnu::before { background: transparent; border: 1.5px solid currentColor; }
+.badge-rome-natif { background: var(--wr-petrole-clair); color: var(--wr-petrole); }
+.badge-rome-deduit { background: var(--wr-carte); color: var(--wr-petrole); border: 1.5px dashed var(--wr-petrole); }
+.badge-rome-aucun { background: var(--wr-neutre-fond); color: var(--wr-texte-2); }
+.badge-demo { background: var(--wr-abricot); color: var(--wr-action-hover); }
+.badge-bientot { background: var(--wr-neutre-fond); color: var(--wr-texte-2); }
+.badge-exemple { background: var(--wr-info-fond); color: var(--wr-info); }
+.badge-source { background: var(--wr-carte); border-color: var(--wr-bordure-forte); color: var(--wr-foret); }
+.badge-source[data-source="choisir_service_public"]::before { background: var(--wr-source-csp); }
+.badge-source[data-source="la_bonne_alternance"]::before { background: var(--wr-source-lba); }
+.badge-source[data-source="region_idf"]::before { background: var(--wr-source-idf); }
+.badge-contrat { background: var(--wr-creme); color: var(--wr-foret); }
+.badge-contrat::before { display: none; }
+
+/* ── Puces compétence : quatre sens, quatre styles, jamais mélangées ── */
+.puces { display: flex; flex-wrap: wrap; gap: var(--wr-2); list-style: none; padding: 0; margin: 0; }
+.puce {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: var(--wr-radius-pill);
+  font-size: 0.8125rem; font-weight: 600; line-height: 1.4; border: 1.5px solid transparent;
+}
+.puce-detectee { background: var(--wr-abricot); color: var(--wr-action-hover); }              /* détectée dans l'offre */
+.puce-rome { background: var(--wr-petrole-clair); color: var(--wr-petrole); }                 /* générique ROME */
+.puce-acquise { background: var(--wr-succes-fond); color: var(--wr-succes-texte); }           /* acquise (dans le profil) */
+.puce-a-acquerir { background: var(--wr-carte); color: var(--wr-action-hover); border: 1.5px dashed var(--wr-chart); } /* à acquérir */
+.puce .icone { font-weight: 800; }
+
+/* ── Mention de source : sous chaque chiffre ── */
+.mention-source { font-size: var(--wr-taille-legende); color: var(--wr-texte-2); line-height: 1.45; }
+.mention-source strong { color: var(--wr-foret); font-weight: 600; }
+
+/* ── Messages : un titre et une phrase qui dit quoi faire ── */
+.message {
+  display: flex; gap: var(--wr-3); padding: var(--wr-4); border-radius: var(--wr-radius-m);
+  border: 1.5px solid var(--wr-bordure); background: var(--wr-carte); align-items: flex-start;
+}
+.message .message-icone { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 0.875rem; color: #FFFFFF; }
+.message strong { display: block; font-family: var(--wr-font-titre); font-size: 1rem; }
+.message p { color: var(--wr-texte-intro); font-size: 0.9375rem; }
+.message-info { background: var(--wr-info-fond); border-color: #C9DCEB; } .message-info .message-icone { background: var(--wr-info); }
+.message-attention { background: var(--wr-attention-fond); border-color: #F1D7AE; } .message-attention .message-icone { background: var(--wr-attention); }
+.message-erreur { background: var(--wr-erreur-fond); border-color: #EFC7C7; } .message-erreur .message-icone { background: var(--wr-erreur); }
+.message-vide { background: var(--wr-creme); border-style: dashed; border-color: var(--wr-bordure-forte); } .message-vide .message-icone { background: var(--wr-texte-2); }
+.message-demo { background: var(--wr-abricot); border-color: var(--wr-pastel); } .message-demo .message-icone { background: var(--wr-action-hover); }
+
+/* ── Squelette : même forme que le contenu attendu ── */
+.squelette { display: flex; flex-direction: column; gap: var(--wr-3); }
+.squelette span {
+  display: block; height: 14px; border-radius: 7px;
+  background: linear-gradient(90deg, var(--wr-neutre-fond) 0%, #F7F4EF 50%, var(--wr-neutre-fond) 100%);
+  background-size: 200% 100%; animation: wr-reflet 1.4s ease-in-out infinite;
+}
+.squelette span.grand { height: 32px; width: 40%; }
+.squelette span.carte { height: 96px; border-radius: var(--wr-radius-m); }
+@keyframes wr-reflet { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* ── Cartes ── */
+.carte { background: var(--wr-carte); border: 1px solid var(--wr-bordure); border-radius: var(--wr-radius-l); box-shadow: var(--wr-ombre); padding: var(--wr-5); min-width: 0; }
+.carte > h2:first-child, .carte-entete { margin-bottom: var(--wr-3); }
+.carte-entete h2 { font-size: 1.125rem; }
+.carte-entete p { font-size: 0.8125rem; color: var(--wr-texte-2); }
+
+/* KPI : un seul accent par écran */
+.kpi { display: flex; flex-direction: column; gap: var(--wr-1); }
+.kpi .kpi-libelle { font-size: 0.8125rem; font-weight: 600; color: var(--wr-texte-2); }
+.kpi .kpi-valeur { font-family: var(--wr-font-titre); font-size: var(--wr-taille-kpi); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--wr-foret); line-height: 1.1; }
+.kpi.kpi-accent { background: var(--wr-foret); border-color: var(--wr-foret); color: #FFFFFF; }
+.kpi.kpi-accent .kpi-libelle, .kpi.kpi-accent .mention-source { color: var(--wr-menu-lien); }
+.kpi.kpi-accent .kpi-valeur { color: var(--wr-pastel); }
+.kpi.kpi-accent .mention-source strong { color: #FFFFFF; }
+
+/* ── Barres horizontales : valeur écrite à côté de chaque barre ── */
+.barres { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--wr-3); }
+.barres li { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) auto; align-items: center; gap: var(--wr-3); font-size: 0.875rem; }
+.barres .barre-libelle { overflow-wrap: anywhere; }
+.barres .barre-piste { display: block; height: 10px; background: var(--wr-neutre-fond); border-radius: 5px; overflow: hidden; }
+.barres .barre-remplie { display: block; height: 100%; background: var(--wr-chart); border-radius: 5px; }
+.barres .barre-valeur { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; min-width: 4.5rem; }
+.barres-petrole .barre-remplie { background: var(--wr-petrole); }
+
+/* Tableau « Voir les données » (alternative textuelle des graphiques) */
+details.donnees { margin-top: var(--wr-3); }
+details.donnees summary {
+  cursor: pointer; display: inline-flex; align-items: center; min-height: var(--wr-cible); color: var(--wr-action);
+  font-weight: 600; font-size: 0.875rem;
+}
+.tableau-boite { overflow-x: auto; max-width: 100%; }
+.tableau { width: 100%; font-size: 0.875rem; }
+.tableau caption { text-align: left; font-weight: 700; padding-bottom: var(--wr-2); color: var(--wr-foret); }
+.tableau th, .tableau td { text-align: left; padding: var(--wr-2) var(--wr-3); border-bottom: 1px solid var(--wr-bordure); }
+.tableau thead th { font-size: var(--wr-taille-legende); text-transform: uppercase; letter-spacing: 0.06em; color: var(--wr-texte-2); }
+.tableau tbody th { font-weight: 600; color: var(--wr-foret); }
+.tableau td.nombre, .tableau th.nombre { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── Pagination : page active annoncée (aria-current) ── */
+.pagination ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--wr-1); padding: 0; margin: 0; align-items: center; }
+.pagination a, .pagination span {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; padding: 0 var(--wr-3);
+  border-radius: var(--wr-radius-s); font-weight: 600; font-size: 0.875rem; text-decoration: none; color: var(--wr-foret);
+}
+.pagination a:hover { background: var(--wr-abricot); }
+.pagination [aria-current="page"] { background: var(--wr-foret); color: #FFFFFF; }
+.pagination .desactive { color: var(--wr-desactive-texte); }
+
+/* ── Onglets (tablist) et sélecteur segmenté ── */
+.onglets { display: flex; flex-wrap: wrap; gap: var(--wr-1); border-bottom: 1.5px solid var(--wr-bordure); }
+.onglets [role="tab"] {
+  min-height: var(--wr-cible); padding: 0 var(--wr-4); border: 0; background: none; cursor: pointer;
+  font-weight: 600; color: var(--wr-texte-2); border-bottom: 3px solid transparent; margin-bottom: -1.5px;
+}
+.onglets [role="tab"][aria-selected="true"] { color: var(--wr-foret); border-bottom-color: var(--wr-action); }
+.segmente { display: inline-flex; flex-wrap: wrap; background: var(--wr-neutre-fond); border-radius: var(--wr-radius-s); padding: 3px; gap: 2px; }
+.segmente button { min-height: 38px; padding: 0 var(--wr-3); border: 0; border-radius: 8px; background: none; font-weight: 600; font-size: 0.875rem; cursor: pointer; color: var(--wr-texte-2); }
+.segmente button[aria-pressed="true"] { background: var(--wr-carte); color: var(--wr-foret); box-shadow: var(--wr-ombre); }
+
+/* ── Jauge de critères ── */
+.jauge { display: flex; gap: 4px; }
+.jauge span { width: 22px; height: 8px; border-radius: 4px; background: var(--wr-neutre-fond); }
+.jauge span.rempli { background: var(--wr-petrole); }
+.score { font-family: var(--wr-font-titre); font-weight: 800; font-size: 1.5rem; font-variant-numeric: tabular-nums; color: var(--wr-foret); }

@@ -14,3 +14,6 @@ referentiels/*.csv -text
 *.jpg binary
 *.woff2 binary
 *.ttf binary
+
+# Textes de licence des polices : copies conformes, espaces de fin de ligne conservés.
+site/static/fonts/LICENCE-*.txt -whitespace
