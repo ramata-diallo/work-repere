@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "54678cc330c04a38bedd",
   "position": {
-    "x": 640,
-    "y": 20,
+    "x": 556,
+    "y": 72,
     "z": 1,
-    "width": 380,
-    "height": 440,
-    "tabOrder": 1
+    "width": 468,
+    "height": 492,
+    "tabOrder": 2
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Geographie.region_affichage",
-              "nativeQueryRef": "region_affichage"
+              "nativeQueryRef": "region_affichage",
+              "displayName": "Région"
             },
             {
               "field": {
@@ -76,10 +77,76 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Part de chaque région parmi les offres à la région connue'"
+                  "Value": "'Part de chaque région'"
                 }
               }
             }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Parmi les offres dont la région est connue.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "142D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Geographie.region_affichage"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "142D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres (nombre)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "142D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Part de la région"
           }
         }
       ]

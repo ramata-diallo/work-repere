@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "23727d22d62649f38117",
   "position": {
-    "x": 660,
-    "y": 340,
+    "x": 636,
+    "y": 448,
     "z": 6,
-    "width": 360,
-    "height": 360,
-    "tabOrder": 6
+    "width": 388,
+    "height": 252,
+    "tabOrder": 9
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Offres.methode_rome_enrichi",
-              "nativeQueryRef": "methode_rome_enrichi"
+              "nativeQueryRef": "methode_rome_enrichi",
+              "displayName": "Méthode"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "Offres.confiance_rome_enrichi",
-              "nativeQueryRef": "confiance_rome_enrichi"
+              "nativeQueryRef": "confiance_rome_enrichi",
+              "displayName": "Confiance"
             },
             {
               "field": {
@@ -80,6 +82,52 @@
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "116D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.methode_rome_enrichi"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "116D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.confiance_rome_enrichi"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "116D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres au code ROME déduit"
           }
         }
       ]

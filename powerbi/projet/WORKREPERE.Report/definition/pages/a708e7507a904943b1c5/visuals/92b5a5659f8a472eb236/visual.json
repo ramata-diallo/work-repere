@@ -3,11 +3,11 @@
   "name": "92b5a5659f8a472eb236",
   "position": {
     "x": 20,
-    "y": 20,
+    "y": 72,
     "z": 0,
-    "height": 420,
-    "width": 500,
-    "tabOrder": 0
+    "height": 508,
+    "width": 492,
+    "tabOrder": 1
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -85,6 +85,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Offres distinctes citant chaque compétence'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Dictionnaire historique de 22 compétences, lu dans les descriptions ; le référentiel enrichi du moteur V7 n''est pas intégré à ce modèle.'"
                 }
               }
             }

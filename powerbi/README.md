@@ -142,7 +142,19 @@ carte des dates absentes affiche 54. Les filtres fonctionnent, y compris combin�
 indisponible » donne 3 320 offres au statut inconnu, aucune active, aucune hors période. Aucun dysfonctionnement
 bloquant.
 
-### Améliorations de présentation reportées (non implémentées)
+### Finitions de présentation (mise en page, titres, thème)
+
+Appliquées par `powerbi/mise_en_page.py` (reproductible, idempotent, Power BI Desktop fermé) et vérifiées à l'écran
+dans Desktop sur les six pages ; détail et points restants dans `docs/powerbi_procedure_finitions.md`.
+
+```powershell
+py -I powerbi/mise_en_page.py --verifier
+```
+
+Le modèle sémantique n'est pas modifié. Le tableau ci-dessous, rédigé avant ces finitions, est conservé pour
+l'historique : les chevauchements, les chiffres abrégés, les cartes tronquées et la direction artistique sont traités.
+
+### Améliorations de présentation reportées (historique)
 
 Ces points relèvent de l'ergonomie. Ils ne changent ni les mesures ni les indicateurs validés et seront traités avec
 la direction artistique :

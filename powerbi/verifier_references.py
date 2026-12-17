@@ -89,22 +89,31 @@ def verifier_dax(lieu, expression, modele, toutes_mesures):
     return anomalies
 
 
-def champs_pbir(noeud):
-    """Parcourt un JSON PBIR : (type, entité, propriété) des champs, et littéraux texte."""
+def champs_pbir(noeud, alias=None):
+    """Parcourt un JSON PBIR : (type, entité, propriété) des champs, et littéraux texte.
+
+    Les filtres écrits par Power BI désignent la table par un alias (`"From": [{"Name": "o", "Entity": ...}]`,
+    puis `"SourceRef": {"Source": "o"}`) : l'alias est résolu ; un alias inconnu donne une entité None (anomalie).
+    """
+    alias = dict(alias or {})
     if isinstance(noeud, dict):
+        for f in noeud.get("From", []) if isinstance(noeud.get("From"), list) else []:
+            if isinstance(f, dict) and "Name" in f and "Entity" in f:
+                alias[f["Name"]] = f["Entity"]
         for genre in ("Measure", "Column"):
             if genre in noeud and isinstance(noeud[genre], dict) and "Property" in noeud[genre]:
-                entite = noeud[genre].get("Expression", {}).get("SourceRef", {}).get("Entity")
+                ref = noeud[genre].get("Expression", {}).get("SourceRef", {})
+                entite = ref.get("Entity") or alias.get(ref.get("Source"))
                 yield ("champ", genre, entite, noeud[genre]["Property"])
         if "Literal" in noeud and isinstance(noeud["Literal"], dict):
             valeur = noeud["Literal"].get("Value")
             if isinstance(valeur, str) and valeur.startswith("'"):
                 yield ("litteral", None, None, valeur)
         for v in noeud.values():
-            yield from champs_pbir(v)
+            yield from champs_pbir(v, alias)
     elif isinstance(noeud, list):
         for v in noeud:
-            yield from champs_pbir(v)
+            yield from champs_pbir(v, alias)
 
 
 def verifier(projet: Path = PROJET):

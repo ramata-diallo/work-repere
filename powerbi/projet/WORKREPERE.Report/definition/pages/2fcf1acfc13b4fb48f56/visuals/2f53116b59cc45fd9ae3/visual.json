@@ -3,11 +3,11 @@
   "name": "2f53116b59cc45fd9ae3",
   "position": {
     "x": 20,
-    "y": 20,
+    "y": 72,
     "z": 0,
-    "height": 560,
-    "width": 600,
-    "tabOrder": 0
+    "height": 628,
+    "width": 520,
+    "tabOrder": 1
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -85,6 +85,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Offres par région'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'« Non renseignée » : offres dont la région est inconnue (dont collectivités d''outre-mer sans rattachement régional).'"
                 }
               }
             }

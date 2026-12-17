@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "61e3e7741a4642059b07",
   "position": {
-    "x": 660.09362711441236,
-    "y": 149.56369764683851,
+    "x": 636,
+    "y": 192,
     "z": 6,
-    "height": 355.21378191124148,
-    "width": 359.52811934336182,
-    "tabOrder": 6
+    "height": 388,
+    "width": 388,
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -66,7 +66,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Offres par source (corpus non représentatif : 96 % fonction publique)'"
+                  "Value": "'Offres par source'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Corpus non représentatif du marché national : 96,2 % des offres viennent de la fonction publique (Choisir le Service Public).'"
                 }
               }
             }

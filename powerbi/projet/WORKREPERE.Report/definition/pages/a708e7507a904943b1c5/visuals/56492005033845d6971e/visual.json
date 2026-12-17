@@ -3,11 +3,11 @@
   "name": "56492005033845d6971e",
   "position": {
     "x": 1040,
-    "y": 180,
+    "y": 228,
     "z": 21,
     "height": 250,
     "width": 220,
-    "tabOrder": 21
+    "tabOrder": 4
   },
   "visual": {
     "visualType": "slicer",
@@ -28,7 +28,8 @@
               },
               "queryRef": "Geographie.region_affichage",
               "nativeQueryRef": "region_affichage",
-              "active": true
+              "active": true,
+              "displayName": "Région"
             }
           ]
         }
@@ -41,7 +42,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },

@@ -3,11 +3,11 @@
   "name": "be2796210ee2431b8024",
   "position": {
     "x": 20,
-    "y": 340,
+    "y": 448,
     "z": 5,
-    "height": 360,
-    "width": 620,
-    "tabOrder": 5
+    "height": 252,
+    "width": 600,
+    "tabOrder": 8
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -84,7 +84,27 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Métiers ROME déduits (jamais appliqués à une offre au code natif)'"
+                  "Value": "'Métiers ROME déduits'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Codes déduits de l''intitulé par la table validée, jamais appliqués à une offre au code natif ; offres sans code déduit exclues du graphique.'"
                 }
               }
             }
@@ -93,5 +113,66 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "wrNonVidemetier_rome_",
+        "type": "Categorical",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Offres"
+              }
+            },
+            "Property": "metier_rome_enrichi"
+          }
+        },
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "o",
+              "Entity": "Offres",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Not": {
+                  "Expression": {
+                    "In": {
+                      "Expressions": [
+                        {
+                          "Column": {
+                            "Expression": {
+                              "SourceRef": {
+                                "Source": "o"
+                              }
+                            },
+                            "Property": "metier_rome_enrichi"
+                          }
+                        }
+                      ],
+                      "Values": [
+                        [
+                          {
+                            "Literal": {
+                              "Value": "null"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    ]
   }
 }

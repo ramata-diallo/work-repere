@@ -3,11 +3,11 @@
   "name": "2c323d13c30f44f7910b",
   "position": {
     "x": 1040,
-    "y": 20,
+    "y": 72,
     "z": 20,
-    "height": 150,
+    "height": 140,
     "width": 220,
-    "tabOrder": 20
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "slicer",
@@ -28,7 +28,8 @@
               },
               "queryRef": "Source.nom_source",
               "nativeQueryRef": "nom_source",
-              "active": true
+              "active": true,
+              "displayName": "Source"
             }
           ]
         }
@@ -41,7 +42,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },

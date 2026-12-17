@@ -1,5 +1,5 @@
 {
-  "name": "Fluent2-CY26SU11",
+  "name": "Fluent2-CY26SU12",
   "dataColors": [
     "#118DFF",
     "#12239E",
@@ -63,6 +63,10 @@
     "title": {
       "fontSize": 12,
       "fontFace": "DIN",
+      "color": "#242424"
+    },
+    "largeTitle": {
+      "fontSize": 15,
       "color": "#242424"
     },
     "header": {
@@ -146,7 +150,6 @@
         "title": [
           {
             "show": true,
-            "fontSize": 15,
             "titleWrap": true
           }
         ],
@@ -764,6 +767,16 @@
             "show": true
           }
         ],
+        "subTotals": [
+          {
+            "rowSubtotalsPositionV2": "Bottom"
+          }
+        ],
+        "rowTotal": [
+          {
+            "rowGrandTotalPosition": "Bottom"
+          }
+        ],
         "stylePreset": [
           {
             "name": "None"
@@ -799,6 +812,11 @@
           {
             "showExpandCollapseButtons": true,
             "legacyStyleDisabled": true
+          }
+        ],
+        "columnHeaders": [
+          {
+            "showExpandCollapseButtons": true
           }
         ]
       },
@@ -1596,6 +1614,111 @@
         ]
       }
     },
+    "ganttChart": {
+      "Progress fill": {
+        "row": [
+          {
+            "$id": "level:level1",
+            "colorByCategory": true
+          }
+        ],
+        "bar": [
+          {
+            "borderShow": true,
+            "borderWidth": 1,
+            "transparency": 70,
+            "cornerRadius": 10
+          }
+        ],
+        "progress": [
+          {
+            "customizeColor": false,
+            "transparency": 0
+          }
+        ]
+      },
+      "Dense": {
+        "columnHeaders": [
+          {
+            "fontSize": 10.5,
+            "padding": 2,
+            "bold": false
+          }
+        ],
+        "axisTick": [
+          {
+            "fontSize": 10.5,
+            "padding": 2
+          }
+        ],
+        "columnValue": [
+          {
+            "fontSize": 10.5,
+            "padding": 1
+          }
+        ],
+        "columnTotals": [
+          {
+            "fontSize": 10.5,
+            "padding": 1
+          }
+        ],
+        "bar": [
+          {
+            "height": 10,
+            "cornerRadius": 2
+          }
+        ],
+        "labels": [
+          {
+            "fontSize": 9
+          }
+        ],
+        "milestone": [
+          {
+            "size": 10
+          }
+        ]
+      },
+      "Sparse": {
+        "axisTick": [
+          {
+            "fontSize": 12,
+            "padding": 8
+          }
+        ],
+        "bar": [
+          {
+            "height": 16,
+            "cornerRadius": 2
+          }
+        ],
+        "labels": [
+          {
+            "fontSize": 10.5
+          }
+        ],
+        "columnHeaders": [
+          {
+            "individualPadding": true,
+            "paddingTop": 8,
+            "paddingBottom": 8
+          }
+        ],
+        "columnValue": [
+          {
+            "individualPadding": true,
+            "paddingTop": 8,
+            "paddingBottom": 8
+          }
+        ],
+        "milestone": [
+          {
+            "size": 16
+          }
+        ]
+      }
+    },
     "advancedSlicerVisual": {
       "*": {
         "visualHeader": [
@@ -1605,8 +1728,7 @@
         ],
         "title": [
           {
-            "show": true,
-            "fontSize": 12
+            "show": true
           }
         ],
         "subTitle": [

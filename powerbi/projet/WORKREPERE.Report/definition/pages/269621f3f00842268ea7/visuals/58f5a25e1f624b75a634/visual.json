@@ -3,11 +3,11 @@
   "name": "58f5a25e1f624b75a634",
   "position": {
     "x": 20,
-    "y": 150,
+    "y": 192,
     "z": 4,
-    "width": 1000,
-    "height": 170,
-    "tabOrder": 4
+    "width": 1004,
+    "height": 240,
+    "tabOrder": 6
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Source.nom_source",
-              "nativeQueryRef": "nom_source"
+              "nativeQueryRef": "nom_source",
+              "displayName": "Source"
             },
             {
               "field": {
@@ -118,10 +119,118 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Couverture ROME par source (natif + déduit, chaque offre comptée une fois)'"
+                  "Value": "'Couverture ROME par source'"
                 }
               }
             }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Code natif (fourni par La Bonne Alternance) ou déduit (table de correspondance validée) ; chaque offre comptée une fois.'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Source.nom_source"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres (nombre)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres au métier ROME connu"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres au code ROME déduit"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres au code ROME (natif ou déduit)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "160D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Couverture ROME globale"
           }
         }
       ]

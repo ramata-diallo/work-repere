@@ -3,11 +3,11 @@
   "name": "1941d359acbd488ab274",
   "position": {
     "x": 20,
-    "y": 20,
+    "y": 72,
     "z": 0,
-    "width": 1000,
-    "height": 660,
-    "tabOrder": 0
+    "width": 1240,
+    "height": 628,
+    "tabOrder": 1
   },
   "visual": {
     "visualType": "tableEx",
@@ -77,6 +77,26 @@
               "expr": {
                 "Literal": {
                   "Value": "'Indicateurs de contrôle (à exporter pour la concordance)'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "subTitle": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Valeurs calculées par les mesures DAX ; la comparaison avec le Parquet et MongoDB est faite par notebooks/controle_concordance_powerbi.py, hors de Power BI.'"
                 }
               }
             }

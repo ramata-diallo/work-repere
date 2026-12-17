@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
   "name": "85819760b0564619ab01",
   "position": {
-    "x": 520,
-    "y": 300,
+    "x": 648,
+    "y": 388,
     "z": 2,
-    "width": 500,
-    "height": 200,
-    "tabOrder": 2
+    "width": 612,
+    "height": 312,
+    "tabOrder": 3
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Source.nom_source",
-              "nativeQueryRef": "nom_source"
+              "nativeQueryRef": "nom_source",
+              "displayName": "Source"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "Source.date_reference_statut",
-              "nativeQueryRef": "date_reference_statut"
+              "nativeQueryRef": "date_reference_statut",
+              "displayName": "Date de référence du statut"
             }
           ]
         }
@@ -66,6 +68,38 @@
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "286D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Source.nom_source"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "286D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Source.date_reference_statut"
           }
         }
       ]

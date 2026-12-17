@@ -3,11 +3,11 @@
   "name": "d966bb971e0f4d88a24c",
   "position": {
     "x": 20,
-    "y": 300,
+    "y": 388,
     "z": 1,
-    "width": 480,
-    "height": 200,
-    "tabOrder": 1
+    "width": 612,
+    "height": 312,
+    "tabOrder": 2
   },
   "visual": {
     "visualType": "tableEx",
@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "Offres.qualite_date_publication",
-              "nativeQueryRef": "qualite_date_publication"
+              "nativeQueryRef": "qualite_date_publication",
+              "displayName": "Qualité de la date de publication"
             },
             {
               "field": {
@@ -66,6 +67,38 @@
                 }
               }
             }
+          }
+        }
+      ]
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "286D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.qualite_date_publication"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "286D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "Offres.Offres (nombre)"
           }
         }
       ]

@@ -3,11 +3,11 @@
   "name": "f07a75f3bbed437ba45e",
   "position": {
     "x": 1040,
-    "y": 440,
+    "y": 494,
     "z": 22,
-    "height": 130,
+    "height": 206,
     "width": 220,
-    "tabOrder": 22
+    "tabOrder": 5
   },
   "visual": {
     "visualType": "slicer",
@@ -28,7 +28,8 @@
               },
               "queryRef": "Offres.statut_date_reference",
               "nativeQueryRef": "statut_date_reference",
-              "active": true
+              "active": true,
+              "displayName": "Statut à la date de référence"
             }
           ]
         }
@@ -41,7 +42,7 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "true"
+                  "Value": "false"
                 }
               }
             },
