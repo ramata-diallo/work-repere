@@ -1,0 +1,106 @@
+{
+ "metier_cible": "Infirmier / Infirmière",
+ "code_rome_attendu": "J1506",
+ "attendues": {
+  "Soins infirmiers": [
+   "soin infirmier"
+  ],
+  "Prélèvements sanguins": [
+   "prelevement sanguin"
+  ],
+  "Perfusions": [
+   "perfusion"
+  ],
+  "Administration des médicaments": [
+   "administration medicament"
+  ],
+  "Surveillance des constantes": [
+   "surveillance clinique",
+   "surveillance constante",
+   "constante"
+  ],
+  "Pansements": [
+   "pansement"
+  ],
+  "Soins d'hygiène": [
+   "soin hygiene"
+  ],
+  "Transmissions ciblées": [
+   "transmission"
+  ],
+  "Dossier de soins": [
+   "dossier soin"
+  ],
+  "Éducation thérapeutique": [
+   "education therapeutique"
+  ],
+  "Gestion de la douleur": [
+   "douleur"
+  ],
+  "Hygiène hospitalière": [
+   "hygiene hospitalier",
+   "hygiene hospitaliere"
+  ],
+  "AFGSU": [
+   "afgsu",
+   "gestes soins urgence"
+  ],
+  "Travail en équipe": [
+   "travail equipe",
+   "travailler equipe"
+  ],
+  "Écoute": [
+   "ecoute"
+  ],
+  "Rigueur": [
+   "rigueu"
+  ],
+  "Sens de l'organisation": [
+   "sens organisation",
+   "organisation"
+  ],
+  "Permis B": [
+   "permisb",
+   "permis b"
+  ]
+ },
+ "neutres": [
+  "medecine",
+  "geriatrie",
+  "chirurgie",
+  "diplome etat",
+  "infirmier",
+  "soin technique",
+  "prise charge",
+  "pilulier",
+  "patient"
+ ],
+ "exclure": {
+  "Autonomie (au sens des patients)": [
+   "WR-autonomie"
+  ],
+  "Informatique": [
+   "informatique"
+  ],
+  "Gestion de dossiers administratifs": [
+   "WR-gestion-de-dossiers"
+  ]
+ },
+ "criteres_obligatoires": {
+  "contrat": null,
+  "region": null
+ },
+ "preferences": {
+  "contrat": "CDI"
+ },
+ "confidentialite": {
+  "absents_du_resultat": [
+   "Sophie",
+   "Bernard",
+   "example.org",
+   "07 98 76 54 32",
+   "12/03/1995"
+  ]
+ },
+ "regle_evaluation": "Une compétence détectée est un vrai positif si son libellé normalisé contient tous les mots d'une variante acceptable d'une notion attendue ; faux positif sinon, sauf si elle relève d'une notion neutre (présente mais non exigée) ; faux négatif : notion attendue sans détection. Vérité rédigée avant toute exécution de l'extraction V7 sur ce CV."
+}

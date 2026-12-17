@@ -1,0 +1,505 @@
+{
+ "Data": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 3,
+   "repere_lexical": 3,
+   "avec_competences_observees": 3,
+   "duree_s": 2.98,
+   "examinees": 478
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 3,
+   "repere_lexical": 3,
+   "avec_competences_observees": 4,
+   "duree_s": 3.46,
+   "examinees": 478
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 1,
+   "repere_lexical": 3,
+   "avec_competences_observees": 1
+  },
+  "recouvrement_V6_V7": 3,
+  "codes_rome_metier": [
+   "M1419"
+  ]
+ },
+ "RH": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 3,
+   "rome_connu": 4,
+   "repere_lexical": 4,
+   "avec_competences_observees": 4,
+   "duree_s": 0.86,
+   "examinees": 5000
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 4,
+   "avec_competences_observees": 5,
+   "duree_s": 4.79,
+   "examinees": 7159
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 2,
+  "codes_rome_metier": [
+   "M1501"
+  ]
+ },
+ "Administration": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 5,
+   "rome_connu": 5,
+   "repere_lexical": 3,
+   "avec_competences_observees": 5,
+   "duree_s": 0.65,
+   "examinees": 5000
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 3.59,
+   "examinees": 7110
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 4,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 0,
+  "codes_rome_metier": [
+   "C1401",
+   "M1213",
+   "M1602",
+   "M1607",
+   "M1621"
+  ]
+ },
+ "Finance": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 0.82,
+   "examinees": 5000
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 3.82,
+   "examinees": 6770
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 3,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 2,
+  "codes_rome_metier": [
+   "M1213"
+  ]
+ },
+ "Santé": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 1.96,
+   "examinees": 1271
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 2.54,
+   "examinees": 1380
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 2,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 4,
+  "codes_rome_metier": [
+   "J1502",
+   "J1503",
+   "J1504",
+   "J1506",
+   "J1510"
+  ]
+ },
+ "Restauration": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 1,
+   "repere_lexical": 4,
+   "avec_competences_observees": 0,
+   "duree_s": 0.1,
+   "examinees": 40
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 0.11,
+   "examinees": 54
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 0,
+  "codes_rome_metier": [
+   "G1609"
+  ]
+ },
+ "Commerce": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 0.08,
+   "examinees": 473
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 5,
+   "repere_lexical": 3,
+   "avec_competences_observees": 5,
+   "duree_s": 2.33,
+   "examinees": 807
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 3,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 1,
+  "codes_rome_metier": [
+   "D1106",
+   "D1212",
+   "D1246",
+   "D1251",
+   "G1603"
+  ]
+ },
+ "Enseignement": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 1.98,
+   "examinees": 2019
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 2.51,
+   "examinees": 2019
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 4,
+  "codes_rome_metier": [
+   "K2107"
+  ]
+ },
+ "Transport": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 4,
+   "repere_lexical": 4,
+   "avec_competences_observees": 5,
+   "duree_s": 3.02,
+   "examinees": 269
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 3.61,
+   "examinees": 293
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 2,
+   "repere_lexical": 3,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 2,
+  "codes_rome_metier": [
+   "N4101"
+  ]
+ },
+ "Technique": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 3,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 2.76,
+   "examinees": 2670
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 3.39,
+   "examinees": 2673
+  },
+  "ancre": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5
+  },
+  "recouvrement_V6_V7": 1,
+  "codes_rome_metier": [
+   "I1302",
+   "I1304",
+   "I1305",
+   "I1316",
+   "I1320"
+  ]
+ },
+ "CV01 Data engineer": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 1,
+   "rome_connu": 4,
+   "repere_lexical": 1,
+   "avec_competences_observees": 4,
+   "duree_s": 2.97,
+   "examinees": 195
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 2,
+   "repere_lexical": 1,
+   "avec_competences_observees": 3,
+   "duree_s": 3.46,
+   "examinees": 196
+  },
+  "recouvrement_V6_V7": 2,
+  "codes_rome_metier": [
+   "M1811"
+  ]
+ },
+ "CV02 Infirmière": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 0,
+   "rome_connu": 0,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 1.97,
+   "examinees": 1271
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 2,
+   "rome_connu": 2,
+   "repere_lexical": 4,
+   "avec_competences_observees": 5,
+   "duree_s": 2.5,
+   "examinees": 1380
+  },
+  "recouvrement_V6_V7": 2,
+  "codes_rome_metier": [
+   "J1502",
+   "J1503",
+   "J1504",
+   "J1506",
+   "J1510"
+  ]
+ },
+ "CV03 Assistant comptable": {
+  "V6": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 4,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 0.75,
+   "examinees": 5000
+  },
+  "V7": {
+   "n": 5,
+   "criteres_obligatoires_respectes": 5,
+   "non_expirees": 5,
+   "rome_coherent": 3,
+   "rome_connu": 5,
+   "repere_lexical": 5,
+   "avec_competences_observees": 5,
+   "duree_s": 3.91,
+   "examinees": 6770
+  },
+  "recouvrement_V6_V7": 3,
+  "codes_rome_metier": [
+   "M1213"
+  ]
+ },
+ "_total": {
+  "V6": {
+   "n": 65,
+   "criteres_obligatoires_respectes": 65,
+   "non_expirees": 65,
+   "rome_coherent": 25,
+   "rome_connu": 41,
+   "repere_lexical": 54,
+   "avec_competences_observees": 56
+  },
+  "ancre": {
+   "n": 50,
+   "criteres_obligatoires_respectes": 50,
+   "non_expirees": 50,
+   "rome_coherent": 21,
+   "rome_connu": 34,
+   "repere_lexical": 46,
+   "avec_competences_observees": 46
+  },
+  "V7": {
+   "n": 65,
+   "criteres_obligatoires_respectes": 65,
+   "non_expirees": 65,
+   "rome_coherent": 28,
+   "rome_connu": 47,
+   "repere_lexical": 55,
+   "avec_competences_observees": 62
+  }
+ }
+}

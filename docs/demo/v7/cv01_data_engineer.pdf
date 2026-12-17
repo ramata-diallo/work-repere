@@ -1,0 +1,63 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 4 0 R >> >> >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1040 >>
+stream
+BT /F1 10 Tf 13 TL 50 800 Td
+(Camille Martin) '
+(camille.martin@example.org - 06 12 34 56 78 - 75011 Paris) '
+() '
+(PROFIL) '
+(Data engineer junior, diplômée d'un master en ingénierie des données. Je conçois des pipelines) '
+(de données fiables et documentés.) '
+() '
+(COMPÉTENCES) '
+(Python, SQL, Spark, Docker, Git, MongoDB) '
+(Modélisation de données, ETL, Power BI) '
+(Cloud : AWS) '
+(Anglais professionnel) '
+() '
+(EXPÉRIENCES PROFESSIONNELLES) '
+(2024 - 2025 : Alternance Data engineer - Société Hélios \(Lyon\)) '
+(Développement de pipelines ETL en Python et SQL, orchestration avec Airflow, entrepôt de) '
+(données PostgreSQL.) '
+(Tableaux de bord Power BI pour le suivi de la qualité des données.) '
+(2023 : Stage Data analyst - Cabinet Orion) '
+(Analyse de données de ventes, nettoyage et visualisation de données.) '
+() '
+(FORMATION) '
+(2025 : Master Ingénierie des données) '
+(2023 : Licence Informatique) '
+() '
+(LANGUES) '
+(Anglais \(B2\), espagnol \(notions\)) '
+() '
+(QUALITÉS) '
+(Rigueur, travail en équipe, curiosité) '
+ET
+endstream
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000000338 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+1430
+%%EOF

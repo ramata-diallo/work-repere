@@ -1,0 +1,167 @@
+{
+ "profil": {
+  "metier": "Data engineer",
+  "competences": [
+   "Cloud (AWS/Azure/GCP)",
+   "Docker",
+   "Git",
+   "MongoDB",
+   "Power BI",
+   "Python",
+   "SQL",
+   "Spark",
+   "Anglais professionnel",
+   "Espagnol",
+   "Analyse de données",
+   "Analyser les données de vente",
+   "Assurer le suivi de la qualité des données",
+   "Elaborer des tableaux de bord",
+   "Modélisation de données",
+   "Visualisation de données",
+   "Anglais",
+   "Rigueur",
+   "Travail en équipe"
+  ],
+  "poids_total": 18.0
+ },
+ "versions": [
+  "index-v7.3.1",
+  "referentiel-v7.3.1"
+ ],
+ "exemples": [
+  {
+   "niveau": "élevé",
+   "offre": {
+    "id_offre": "la_bonne_alternance:6abd880bd46e986892b9e15f",
+    "titre": "Data Engineer - en Alternance",
+    "metier": null,
+    "contrat": "Alternance",
+    "offre_active_au_fichier": true,
+    "region": "Île-de-France",
+    "code_rome": "M1811",
+    "code_rome_enrichi": null
+   },
+   "rome": [
+    "M1811",
+    "natif"
+   ],
+   "information": "description_et_rome",
+   "competences_offre": [
+    "Méthode AGILE",
+    "Cloud (AWS/Azure/GCP)",
+    "Docker",
+    "Git",
+    "Rigueur",
+    "SQL",
+    "Travail en équipe"
+   ],
+   "modalites": {},
+   "communes_citees": [
+    "Cloud (AWS/Azure/GCP)",
+    "Docker",
+    "Git",
+    "Rigueur",
+    "SQL",
+    "Travail en équipe"
+   ],
+   "communes_fiche_rome": [],
+   "non_mentionnees": 13,
+   "non_verifiables": 0,
+   "details": {
+    "metier": 100.0,
+    "competences": 85.7
+   },
+   "compatibilite": 92.9,
+   "couverture": 100.0,
+   "score": 92.9,
+   "metier_via": "fiche ROME M1811 (native, code exact)",
+   "explication": "Compatibilité 92.9/100 sur 100.0 % (pondérés) des critères demandés ; score de classement 92.9/100. Métier : correspondance par fiche ROME M1811 (native, code exact). Compétences citées dans l'annonce et présentes dans votre profil : Cloud (AWS/Azure/GCP), Docker, Git, Rigueur, SQL, Travail en équipe. Non mentionnées dans la description de l'annonce : Elaborer des tableaux de bord, Assurer le suivi de la qualité des données, Analyser les données de vente, Espagnol, Anglais professionnel, Analyse de données, Anglais, Modélisation de données, MongoDB, Power BI, Python, Spark, Visualisation de données. Niveau de preuve des compétences : observée. Statut : active à la date de référence de la source."
+  },
+  {
+   "niveau": "intermédiaire",
+   "offre": {
+    "id_offre": "choisir_service_public:2026-2463843",
+    "titre": "Data Analyst Intermédiaire",
+    "metier": "Data engineer",
+    "contrat": "CDI",
+    "offre_active_au_fichier": true,
+    "region": "Hauts-de-France",
+    "code_rome": null,
+    "code_rome_enrichi": null
+   },
+   "rome": [
+    null,
+    "absent"
+   ],
+   "information": "description_seule",
+   "competences_offre": [
+    "Capacité d'adaptation",
+    "Sens de l'organisation et rigueur",
+    "Autonomie",
+    "Communication",
+    "Rigueur"
+   ],
+   "modalites": {
+    "WR-autonomie": [
+     "exige",
+     "regle"
+    ]
+   },
+   "communes_citees": [
+    "Rigueur"
+   ],
+   "communes_fiche_rome": [],
+   "non_mentionnees": 18,
+   "non_verifiables": 0,
+   "details": {
+    "metier": 100.0,
+    "competences": 20.0
+   },
+   "compatibilite": 60.0,
+   "couverture": 100.0,
+   "score": 60.0,
+   "metier_via": "intitulé ou métier indiqué par la source",
+   "explication": "Compatibilité 60.0/100 sur 100.0 % (pondérés) des critères demandés ; score de classement 60.0/100. Métier : correspondance par intitulé ou métier indiqué par la source. Compétences citées dans l'annonce et présentes dans votre profil : Rigueur. Non mentionnées dans la description de l'annonce : Elaborer des tableaux de bord, Assurer le suivi de la qualité des données, Analyser les données de vente, Espagnol, Anglais professionnel, Analyse de données, Anglais, Cloud (AWS/Azure/GCP), Docker, Git, Modélisation de données, MongoDB, Power BI, Python, Spark, SQL, Travail en équipe, Visualisation de données. Niveau de preuve des compétences : observée. Statut : active à la date de référence de la source."
+  },
+  {
+   "niveau": "faible",
+   "offre": {
+    "id_offre": "choisir_service_public:2026-2465311",
+    "titre": "0,50 ETP INFIRMIER - Ulysse Le Portel",
+    "metier": "*Infirmière / Infirmier*",
+    "contrat": null,
+    "offre_active_au_fichier": true,
+    "region": "Hauts-de-France",
+    "code_rome": null,
+    "code_rome_enrichi": null
+   },
+   "rome": [
+    null,
+    "absent"
+   ],
+   "information": "description_seule",
+   "competences_offre": [
+    "Permis B"
+   ],
+   "modalites": {
+    "WR-permis-b": [
+     "exige",
+     "regle"
+    ]
+   },
+   "communes_citees": [],
+   "communes_fiche_rome": [],
+   "non_mentionnees": 19,
+   "non_verifiables": 0,
+   "details": {
+    "metier": 0.0,
+    "competences": 0.0
+   },
+   "compatibilite": 0.0,
+   "couverture": 100.0,
+   "score": 0.0,
+   "metier_via": "",
+   "explication": "Compatibilité 0.0/100 sur 100.0 % (pondérés) des critères demandés ; score de classement 0.0/100. Non mentionnées dans la description de l'annonce : Elaborer des tableaux de bord, Assurer le suivi de la qualité des données, Analyser les données de vente, Espagnol, Anglais professionnel, Analyse de données, Anglais, Cloud (AWS/Azure/GCP), Docker, Git, Modélisation de données, MongoDB, Power BI, Python, Rigueur, Spark, SQL, Travail en équipe, Visualisation de données. Niveau de preuve des compétences : aucune. Statut : active à la date de référence de la source."
+  }
+ ]
+}

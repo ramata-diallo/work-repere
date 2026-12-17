@@ -1,0 +1,84 @@
+{
+ "conditions": {
+  "machine": "Windows-10-10.0.19045-SP0",
+  "processeur": "Intel64 Family 6 Model 140 Stepping 1, GenuineIntel",
+  "python": "3.14.2",
+  "port": 8002,
+  "mongodb": "local",
+  "remarque": "poste de développement, autres applications ouvertes (dont Power BI Desktop)"
+ },
+ "froid": {
+  "essais": [
+   {
+    "api_disponible_s": 2.6,
+    "v7_prete_s": 9.71,
+    "premiere_requete_v7_s": 3.796
+   },
+   {
+    "api_disponible_s": 3.12,
+    "v7_prete_s": 8.9,
+    "premiere_requete_v7_s": 2.484
+   },
+   {
+    "api_disponible_s": 2.75,
+    "v7_prete_s": 9.86,
+    "premiere_requete_v7_s": 2.413
+   },
+   {
+    "api_disponible_s": 3.68,
+    "v7_prete_s": 9.78,
+    "premiere_requete_v7_s": 2.528
+   },
+   {
+    "api_disponible_s": 4.78,
+    "v7_prete_s": 11.01,
+    "premiere_requete_v7_s": 2.686
+   }
+  ],
+  "api_disponible_s": {
+   "n": 5,
+   "min": 2.6,
+   "mediane": 3.12,
+   "max": 4.78
+  },
+  "v7_prete_s": {
+   "n": 5,
+   "min": 8.9,
+   "mediane": 9.78,
+   "max": 11.01
+  },
+  "premiere_requete_v7_s": {
+   "n": 5,
+   "min": 2.413,
+   "mediane": 2.528,
+   "max": 3.796
+  }
+ },
+ "chaud": {
+  "matching_v7": {
+   "n": 10,
+   "min": 2.355,
+   "mediane": 2.853,
+   "max": 4.543
+  },
+  "matching_v6": {
+   "n": 10,
+   "min": 1.916,
+   "mediane": 2.369,
+   "max": 3.894
+  },
+  "competences_v7": {
+   "n": 10,
+   "min": 0.015,
+   "mediane": 0.026,
+   "max": 0.047
+  },
+  "cv_v7": {
+   "n": 10,
+   "min": 0.008,
+   "mediane": 0.02,
+   "max": 0.033
+  }
+ },
+ "memoire_processus_mo": 504
+}

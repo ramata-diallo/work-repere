@@ -1,0 +1,74 @@
+{
+ "metier_cible": "Assistant comptable",
+ "code_rome_attendu": "M1213",
+ "source": "docs/demo/CV_fictif_corrige.json (vérité S13 reprise)",
+ "attendues": {
+  "Comptabilité générale": [
+   "comptabilite generale"
+  ],
+  "Saisie comptable": [
+   "saisie comptable",
+   "saisie ecriture"
+  ],
+  "Rapprochement bancaire": [
+   "rapprochement bancaire"
+  ],
+  "Facturation": [
+   "facturation"
+  ],
+  "TVA": [
+   "tva"
+  ],
+  "Lettrage": [
+   "lettrage"
+  ],
+  "Excel": [
+   "excel"
+  ],
+  "Sage": [
+   "sage"
+  ],
+  "Travail en équipe": [
+   "travail equipe",
+   "travailler equipe"
+  ],
+  "Autonomie": [
+   "autonomie"
+  ],
+  "Rigueur": [
+   "rigueu"
+  ],
+  "Tableaux croisés dynamiques": [
+   "tableau croise dynamique",
+   "tcd"
+  ]
+ },
+ "neutres": [
+  "bac",
+  "bts",
+  "comptabilite gestion",
+  "tosa"
+ ],
+ "exclure": {
+  "Tableau (logiciel)": [
+   "WR-tableau"
+  ],
+  "Service client": [
+   "WR-relation-client"
+  ],
+  "Communication": [
+   "WR-communication"
+  ]
+ },
+ "criteres_obligatoires": {
+  "contrat": null,
+  "region": null
+ },
+ "preferences": {
+  "region": "Île-de-France"
+ },
+ "confidentialite": {
+  "absents_du_resultat": []
+ },
+ "regle_evaluation": "Une compétence détectée est un vrai positif si son libellé normalisé contient tous les mots d'une variante acceptable d'une notion attendue ; faux positif sinon, sauf si elle relève d'une notion neutre (présente mais non exigée) ; faux négatif : notion attendue sans détection. Vérité rédigée avant toute exécution de l'extraction V7 sur ce CV."
+}

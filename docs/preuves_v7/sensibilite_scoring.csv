@@ -1,0 +1,11 @@
+cas;score_v73;competences_v73;couverture_v73;score_v731;competences_v731;couverture_v731;non_verifiables_v731;non_mentionnees_v731
+A aucune information (ni description ni fiche);56.2;;50.0;56.2;;50.0;PY;
+B fiche ROME citant seulement SQL, sans description;50.0;0.0;100.0;56.2;;50.0;PY;
+C fiche ROME citant Python, sans description;75.0;50.0;100.0;75.0;50.0;100.0;;
+D description citant Python;100.0;100.0;100.0;100.0;100.0;100.0;;
+E description ne citant pas Python (cite SQL);50.0;0.0;100.0;50.0;0.0;100.0;;PY
+F intitulé seul avec une notion étrangère (SQL);50.0;0.0;100.0;56.2;;50.0;PY;
+G Python facultatif dans la description;100.0;100.0;100.0;100.0;100.0;100.0;;
+H Python trouvé seulement par forme nominale;100.0;100.0;100.0;75.0;50.0;100.0;;
+I profil Python répété 4 fois, description citant Python;116.7;133.3;100.0;100.0;100.0;100.0;;
+J profil Python + SQL, fiche SQL seulement;62.5;25.0;100.0;65.6;50.0;75.0;PY;

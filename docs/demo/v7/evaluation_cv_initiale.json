@@ -1,0 +1,519 @@
+{
+ "index": "78adee30b0271bd2fee6169d029ae06872e972b989f72bab83cc4a785a9939d5",
+ "cv": {
+  "cv01_data_engineer": {
+   "pdf": {
+    "v7": {
+     "vp": 6,
+     "fp": 0,
+     "fn": 14,
+     "precision": 1.0,
+     "rappel": 0.3,
+     "f1": 0.462,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Analyse de données",
+      "Anglais",
+      "Cloud AWS",
+      "Curiosité",
+      "ETL",
+      "Modélisation de données",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL",
+      "Power BI",
+      "Rigueur",
+      "Tableaux de bord",
+      "Travail en équipe",
+      "Visualisation de données"
+     ],
+     "neutres": [],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 6,
+     "fp": 0,
+     "fn": 14,
+     "precision": 1.0,
+     "rappel": 0.3,
+     "f1": 0.462
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer junior",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 4,
+    "competences": [
+     "WR-docker",
+     "WR-git",
+     "WR-mongodb",
+     "WR-python",
+     "WR-spark",
+     "WR-sql"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Curiosité",
+      "ETL",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL",
+      "Tableaux de bord"
+     ],
+     "neutres": [
+      "Espagnol"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer junior",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 8,
+    "competences": [
+     "ROME-S-118474",
+     "ROME-S-491759",
+     "WR-analyse-de-donnees",
+     "WR-anglais",
+     "WR-cloud-aws-azure-gcp",
+     "WR-docker",
+     "WR-git",
+     "WR-modelisation-de-donnees",
+     "WR-mongodb",
+     "WR-power-bi",
+     "WR-python",
+     "WR-rigueur",
+     "WR-spark",
+     "WR-sql",
+     "WR-travail-en-equipe",
+     "WR-visualisation-de-donnees"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Curiosité",
+      "ETL",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL",
+      "Tableaux de bord"
+     ],
+     "neutres": [
+      "Espagnol"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer junior",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 3,
+    "competences": [
+     "ROME-S-118474",
+     "ROME-S-491759",
+     "WR-analyse-de-donnees",
+     "WR-anglais",
+     "WR-cloud-aws-azure-gcp",
+     "WR-docker",
+     "WR-git",
+     "WR-modelisation-de-donnees",
+     "WR-mongodb",
+     "WR-power-bi",
+     "WR-python",
+     "WR-rigueur",
+     "WR-spark",
+     "WR-sql",
+     "WR-travail-en-equipe",
+     "WR-visualisation-de-donnees"
+    ]
+   },
+   "formats_identiques": false
+  },
+  "cv02_infirmiere": {
+   "pdf": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 4,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 4,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "formats_identiques": true
+  },
+  "cv03_assistant_comptable": {
+   "pdf": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 6,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 4,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "formats_identiques": true
+  }
+ },
+ "agrege_micro_txt": {
+  "vp": 37,
+  "fp": 1,
+  "fn": 13,
+  "precision": 0.974,
+  "rappel": 0.74,
+  "f1": 0.841
+ }
+}

@@ -1,0 +1,28 @@
+Camille Martin
+camille.martin@example.org - 06 12 34 56 78 - 75011 Paris
+
+PROFIL
+Data engineer junior, diplômée d'un master en ingénierie des données. Je conçois des pipelines de données fiables et documentés.
+
+COMPÉTENCES
+Python, SQL, Spark, Docker, Git, MongoDB
+Modélisation de données, ETL, Power BI
+Cloud : AWS
+Anglais professionnel
+
+EXPÉRIENCES PROFESSIONNELLES
+2024 - 2025 : Alternance Data engineer - Société Hélios (Lyon)
+Développement de pipelines ETL en Python et SQL, orchestration avec Airflow, entrepôt de données PostgreSQL.
+Tableaux de bord Power BI pour le suivi de la qualité des données.
+2023 : Stage Data analyst - Cabinet Orion
+Analyse de données de ventes, nettoyage et visualisation de données.
+
+FORMATION
+2025 : Master Ingénierie des données
+2023 : Licence Informatique
+
+LANGUES
+Anglais (B2), espagnol (notions)
+
+QUALITÉS
+Rigueur, travail en équipe, curiosité

@@ -1,0 +1,32 @@
+{
+ "metier_cible": "Chauffeur livreur / Chauffeuse livreuse",
+ "code_rome_attendu": "N4105",
+ "statut": "test inédit : vérité rédigée avant toute exécution ; aucune règle ne doit être ajustée d'après ses résultats",
+ "attendues": {
+  "Permis B": ["permis b"],
+  "Permis C": ["permis c"],
+  "FIMO": ["fimo"],
+  "CACES cariste": ["caces"],
+  "Livraison": ["livraison"],
+  "Chargement et déchargement": ["chargement", "dechargement"],
+  "Préparation de commandes": ["preparation commande"],
+  "Conduite de chariot élévateur": ["chariot elevateur", "cariste"],
+  "Terminal embarqué / GPS": ["terminal embarque", "gps"],
+  "Bons de livraison": ["bon livraison"],
+  "Encaissement": ["encaissement", "encaisser"],
+  "Inventaire": ["inventaire"],
+  "Relation client": ["relation client"],
+  "Sécurité routière": ["securite routiere"],
+  "Ponctualité": ["ponctualite"],
+  "Sens de l'organisation": ["sens organisation", "organisation"]
+ },
+ "neutres": ["anglais", "francais", "transport", "colis", "tournee", "conduite", "vehicule", "logistique", "entrepot", "chauffeur", "livreur"],
+ "exclure": {
+  "Permis CE (explicitement non détenu)": ["permis ce", "permis c e", "WR-permis-ce"]
+ },
+ "criteres_obligatoires": {"contrat": null, "region": null},
+ "preferences": {"region": "Auvergne-Rhône-Alpes"},
+ "ambiguites": ["« Permis B et permis C » : deux permis distincts", "« Non titulaire du permis CE » : négation dans un CV, CE ne doit pas être proposé", "« notions d'anglais » : niveau faible, neutre"],
+ "confidentialite": {"absents_du_resultat": ["Karim", "Lavaudier", "example.org", "06 55 44 33 22", "avenue des Tests"]},
+ "regle_evaluation": "Identique aux CV 01 à 03 : une compétence détectée est un vrai positif si son libellé normalisé contient tous les mots d'une variante acceptable d'une notion attendue ; faux positif sinon, sauf notion neutre ; faux négatif : notion attendue sans détection. Vérité rédigée avant toute exécution de l'extraction sur ce CV."
+}

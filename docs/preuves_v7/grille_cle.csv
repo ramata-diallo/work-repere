@@ -1,0 +1,138 @@
+ligne,profil,id_offre,variantes
+1,CV03 Assistant comptable,la_bonne_alternance:6b07699b01bbb0090c4b399d,V6 V7
+2,Data,la_bonne_alternance:6b07699d01bbb0090c4b39b8,V7
+3,Administration,la_bonne_alternance:6adfdf5dbfbdb64c1a69366f,ancre
+4,Enseignement,choisir_service_public:MENJ-03-2026-37032,ancre
+5,Data,choisir_service_public:2026-2435499,ancre
+6,Commerce,la_bonne_alternance:6a4d5c64214439f45c325a75,ancre
+7,Restauration,la_bonne_alternance:6ae886eaba886af2416d51a7,V7
+8,CV03 Assistant comptable,la_bonne_alternance:6aee60edcc766074572b6e8c,V7
+9,Technique,la_bonne_alternance:6adbda04ec4f5594ab3ccc64,V7
+10,RH,la_bonne_alternance:6b061b86de83093b496ece8f,V6
+11,Enseignement,choisir_service_public:2026-2469408,V6
+12,Commerce,la_bonne_alternance:6b0223a5de83093b496eb5b5,V6
+13,CV02 Infirmière,choisir_service_public:2026-2452699,V7
+14,Restauration,la_bonne_alternance:6aea1dfcd3116cb3df9d264a,V7 ancre
+15,Finance,la_bonne_alternance:6af253a5cc766074572b7771,V7 ancre
+16,Technique,la_bonne_alternance:6b061ab9de83093b496ecad4,V7
+17,Transport,la_bonne_alternance:6b04c91cde83093b496ec2a0,V6
+18,Enseignement,choisir_service_public:MENJ-24-2026-49071,V7
+19,Commerce,la_bonne_alternance:6ac6c534f1f38f5672792500,V7
+20,Enseignement,choisir_service_public:MENJ-03-2026-34354,ancre
+21,Administration,la_bonne_alternance:6ae91a11cc766074572b49cc,V6
+22,Restauration,la_bonne_alternance:6af1c9d12fe99c696b0025db,V7 ancre
+23,RH,la_bonne_alternance:6b076c2a01bbb0090c4b3b82,V6 V7 ancre
+24,Transport,choisir_service_public:O004261117000062,ancre
+25,Restauration,choisir_service_public:O035261113001416,V6
+26,Finance,la_bonne_alternance:6b0768bc01bbb0090c4b3803,V6
+27,RH,la_bonne_alternance:6b00d1fade83093b496ea835,V6
+28,Administration,la_bonne_alternance:6af3a627cc766074572b8078,V7
+29,Transport,la_bonne_alternance:6b061ab6de83093b496eca2f,V6 V7 ancre
+30,Transport,la_bonne_alternance:6af3a622cc766074572b7f7e,ancre
+31,Commerce,la_bonne_alternance:6aadb624375ebabde2e086ee,V6 V7
+32,CV03 Assistant comptable,la_bonne_alternance:6af253a5cc766074572b7771,V7
+33,Commerce,la_bonne_alternance:6b076c2b01bbb0090c4b3ba9,V7
+34,Enseignement,choisir_service_public:MENJ-23-2026-50367,V6 V7
+35,Santé,choisir_service_public:2026-2424845,V6 V7 ancre
+36,Data,la_bonne_alternance:6af250b7cc766074572b75df,V6
+37,Transport,la_bonne_alternance:6b04c91ade83093b496ec221,V7
+38,Administration,la_bonne_alternance:6af3a627cc766074572b806e,V7 ancre
+39,CV03 Assistant comptable,la_bonne_alternance:6b04c923de83093b496ec444,V6
+40,Transport,choisir_service_public:O027261120000267,V6
+41,Finance,la_bonne_alternance:6aee60edcc766074572b6e8d,V7
+42,Santé,la_bonne_alternance:6ae36b5bbbefc38a6cef572d,ancre
+43,Finance,la_bonne_alternance:6af5dc0ec3367d6aa4c18b7b,ancre
+44,CV03 Assistant comptable,la_bonne_alternance:6b04c922de83093b496ec40c,V6
+45,Technique,la_bonne_alternance:6b07699d01bbb0090c4b39ba,V7 ancre
+46,Transport,choisir_service_public:O094261112001471,ancre
+47,CV02 Infirmière,choisir_service_public:2026-2409222,V7
+48,Administration,la_bonne_alternance:6afb8e9aed6b081e276179e6,V7
+49,CV02 Infirmière,choisir_service_public:2026-2473238,V6 V7
+50,Technique,la_bonne_alternance:6ad9d72d1c256e6f3bee76d8,ancre
+51,Restauration,choisir_service_public:DEF_21-00072216,V6
+52,Finance,la_bonne_alternance:6b07699b01bbb0090c4b399d,V6 V7 ancre
+53,Administration,la_bonne_alternance:6afb8e9aed6b081e276179f2,V6
+54,Commerce,la_bonne_alternance:6ae0bacb149b034bd0557b4a,V7
+55,Administration,la_bonne_alternance:6afb8e9aed6b081e276179ea,V7
+56,CV02 Infirmière,choisir_service_public:2026-2430489,V6
+57,Technique,la_bonne_alternance:6b0617f4de83093b496ec5ed,V6
+58,Administration,choisir_service_public:2026-2452681,ancre
+59,CV03 Assistant comptable,la_bonne_alternance:6b076c2801bbb0090c4b3aea,V6 V7
+60,Restauration,la_bonne_alternance:6b061ab8de83093b496ecab3,V6
+61,Restauration,la_bonne_alternance:6a5b66dd1ae407c4c7b5a3c0,V7 ancre
+62,RH,la_bonne_alternance:6af5d9dd6f8eb996b74c11b0,ancre
+63,CV03 Assistant comptable,la_bonne_alternance:6b0768bc01bbb0090c4b3803,V6 V7
+64,RH,la_bonne_alternance:6af797966c7c8924df537103,V7 ancre
+65,Data,choisir_service_public:MINT_BS093PNA-128496,V6
+66,Data,la_bonne_alternance:6afb8bf2ed6b081e276177fb,V6 V7
+67,Enseignement,choisir_service_public:MENJ-04-2026-51245,V6 V7
+68,CV02 Infirmière,choisir_service_public:2026-2338412,V6 V7
+69,Finance,la_bonne_alternance:6b04c923de83093b496ec444,V6
+70,Data,choisir_service_public:DEF_30-00072505,V6 V7
+71,Transport,la_bonne_alternance:6b061ab8de83093b496ecaba,V7
+72,CV01 Data engineer,la_bonne_alternance:6af312a87e03d84ce3af03f7,V6
+73,Commerce,la_bonne_alternance:6ae91a0ecc766074572b493f,ancre
+74,Administration,la_bonne_alternance:6adfdf5dbfbdb64c1a693676,ancre
+75,Santé,la_bonne_alternance:6ae13109bfbdb64c1a699c5c,ancre
+76,Commerce,la_bonne_alternance:6af8ebceed6b081e276175d4,ancre
+77,Commerce,la_bonne_alternance:6968b8662fd23d7ccdf73a3b,ancre
+78,CV01 Data engineer,la_bonne_alternance:6b069d66f84716b7a1004870,V6
+79,Finance,la_bonne_alternance:6b04c922de83093b496ec40c,V6
+80,Santé,choisir_service_public:2026-2338412,V6
+81,Restauration,choisir_service_public:O022261113000323,V6
+82,Technique,la_bonne_alternance:6b06e9e173741f560d62f7f2,V6 V7
+83,RH,choisir_service_public:O009261120000079,V6
+84,Administration,la_bonne_alternance:6aea68b2cc766074572b4d73,ancre
+85,Commerce,la_bonne_alternance:6af46b537e03d84ce3af9759,V6
+86,Technique,la_bonne_alternance:6b06871df84716b7a100409e,V6
+87,Commerce,la_bonne_alternance:6b061ac0de83093b496ecc81,ancre
+88,Enseignement,choisir_service_public:MENJ-03-2026-35369,ancre
+89,CV02 Infirmière,choisir_service_public:2026-2465311,V6
+90,Santé,choisir_service_public:2026-2430489,V6 V7
+91,CV02 Infirmière,la_bonne_alternance:6acffc8e0bdf06aea298605e,V7
+92,Data,la_bonne_alternance:6af79a6f6c7c8924df5373fe,V6 V7 ancre
+93,Administration,la_bonne_alternance:6b04c921de83093b496ec3d4,V6
+94,CV01 Data engineer,choisir_service_public:2026-2463843,V7
+95,Administration,la_bonne_alternance:6af3a627cc766074572b806b,V7
+96,Data,choisir_service_public:2026-2445446,V7
+97,Restauration,choisir_service_public:O035261120000039,V6
+98,Enseignement,choisir_service_public:MENJ-27-2026-45219,ancre
+99,RH,la_bonne_alternance:6b076c3201bbb0090c4b3d30,V6 V7 ancre
+100,Restauration,la_bonne_alternance:69f12f5e7cd76a906e26039d,V7 ancre
+101,RH,la_bonne_alternance:6b061836de83093b496ec689,ancre
+102,Enseignement,choisir_service_public:MENJ-23-2026-49104,V6 V7
+103,CV02 Infirmière,choisir_service_public:2026-2424783,V6
+104,Enseignement,choisir_service_public:2026-2446949,V6 V7
+105,Data,choisir_service_public:MENJ-30-2026-49893,ancre
+106,CV01 Data engineer,la_bonne_alternance:6abd880bd46e986892b9e15f,V6 V7
+107,CV01 Data engineer,choisir_service_public:APHP_2026-25004,V7
+108,Commerce,la_bonne_alternance:6ae52576bfbdb64c1a6ae2fe,V7
+109,Finance,la_bonne_alternance:6b00d4b5de83093b496eaf05,ancre
+110,Santé,choisir_service_public:2026-2424783,V6 V7 ancre
+111,CV01 Data engineer,la_bonne_alternance:6aa86fe99dceff7dd4b89948,V6
+112,Technique,la_bonne_alternance:6ad7a1c104d39aae9b873160,ancre
+113,Technique,la_bonne_alternance:6b06878df84716b7a10040bb,V6
+114,Data,choisir_service_public:MENJ-30-2026-47742,ancre
+115,Santé,choisir_service_public:2026-2419538,V7
+116,RH,la_bonne_alternance:6acfa8d8eb1fb948b46abb8a,V7
+117,Finance,la_bonne_alternance:6b076c2801bbb0090c4b3aea,V6 V7
+118,Administration,la_bonne_alternance:6ae91a11cc766074572b49cf,V6
+119,Transport,la_bonne_alternance:6afe31bcde83093b496e9e2f,V6 V7
+120,Technique,la_bonne_alternance:6ae522e1ec4f5594ab40e2a2,ancre
+121,RH,la_bonne_alternance:6b076cfa01bbb0090c4b3de0,V7
+122,Transport,la_bonne_alternance:6b0617f5de83093b496ec60c,V6
+123,Finance,la_bonne_alternance:6aee60edcc766074572b6e8c,V7 ancre
+124,Restauration,la_bonne_alternance:6ae5f705149b034bd0582fb8,ancre
+125,Commerce,la_bonne_alternance:6a5fef159e972c0713e5e7f6,V6
+126,Santé,choisir_service_public:2026-2473238,V6 V7 ancre
+127,Transport,la_bonne_alternance:6afb8e95ed6b081e276178c4,V7
+128,Technique,la_bonne_alternance:6b061ab9de83093b496ecad3,V7
+129,Administration,la_bonne_alternance:6aff806ede83093b496ea106,V6
+130,CV01 Data engineer,choisir_service_public:2026-2474535,V6 V7
+131,Enseignement,choisir_service_public:MENJ-03-2026-33992,ancre
+132,Commerce,la_bonne_alternance:6a7f926d4bf3c06efe335aac,V6
+133,Technique,la_bonne_alternance:6b06874d879ca39b3c0d810b,V6
+134,Transport,choisir_service_public:O094261112001180,ancre
+135,Data,choisir_service_public:2026-2445207,ancre
+136,Technique,la_bonne_alternance:6ad29fa275ec98a5c1144d7c,ancre
+137,CV01 Data engineer,la_bonne_alternance:6ada88bdd61b4915a03dcb0b,V7

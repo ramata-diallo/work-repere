@@ -1,0 +1,115 @@
+{
+ "metier_cible": "Data engineer",
+ "code_rome_attendu": "M1811",
+ "attendues": {
+  "Python": [
+   "python"
+  ],
+  "SQL": [
+   "sql"
+  ],
+  "Spark": [
+   "spark"
+  ],
+  "Docker": [
+   "docker"
+  ],
+  "Git": [
+   "git"
+  ],
+  "MongoDB": [
+   "mongodb"
+  ],
+  "Modélisation de données": [
+   "modelisation donnee"
+  ],
+  "ETL": [
+   "etl"
+  ],
+  "Power BI": [
+   "powerbi",
+   "power bi"
+  ],
+  "Cloud AWS": [
+   "aws",
+   "cloud"
+  ],
+  "Anglais": [
+   "anglai"
+  ],
+  "Airflow": [
+   "airflow"
+  ],
+  "PostgreSQL": [
+   "postgresql"
+  ],
+  "Analyse de données": [
+   "analyse donnee"
+  ],
+  "Visualisation de données": [
+   "visualisation donnee"
+  ],
+  "Tableaux de bord": [
+   "tableau bord"
+  ],
+  "Pipelines / entrepôt de données": [
+   "pipeline",
+   "entrepot donnee",
+   "data warehouse"
+  ],
+  "Rigueur": [
+   "rigueu"
+  ],
+  "Travail en équipe": [
+   "travail equipe",
+   "travailler equipe"
+  ],
+  "Curiosité": [
+   "curiosite"
+  ]
+ },
+ "neutres": [
+  "espagnol",
+  "master",
+  "ingenierie",
+  "qualite donnee",
+  "nettoyage",
+  "documente",
+  "vente"
+ ],
+ "exclure": {
+  "Tableau (logiciel)": [
+   "WR-tableau"
+  ],
+  "Informatique": [
+   "informatique"
+  ],
+  "Java": [
+   "WR-java"
+  ],
+  "JavaScript": [
+   "WR-javascript"
+  ],
+  "Relation client": [
+   "WR-relation-client"
+  ]
+ },
+ "criteres_obligatoires": {
+  "contrat": null,
+  "region": null
+ },
+ "preferences": {
+  "contrat": "CDI",
+  "region": "Île-de-France"
+ },
+ "confidentialite": {
+  "absents_du_resultat": [
+   "Camille",
+   "Martin",
+   "example.org",
+   "06 12 34 56 78",
+   "75011"
+  ]
+ },
+ "regle_evaluation": "Une compétence détectée est un vrai positif si son libellé normalisé contient tous les mots d'une variante acceptable d'une notion attendue ; faux positif sinon, sauf si elle relève d'une notion neutre (présente mais non exigée) ; faux négatif : notion attendue sans détection. Vérité rédigée avant toute exécution de l'extraction V7 sur ce CV."
+}

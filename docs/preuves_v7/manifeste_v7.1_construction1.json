@@ -1,0 +1,158 @@
+{
+ "pipeline_version": "index-v7.1",
+ "dictionary_version": "referentiel-v7.1",
+ "normalisation_version": "normalisation-v7.1",
+ "config": {
+  "version": "config-v7.1",
+  "max_jetons_alias": 5,
+  "sous_categories_mot_unique": [
+   "Langages informatiques",
+   "Logiciels, progiciels",
+   "Langues",
+   "Méthodes, procédés, procédures",
+   "Expertises médicales et paramédicales",
+   "Expertises scientifiques",
+   "Agriculture"
+  ],
+  "alias_exclus": {
+   "cdi": "contrat à durée indéterminée dans les annonces, pas le centre de documentation (audit : 1 023 occurrences)",
+   "cdd": "type de contrat, pas une compétence",
+   "titre transport": "avantage salarié (« remboursement du titre de transport »), 5 113 occurrences dans les annonces d'alternance",
+   "type contrat": "rubrique d'annonce",
+   "contrat travail": "rubrique d'annonce",
+   "francai": "langue de travail implicite du corpus francophone ; « français » désigne aussi la nationalité ou le service public",
+   "pascal": "prénom fréquent, homonyme du langage",
+   "robot": "mot courant (robot de cuisine, robotique) plus large que le savoir ROME",
+   "document": "mot courant",
+   "cycle": "« cycle en V », « cycle de vie » : homonyme du véhicule",
+   "informatique": "domaine entier (« outil informatique », « service informatique ») : 1 250 occurrences, pas une compétence précise",
+   "technologie": "mot général (« nouvelles technologies »)",
+   "prevention": "mot général (prévention des risques, de la délinquance, santé…) : trop polysémique seul"
+  },
+  "seuil_generique": 0.25,
+  "seed": 20261216
+ },
+ "entrees": {
+  "offres": {
+   "chemin": "offres_clean.parquet",
+   "sha256": "8fc10274a95d9f74441146b9b0bee1c7f9d5f3eea1e0c2ca7788d3e32e9c2705"
+  },
+  "config": {
+   "chemin": "config_v7.json",
+   "sha256": "ee381c5ca25b08709c8c888d272662c4237300de7a444497133a9c9c0db3708f"
+  },
+  "rome": {
+   "unix_coherence_item_v462_utf8.csv": "c5d9f29252e5f18ccb56068d3aaeb05c1821336eb77caf2df3383086c344f5da",
+   "unix_liens_rome_referentiels_v462_utf8.csv": "1a09cb86f6f5e25511331fd82436b90ff1b63df0739a666ce899613e32da39af",
+   "unix_referentiel_appellation_v462_utf8.csv": "8473788e6cb65899c25bd0ab13a173644561a6bf03c7a3f6b45d47f87a141999",
+   "unix_referentiel_code_rome_v462_utf8.csv": "5290b6610e26c740ec97bd0d6f79b50754d3bdf0daaf13990e5cf115137b5f9f",
+   "unix_referentiel_competence_v462_utf8.csv": "80a55b2577167eb7ad5f8033f65adfe7e1d2dca3dba9f4475c5fa854d81e6b23",
+   "unix_referentiel_savoir_v462_utf8.csv": "33d758c3b7548bb7b83d4d01d5541f5277ebe08a5c80955d3011f82625821f86"
+  }
+ },
+ "sorties": {
+  "referentiel": {
+   "fichier": "referentiel_competences.parquet",
+   "sha256": "3bc20bf0e129de6c0faf8bbb1d79b55a3c7d2183a63e52adfdf9fbf5ea5dec6c",
+   "octets": 2017453,
+   "contenu_sha256": "aad05d65e1fd3f4d7f83d641eef212ce5c0785062f4daaff576220a2153d1194"
+  },
+  "rome": {
+   "fichier": "rome_competences.parquet",
+   "sha256": "530a9127b6b59957a44b61d0640d93956e1d8dcc26159472b8d86e527b4b01f4",
+   "octets": 683295,
+   "contenu_sha256": "89ea1eff60db141436fbde3617102bd60f01e7232ddc47032a6fb0fd6e8ca933"
+  },
+  "index": {
+   "fichier": "offres_index_v7.parquet",
+   "sha256": "76c6c916605379fc712adf6583989899fa2fa95debaf18e8bb51233cb7273965",
+   "octets": 10819821,
+   "contenu_sha256": "78adee30b0271bd2fee6169d029ae06872e972b989f72bab83cc4a785a9939d5"
+  }
+ },
+ "statistiques": {
+  "referentiel": {
+   "rome_savoirs": 15699,
+   "rome_competences": 19582,
+   "fusions": 115,
+   "alias_exclus": 9,
+   "alias_trop_longs": 9345,
+   "alias_parentheses": 1499,
+   "fusions_regle": 7,
+   "alias_metier": 126,
+   "alias_mot_general": 194,
+   "competences": 35239,
+   "alias": 27007
+  },
+  "statuts": {
+   "officiel_non_observe": 24113,
+   "officiel_referentiel_seulement": 8814,
+   "officiel_observe": 2239,
+   "valide_experimental": 51,
+   "valide_historique": 22
+  },
+  "competences_detectables": 26425,
+  "alias": 27007,
+  "offres": 340311,
+  "offres_avec_description": 19973,
+  "offres_enrichies": 51146,
+  "offres_enrichies_par_source": {
+   "choisir_service_public": 39310,
+   "la_bonne_alternance": 11694,
+   "region_idf": 142
+  },
+  "couverture": {
+   "intitule_seul": 303688,
+   "rome_sans_description": 16650,
+   "description_et_rome": 12951,
+   "description_seule": 7022
+  },
+  "couverture_par_source": {
+   "choisir_service_public": {
+    "description_et_rome": 178,
+    "description_seule": 6884,
+    "intitule_seul": 303688,
+    "rome_sans_description": 16650
+   },
+   "la_bonne_alternance": {
+    "description_et_rome": 12767,
+    "description_seule": 0,
+    "intitule_seul": 0,
+    "rome_sans_description": 0
+   },
+   "region_idf": {
+    "description_et_rome": 6,
+    "description_seule": 138,
+    "intitule_seul": 0,
+    "rome_sans_description": 0
+   }
+  },
+  "origine_rome": {
+   "absent": 310710,
+   "deduit": 16834,
+   "natif": 12767
+  },
+  "mentions_observees": 92536,
+  "competences_distinctes_observees": 2309,
+  "liens_rome": 88157,
+  "ecarts_historique_v6": {
+   "v6_seulement:WR-autonomie": 119,
+   "v6_seulement:WR-tableau": 20
+  }
+ },
+ "controles": {
+  "offres_index": 340311,
+  "identifiants_uniques": true,
+  "identifiants_identiques_source": true,
+  "competences_observees_connues": true,
+  "liens_rome_connus": true,
+  "codes_rome_hors_referentiel_v62": []
+ },
+ "durees": {
+  "referentiel_s": 11.1,
+  "extraction_s": 229.0,
+  "ecriture_index_s": 0.9,
+  "chargement_index_s": 0.8,
+  "total_s": 242.7
+ }
+}

@@ -1,0 +1,735 @@
+{
+ "index": "7eb09b89feccc7efcc6d65b771cabb87ee5f59c3b39e47de676515224942d556",
+ "versions": [
+  "index-v7.3.1",
+  "referentiel-v7.3.1"
+ ],
+ "cv": {
+  "cv01_data_engineer": {
+   "pdf": {
+    "v7": {
+     "vp": 15,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "rappel": 0.75,
+     "f1": 0.857,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Curiosité",
+      "ETL",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL"
+     ],
+     "neutres": [
+      "Espagnol",
+      "Analyser les données de vente",
+      "Assurer le suivi de la qualité des données"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 8,
+    "competences": [
+     "ROME-C-118990",
+     "ROME-C-120317",
+     "ROME-C-505534",
+     "ROME-S-118474",
+     "ROME-S-491759",
+     "WR-analyse-de-donnees",
+     "WR-anglais",
+     "WR-cloud-aws-azure-gcp",
+     "WR-docker",
+     "WR-git",
+     "WR-modelisation-de-donnees",
+     "WR-mongodb",
+     "WR-power-bi",
+     "WR-python",
+     "WR-rigueur",
+     "WR-spark",
+     "WR-sql",
+     "WR-travail-en-equipe",
+     "WR-visualisation-de-donnees"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 15,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "rappel": 0.75,
+     "f1": 0.857,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Curiosité",
+      "ETL",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL"
+     ],
+     "neutres": [
+      "Espagnol",
+      "Analyser les données de vente",
+      "Assurer le suivi de la qualité des données"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 19,
+    "competences": [
+     "ROME-C-118990",
+     "ROME-C-120317",
+     "ROME-C-505534",
+     "ROME-S-118474",
+     "ROME-S-491759",
+     "WR-analyse-de-donnees",
+     "WR-anglais",
+     "WR-cloud-aws-azure-gcp",
+     "WR-docker",
+     "WR-git",
+     "WR-modelisation-de-donnees",
+     "WR-mongodb",
+     "WR-power-bi",
+     "WR-python",
+     "WR-rigueur",
+     "WR-spark",
+     "WR-sql",
+     "WR-travail-en-equipe",
+     "WR-visualisation-de-donnees"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 15,
+     "fp": 0,
+     "fn": 5,
+     "precision": 1.0,
+     "rappel": 0.75,
+     "f1": 0.857,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "Airflow",
+      "Curiosité",
+      "ETL",
+      "Pipelines / entrepôt de données",
+      "PostgreSQL"
+     ],
+     "neutres": [
+      "Espagnol",
+      "Analyser les données de vente",
+      "Assurer le suivi de la qualité des données"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 14,
+     "fp": 0,
+     "fn": 6,
+     "precision": 1.0,
+     "rappel": 0.7,
+     "f1": 0.824
+    },
+    "metiers": [
+     {
+      "libelle": "Data engineer",
+      "code_rome": "M1811",
+      "appellation_rome": "Data engineer"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-C-118990",
+     "ROME-C-120317",
+     "ROME-C-505534",
+     "ROME-S-118474",
+     "ROME-S-491759",
+     "WR-analyse-de-donnees",
+     "WR-anglais",
+     "WR-cloud-aws-azure-gcp",
+     "WR-docker",
+     "WR-git",
+     "WR-modelisation-de-donnees",
+     "WR-mongodb",
+     "WR-power-bi",
+     "WR-python",
+     "WR-rigueur",
+     "WR-spark",
+     "WR-sql",
+     "WR-travail-en-equipe",
+     "WR-visualisation-de-donnees"
+    ]
+   },
+   "formats_identiques": true
+  },
+  "cv02_infirmiere": {
+   "pdf": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 6,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 11,
+     "fp": 0,
+     "fn": 7,
+     "precision": 1.0,
+     "rappel": 0.611,
+     "f1": 0.759,
+     "faux_positifs": [],
+     "faux_negatifs": [
+      "AFGSU",
+      "Dossier de soins",
+      "Pansements",
+      "Perfusions",
+      "Sens de l'organisation",
+      "Transmissions ciblées",
+      "Écoute"
+     ],
+     "neutres": [
+      "Chirurgie",
+      "Gériatrie",
+      "Diplôme d'Etat d'infirmier (ière)"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 8,
+     "fp": 0,
+     "fn": 10,
+     "precision": 1.0,
+     "rappel": 0.444,
+     "f1": 0.615
+    },
+    "metiers": [],
+    "metier_attendu_trouve": false,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 4,
+    "competences": [
+     "ROME-S-107709",
+     "ROME-S-124244",
+     "ROME-S-124245",
+     "ROME-S-125143",
+     "ROME-S-479277",
+     "ROME-S-491321",
+     "ROME-S-522864",
+     "WR-administration-des-medicaments",
+     "WR-permis-b",
+     "WR-prelevements-sanguins",
+     "WR-rigueur",
+     "WR-soins-d-hygiene",
+     "WR-soins-infirmiers",
+     "WR-surveillance-clinique",
+     "WR-travail-en-equipe"
+    ]
+   },
+   "formats_identiques": true
+  },
+  "cv03_assistant_comptable": {
+   "pdf": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant / Assistante comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 6,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant / Assistante comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 6,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 12,
+     "fp": 1,
+     "fn": 0,
+     "precision": 0.923,
+     "rappel": 1.0,
+     "f1": 0.96,
+     "faux_positifs": [
+      "Ecriture comptable"
+     ],
+     "faux_negatifs": [],
+     "neutres": [
+      "BTS comptabilité et gestion"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 12,
+     "fp": 0,
+     "fn": 0,
+     "precision": 1.0,
+     "rappel": 1.0,
+     "f1": 1.0
+    },
+    "metiers": [
+     {
+      "libelle": "Assistant / Assistante comptable",
+      "code_rome": "M1213",
+      "appellation_rome": "Assistant / Assistante comptable"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-S-109371",
+     "ROME-S-403039",
+     "ROME-S-514046",
+     "WR-autonomie",
+     "WR-comptabilite-generale",
+     "WR-excel",
+     "WR-facturation",
+     "WR-lettrage",
+     "WR-rapprochement-bancaire",
+     "WR-rigueur",
+     "WR-sage",
+     "WR-saisie-comptable",
+     "WR-tableaux-croises-dynamiques",
+     "WR-travail-en-equipe",
+     "WR-tva"
+    ]
+   },
+   "formats_identiques": true
+  },
+  "cv04_chauffeur_livreur": {
+   "pdf": {
+    "v7": {
+     "vp": 6,
+     "fp": 1,
+     "fn": 10,
+     "precision": 0.857,
+     "rappel": 0.375,
+     "f1": 0.522,
+     "faux_positifs": [
+      "Manutention"
+     ],
+     "faux_negatifs": [
+      "Bons de livraison",
+      "CACES cariste",
+      "Chargement et déchargement",
+      "Conduite de chariot élévateur",
+      "Inventaire",
+      "Livraison",
+      "Permis C",
+      "Ponctualité",
+      "Sens de l'organisation",
+      "Terminal embarqué / GPS"
+     ],
+     "neutres": [
+      "Conduite poids lourd",
+      "Anglais"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 4,
+     "fp": 1,
+     "fn": 12,
+     "precision": 0.8,
+     "rappel": 0.25,
+     "f1": 0.381
+    },
+    "metiers": [
+     {
+      "libelle": "Conducteur-livreur / Conductrice-livreuse",
+      "code_rome": "N4105",
+      "appellation_rome": "Conducteur-livreur / Conductrice-livreuse"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-C-505198",
+     "ROME-S-120409",
+     "WR-anglais",
+     "WR-conduite-poids-lourd",
+     "WR-encaissement",
+     "WR-manutention",
+     "WR-permis-b",
+     "WR-preparation-de-commandes",
+     "WR-relation-client"
+    ]
+   },
+   "docx": {
+    "v7": {
+     "vp": 6,
+     "fp": 1,
+     "fn": 10,
+     "precision": 0.857,
+     "rappel": 0.375,
+     "f1": 0.522,
+     "faux_positifs": [
+      "Manutention"
+     ],
+     "faux_negatifs": [
+      "Bons de livraison",
+      "CACES cariste",
+      "Chargement et déchargement",
+      "Conduite de chariot élévateur",
+      "Inventaire",
+      "Livraison",
+      "Permis C",
+      "Ponctualité",
+      "Sens de l'organisation",
+      "Terminal embarqué / GPS"
+     ],
+     "neutres": [
+      "Conduite poids lourd",
+      "Anglais"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 4,
+     "fp": 1,
+     "fn": 12,
+     "precision": 0.8,
+     "rappel": 0.25,
+     "f1": 0.381
+    },
+    "metiers": [
+     {
+      "libelle": "Conducteur-livreur / Conductrice-livreuse",
+      "code_rome": "N4105",
+      "appellation_rome": "Conducteur-livreur / Conductrice-livreuse"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-C-505198",
+     "ROME-S-120409",
+     "WR-anglais",
+     "WR-conduite-poids-lourd",
+     "WR-encaissement",
+     "WR-manutention",
+     "WR-permis-b",
+     "WR-preparation-de-commandes",
+     "WR-relation-client"
+    ]
+   },
+   "txt": {
+    "v7": {
+     "vp": 6,
+     "fp": 1,
+     "fn": 10,
+     "precision": 0.857,
+     "rappel": 0.375,
+     "f1": 0.522,
+     "faux_positifs": [
+      "Manutention"
+     ],
+     "faux_negatifs": [
+      "Bons de livraison",
+      "CACES cariste",
+      "Chargement et déchargement",
+      "Conduite de chariot élévateur",
+      "Inventaire",
+      "Livraison",
+      "Permis C",
+      "Ponctualité",
+      "Sens de l'organisation",
+      "Terminal embarqué / GPS"
+     ],
+     "neutres": [
+      "Conduite poids lourd",
+      "Anglais"
+     ],
+     "exclusions_violees": []
+    },
+    "lexique_73": {
+     "vp": 4,
+     "fp": 1,
+     "fn": 12,
+     "precision": 0.8,
+     "rappel": 0.25,
+     "f1": 0.381
+    },
+    "metiers": [
+     {
+      "libelle": "Conducteur-livreur / Conductrice-livreuse",
+      "code_rome": "N4105",
+      "appellation_rome": "Conducteur-livreur / Conductrice-livreuse"
+     }
+    ],
+    "metier_attendu_trouve": true,
+    "fuites_donnees_personnelles": [],
+    "duree_ms": 5,
+    "competences": [
+     "ROME-C-505198",
+     "ROME-S-120409",
+     "WR-anglais",
+     "WR-conduite-poids-lourd",
+     "WR-encaissement",
+     "WR-manutention",
+     "WR-permis-b",
+     "WR-preparation-de-commandes",
+     "WR-relation-client"
+    ]
+   },
+   "formats_identiques": true
+  }
+ },
+ "agrege_micro_txt_historiques_cv01_03": {
+  "vp": 38,
+  "fp": 1,
+  "fn": 12,
+  "precision": 0.974,
+  "rappel": 0.76,
+  "f1": 0.854
+ },
+ "agrege_micro_txt_inedit_cv04": {
+  "vp": 6,
+  "fp": 1,
+  "fn": 10,
+  "precision": 0.857,
+  "rappel": 0.375,
+  "f1": 0.522
+ },
+ "agrege_micro_txt_ensemble": {
+  "vp": 44,
+  "fp": 2,
+  "fn": 22,
+  "precision": 0.957,
+  "rappel": 0.667,
+  "f1": 0.786
+ }
+}

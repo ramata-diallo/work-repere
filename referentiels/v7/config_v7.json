@@ -1,0 +1,30 @@
+{
+  "version": "config-v7.1",
+  "max_jetons_alias": 5,
+  "sous_categories_mot_unique": [
+    "Langages informatiques",
+    "Logiciels, progiciels",
+    "Langues",
+    "Méthodes, procédés, procédures",
+    "Expertises médicales et paramédicales",
+    "Expertises scientifiques",
+    "Agriculture"
+  ],
+  "alias_exclus": {
+    "cdi": "contrat à durée indéterminée dans les annonces, pas le centre de documentation (audit : 1 023 occurrences)",
+    "cdd": "type de contrat, pas une compétence",
+    "titre transport": "avantage salarié (« remboursement du titre de transport »), 5 113 occurrences dans les annonces d'alternance",
+    "type contrat": "rubrique d'annonce",
+    "contrat travail": "rubrique d'annonce",
+    "francai": "langue de travail implicite du corpus francophone ; « français » désigne aussi la nationalité ou le service public",
+    "pascal": "prénom fréquent, homonyme du langage",
+    "robot": "mot courant (robot de cuisine, robotique) plus large que le savoir ROME",
+    "document": "mot courant",
+    "cycle": "« cycle en V », « cycle de vie » : homonyme du véhicule",
+    "informatique": "domaine entier (« outil informatique », « service informatique ») : 1 250 occurrences, pas une compétence précise",
+    "technologie": "mot général (« nouvelles technologies »)",
+    "prevention": "mot général (prévention des risques, de la délinquance, santé…) : trop polysémique seul"
+  },
+  "seuil_generique": 0.25,
+  "seed": 20261216
+}
