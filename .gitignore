@@ -48,3 +48,11 @@ docs/WORKREPERE_Vision_du_projet.docx
 # une copie anonymisée de sortie.txt est publiée à côté (voir notebooks/README.md)
 notebooks/preuves_regle_doublons/lancer_demo_sortie_25-11.txt
 notebooks/preuves_regle_doublons/reference_demo/sortie.txt
+
+# Livrables de soutenance, dossiers de travail et archives (locaux, jamais versionnés)
+/FINALISATION_POWERBI_WORKREPERE/
+/JUSTIFICATION_CLOTURE_WORKREPERE/
+/CLOTURE_WORKREPERE_*/
+/FINALISATION_LIVRAISON_*/
+*.zip
+/notebooks/matching_lab/

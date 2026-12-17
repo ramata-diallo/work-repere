@@ -5,3 +5,12 @@ powerbi/projet/**/expressions.tmdl filter=dossier_donnees
 # Table de correspondances ROME figée : conservée octet pour octet (son empreinte SHA-256 sert au contrôle de
 # reproductibilité ; aucune conversion des fins de ligne).
 referentiels/*.csv -text
+
+# Fichiers binaires : jamais de conversion des fins de ligne (CV fictifs PDF à empreinte figée, images, polices).
+*.pdf binary
+*.docx binary
+*.webp binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.ttf binary

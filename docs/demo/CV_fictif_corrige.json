@@ -1,0 +1,37 @@
+{
+  "metier": "Assistant comptable",
+  "competences": [
+    "Comptabilité générale",
+    "Saisie comptable",
+    "Rapprochement bancaire",
+    "Facturation",
+    "TVA",
+    "Lettrage",
+    "Excel",
+    "Sage",
+    "Travail en équipe",
+    "Autonomie",
+    "Rigueur",
+    "Tableaux croisés dynamiques"
+  ],
+  "experiences": [
+    "Atelier Boréal",
+    "Maison Azur"
+  ],
+  "formations": [
+    "BTS Comptabilité et gestion",
+    "Bac professionnel"
+  ],
+  "certifications": [
+    "Tosa Excel"
+  ],
+  "outils": [
+    "Excel",
+    "Sage"
+  ],
+  "exclure": [
+    "Tableau",
+    "Service client",
+    "Communication"
+  ]
+}

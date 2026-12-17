@@ -12,7 +12,7 @@ Principes (documentés dans docs/matching.md) :
 - aucun attribut personnel (âge, sexe, nom, nationalité…) n'existe dans le profil ; aucun salaire dans le score
   (aucune donnée salariale exploitable dans les offres) ; le score n'est pas une probabilité d'embauche ;
 - compétences : seules les compétences DÉTECTÉES dans l'annonce (dictionnaire fermé) sont comparées. Les compétences
-  de référence ROME d'un métier ne sont pas des exigences du recruteur et ne sont pas chargées (référentiel absent).
+  de référence ROME d'un métier ne sont pas des exigences du recruteur et ne participent pas au calcul.
 """
 from __future__ import annotations
 
@@ -33,6 +33,23 @@ MOTS_VIDES = {"de", "du", "des", "la", "le", "les", "et", "en", "a", "au", "aux"
 CONTRATS = ("CDI", "CDD", "Alternance", "Stage", "Freelance", "Intérim", "Autre")   # catégories du nettoyage (config.CONTRAT_MAP)
 
 
+# Couples administratifs du corpus, hors valeurs composites. Les collectivités
+# sans région comparable s'utilisent avec leur code seul.
+DEPARTEMENTS = {
+    "Auvergne-Rhône-Alpes": "01 03 07 15 26 38 42 43 63 69 73 74",
+    "Bourgogne-Franche-Comté": "21 25 39 58 70 71 89 90",
+    "Bretagne": "22 29 35 56", "Centre-Val de Loire": "18 28 36 37 41 45",
+    "Corse": "2A 2B", "Grand Est": "08 10 51 52 54 55 57 67 68 88",
+    "Guadeloupe": "971", "Martinique": "972", "Guyane": "973", "La Réunion": "974",
+    "Mayotte": "976", "Hauts-de-France": "02 59 60 62 80", "Normandie": "14 27 50 61 76",
+    "Nouvelle-Aquitaine": "16 17 19 23 24 33 40 47 64 79 86 87",
+    "Occitanie": "09 11 12 30 31 32 34 46 48 65 66 81 82",
+    "Pays de la Loire": "44 49 53 72 85", "Provence-Alpes-Côte d'Azur": "04 05 06 13 83 84",
+    "Île-de-France": "75 77 78 91 92 93 94 95",
+}
+TRANSVERSALES = {"Autonomie", "Communication", "Travail en équipe"}
+
+
 class ProfilInvalide(ValueError):
     """Profil vide ou contradictoire : aucun score n'est calculé."""
 
@@ -48,6 +65,26 @@ def mots(texte) -> set[str]:
     return {m for m in re.findall(r"[a-z0-9]+", normaliser(texte)) if m not in MOTS_VIDES and len(m) > 1}
 
 
+FEMININS = (("trices", "t"), ("trice", "t"), ("teurs", "t"), ("teur", "t"),          # les finales longues d'abord
+            ("ieres", "ier"), ("iere", "ier"), ("iennes", "ien"), ("ienne", "ien"),
+            ("euses", "eu"), ("euse", "eu"), ("eurs", "eu"), ("eur", "eu"))
+
+
+def forme_commune(mot: str) -> str:
+    """Radical commun au masculin, au féminin et au pluriel réguliers d'un mot du profil (« infirmières »,
+    « infirmiers » → « infirmier » ; « vendeuse » → « vendeu » ; « animatrice » → « animat »). Le préfixe retrouve
+    ensuite toutes ces formes dans les annonces. Les mots courts et les finales « ss » sont conservés."""
+    for fin, radical in FEMININS:
+        if mot.endswith(fin) and len(mot) - len(fin) + len(radical) >= 5:
+            return mot[:-len(fin)] + radical
+    return mot[:-1] if len(mot) > 4 and mot[-1] in "sx" and not mot.endswith("ss") else mot
+
+
+def mots_profil(texte) -> dict[str, bool]:
+    """Mots du métier demandé, ramenés à leur forme commune ; la valeur indique une forme réduite (genre, nombre)."""
+    return {forme_commune(m): forme_commune(m) != m for m in mots(texte)}
+
+
 @dataclass(frozen=True)
 class Profil:
     """Profil candidat : préférences professionnelles uniquement, jamais enregistré."""
@@ -61,6 +98,10 @@ class Profil:
     actives_seulement: bool = False      # exclure aussi les offres au statut inconnu
 
     def __post_init__(self):
+        if self.region and self.region not in DEPARTEMENTS:
+            raise ProfilInvalide("Région inconnue.")
+        if self.departement and self.region and self.departement not in DEPARTEMENTS[self.region].split():
+            raise ProfilInvalide("Ce département ne correspond pas à la région choisie. Vérifiez le lieu.")
         inconnues = [c for c in self.competences if c not in COMPETENCES]
         if inconnues:
             raise ProfilInvalide(f"compétences inconnues du dictionnaire : {inconnues}")
@@ -133,8 +174,11 @@ def evaluer(profil: Profil, offre: dict) -> Resultat | None:
     for critere in profil.criteres_demandes():
         if critere == "metier":
             cible = mots(" ".join(str(offre.get(c) or "") for c in ("titre", "metier", "metier_rome")))
-            demandes = mots(profil.metier)
-            details["metier"] = len(demandes & cible) / len(demandes) if cible else None
+            demandes = mots_profil(profil.metier)
+            details["metier"] = sum(
+                max((_proximite(m, t, reduit) for t in cible if t == m or (len(m) >= 4 and t.startswith(m))), default=0)
+                for m, reduit in demandes.items()
+            ) / len(demandes) if cible else None
         elif critere == "competences":
             observees = set(offre.get("competences") or [])
             if observees:
@@ -166,9 +210,31 @@ def evaluer(profil: Profil, offre: dict) -> Resultat | None:
                     criteres_non_evaluables=non_evaluables, statut=statut, offre=offre)
 
 
+def _proximite(m: str, t: str, reduit: bool) -> float:
+    """1 pour le même mot ou une autre forme régulière du même mot (genre, nombre : « infirmière » et « infirmiers »
+    se ramènent tous deux à « infirmier ») ; sinon part du mot de l'annonce couverte par le préfixe saisi
+    (« compt » / « comptable » = 5/9 ; « directeur » / « direction » = 6/9). Un préfixe non réduit ne profite pas
+    des règles de genre : « compt » / « compteurs » = 5/9."""
+    if t == m or (forme_commune(t) == m if reduit else t in (m + "s", m + "x", m + "e", m + "es")):
+        return 1.0
+    return len(m) / len(t)
+
+
 def classer(profil: Profil, offres, top: int = TOP) -> list[Resultat]:
     """Évalue et classe ; les offres sans aucun critère évaluable ne sont pas recommandées."""
-    resultats = [r for r in (evaluer(profil, o) for o in offres) if r is not None and r.couverture > 0]
+    resultats = []
+    for offre in offres:
+        r = evaluer(profil, offre)
+        if r is None or r.score_ajuste <= 0:
+            continue
+        if "metier" in r.details and not r.details["metier"]:
+            continue
+        if "metier" not in r.details and profil.competences:
+            # Un contrat ou une ville ne confirment pas une compétence ; des compétences transversales seules
+            # (autonomie, communication, travail en équipe) ne rattachent pas un profil à un métier.
+            if not set(r.competences_communes) - TRANSVERSALES:
+                continue
+        resultats.append(r)
     resultats.sort(key=lambda r: (-r.score_ajuste, -r.couverture, -_horodatage(r.offre.get("date_publication")),
                                   r.id_offre))
     return resultats[:top]
@@ -204,21 +270,26 @@ VARIANTES = {"a": "aàâä", "e": "eéèêë", "i": "iîï", "o": "oôö", "u": 
 
 def motif_sans_accent(mot: str) -> str:
     """Expression régulière qui trouve le mot avec ou sans accents (« developpeur » trouve « Développeur »)."""
-    return "".join(f"[{VARIANTES[c]}]" if c in VARIANTES else re.escape(c) for c in mot)
+    lettres = "".join(f"[{VARIANTES[c]}]" if c in VARIANTES else re.escape(c) for c in mot)
+    bord = r"[^a-z0-9à-öø-ÿ]"
+    return f"(?:^|{bord}){lettres}" + (f"(?:$|{bord})" if len(mot) < 4 else "")
 
 
 def filtre_preselection(profil: Profil) -> dict:
     """Offres non expirées liées au critère le plus sélectif du profil : mots du métier (intitulé ou métier de la
     source, 3 mots les plus longs) ; à défaut, compétences ; à défaut, lieu. Les autres critères sont notés ensuite."""
-    mots_metier = sorted(mots(profil.metier), key=lambda m: (-len(m), m))[:3]
+    mots_metier = sorted(mots_profil(profil.metier), key=lambda m: (-len(m), m))[:3]
     if mots_metier:
         ou = [{champ: {"$regex": motif_sans_accent(m), "$options": "i"}} for m in mots_metier for champ in ("titre", "metier")]
     elif profil.competences:
         ou = [{"competences": {"$in": list(profil.competences)}}]
     elif profil.departement:
         ou = [{"departement": profil.departement}]
-    else:
+    elif profil.region:
         ou = [{"region": profil.region}]
+    else:
+        # Contrat seul : seules les correspondances exactes auront un score positif.
+        ou = [{"contrat": profil.contrat}]
     filtre = {"offre_active_au_fichier": {"$ne": False}}
     if profil.actives_seulement:
         filtre["offre_active_au_fichier"] = True

@@ -129,7 +129,7 @@ def test_metier_insensible_aux_accents_et_a_la_casse():
 def test_preselection_echappe_le_texte_et_n_accepte_aucun_operateur():
     f = m.filtre_preselection(Profil(metier="c++ $where .*"))
     motifs = [c["titre"]["$regex"] for c in f["$or"] if "titre" in c]
-    assert motifs == ["wh[eéèêë]r[eéèêë]"]       # lettres seules (symboles et « $ » retirés), accents tolérés                    # seuls des mots [a-z0-9] sont cherchés ; symboles et « $ » retirés
+    assert motifs == ["(?:^|[^a-z0-9à-öø-ÿ])wh[eéèêë]r[eéèêë]"]       # lettres seules (symboles et « $ » retirés), accents tolérés                    # seuls des mots [a-z0-9] sont cherchés ; symboles et « $ » retirés
     assert f["offre_active_au_fichier"] == {"$ne": False}
     assert set(f) <= {"offre_active_au_fichier", "$or", "contrat", "region"}
 
